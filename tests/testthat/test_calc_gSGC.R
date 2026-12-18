@@ -11,12 +11,18 @@ test_that("input validation", {
                "'data' cannot be an empty data.frame")
   expect_error(calc_gSGC(data.frame(a = 1, b = 1, c = 1, d = 1, e = 1, f = 1)),
                "'data' is expected to have 5 columns")
+  expect_error(calc_gSGC(iris),
+               "'data' should only contain numerical values")
   expect_error(calc_gSGC(df, gSGC.type = 3),
                "'gSGC.type' should be one of '0-250' or '0-450'")
   expect_error(calc_gSGC(df, gSGC.type = "error"),
                "'gSGC.type' should be one of '0-250' or '0-450'")
   expect_error(calc_gSGC(df, gSGC.type = set_RLum("RLum.Analysis")),
                "'gSGC.type' should be one of '0-250' or '0-450'")
+  expect_error(calc_gSGC(df, gSGC.parameters = 3),
+               "'gSGC.parameters' should be of class 'list' or NULL")
+  expect_error(calc_gSGC(df, gSGC.parameters = list(3)),
+               "provide named values for all model parameters in 'gSGC.parameters'")
   expect_error(calc_gSGC(df, n.MC = 0),
                "'n.MC' should be a single positive integer value")
   expect_error(calc_gSGC(df, verbose = NA),
@@ -35,7 +41,7 @@ test_that("check functionality", {
   ), "RLum.Results")
 
   pars <- list(A = 0, A.error = 0, D0 = 0, D0.error = 0,
-               c = 0, c.error = 0, Y0 = 0, Y0.error = 0)
+               c = 0, c.error = 0, Y0 = 0, Y0.error = 0, range = c(0, 250))
   expect_s4_class(calc_gSGC(data = df, gSGC.parameters = pars),
                   "RLum.Results")
   })

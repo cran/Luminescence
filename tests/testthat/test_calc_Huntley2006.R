@@ -25,6 +25,8 @@ test_that("input validation", {
                "'data' should contain at least 4 dose points")
   expect_error(calc_Huntley2006(iris[, 1, drop = FALSE]),
                "'data' should have at least 2 columns")
+  expect_error(calc_Huntley2006(iris[, 4:5]),
+               "'data' should only contain numerical values")
 
   expect_error(calc_Huntley2006(data, fit.method = "test"),
                "'fit.method' should be one of 'SSE' or 'GOK'")
@@ -35,6 +37,8 @@ test_that("input validation", {
                "'LnTn' should be of class 'data.frame'")
   expect_error(calc_Huntley2006(data, LnTn = data),
                "'LnTn' should be a data frame with 2 columns")
+  expect_error(calc_Huntley2006(data, LnTn = iris[, 4:5]),
+               "'LnTn' should only contain numerical values")
   expect_error(calc_Huntley2006(cbind(data, data), LnTn = data[, 1:2]),
                "When 'LnTn' is specified, 'data' should have only 2 or 3")
   expect_error(calc_Huntley2006(cbind(data, data[, 1])),
@@ -75,7 +79,7 @@ test_that("input validation", {
                "'rprime' should be of class 'numeric'")
 
   SW({
-  expect_warning(calc_Huntley2006(data[, 1:2], rhop = rhop, n.MC = 2,
+  expect_warning(calc_Huntley2006(data[, 1:2], rhop = rhop, n.MC = 1,
                                   ddot = ddot, readerDdot = readerDdot,
                                   fit.method = "GOK", plot = FALSE),
                  "'data' has only two columns: we assume that the errors")
@@ -97,6 +101,9 @@ test_that("input validation", {
 
 test_that("snapshot tests", {
   testthat::skip_on_cran()
+
+  ## speed up the coverage runs
+  testthat::skip_on_covr()
 
   os <- tolower(Sys.info()[["sysname"]])
   snapshot.tolerance <- switch(os,
@@ -189,6 +196,15 @@ test_that("graphical snapshot tests", {
                                                mode = "extrapolation",
                                                plot_all_DRC = FALSE,
                                                n.MC = 50))
+  vdiffr::expect_doppelganger("summary force_through_origin",
+                              calc_Huntley2006(data = data,
+                                               rhop = rhop,
+                                               ddot = ddot,
+                                               readerDdot = readerDdot,
+                                               fit.method = "SSE",
+                                               fit.force_through_origin = TRUE,
+                                               summary = FALSE,
+                                               n.MC = 50))
   })
 })
 
@@ -215,6 +231,7 @@ test_that("further tests", {
     normalise = FALSE,
     fit.method = "SSE",
     summary = TRUE,
+    cores = 2,
     plot = TRUE,
     n.MC = 100),
     regexp = "\\[calc\\_Huntley2006\\(\\)\\] Ln\\/Tn is smaller than the minimum computed LxTx value.")
@@ -245,6 +262,8 @@ test_that("further tests", {
       data = data[1:10, ],
       LnTn = data[1:10, c(2, 3)],
       rhop = rhop, ddot = ddot, readerDdot = readerDdot,
+      fit.method = "GOK",
+      fit.force_through_origin = TRUE,
       rprime = c(0.01, 2.2, length.out = 500),
       n.MC = 2, plot = FALSE, verbose = FALSE, maxiter = 50, trace = TRUE))
 
@@ -260,10 +279,15 @@ test_that("further tests", {
       rhop = rhop, ddot = ddot, readerDdot = readerDdot,
       n.MC = 2, plot = FALSE, verbose = FALSE, fit.bounds = FALSE),
     "Unable to fit growth curve to measured data$")
+  expect_error(expect_output(
+      calc_Huntley2006(data, rhop = rhop, ddot = ddot, readerDdot = readerDdot,
+                       fit.IndexRegPoints = nrow(data) + 1),
+      "All elements of 'fit.IndexRegPoints' should be between 1 and 34"),
+      "Unable to fit growth curve to measured data, try setting")
   expect_warning(expect_error(
     calc_Huntley2006(
       data = data,
-      rhop = c(4e-5, 5e-7), ddot = c(8, 0.04), readerDdot = c(0.1, 0.006),
+      rhop = c(4e-5, 4e-7), ddot = c(8, 0.04), readerDdot = c(0.1, 0.006),
       n.MC = 2, fit.method = "GOK", plot = FALSE, verbose = FALSE),
     "Could not fit unfaded curve, check suitability of model and parameters"),
     "Ln is >10 % larger than the maximum computed LxTx value")
@@ -284,6 +308,9 @@ test_that("further tests", {
 
 test_that("regression tests", {
   testthat::skip_on_cran()
+
+  ## speed up the coverage runs
+  testthat::skip_on_covr()
 
   ## issue 660
   DRC <- data.frame(
@@ -324,7 +351,7 @@ test_that("regression tests", {
                           4.256, 4.049, 4.408, 3.701, 4.187, 4.129, 4.043, 4.262,
                           4.254, 4.448, 4.330, 5.023, 4.317, 3.479, 3.815, 13.61),
                  LxTx.error = 0.5)
-  set.seed(1)
+  set.seed(2)
   expect_s4_class(suppressWarnings(
       calc_Huntley2006(df, rhop = c(4e-5, 5e-7),
                        ddot = c(8, 0.04), readerDdot = c(0.01, 0.06),

@@ -30,7 +30,6 @@ The \link[=Risoe.BINfileData-class]{Risoe.BINfileData} can be used to write a Ri
 }
 
 \examples{
-
 # (1) load and plot example data set
 data("ExampleData.portableOSL", envir = environment())
 plot_RLum(ExampleData.portableOSL)
@@ -54,11 +53,11 @@ write_R2BIN(bin, "~/portableOSL.binx")
 \link[=Risoe.BINfileData-class]{Risoe.BINfileData}
 }
 \author{
-Christoph Burow, University of Cologne (Germany)
+Christoph Burow, University of Cologne (Germany)\cr
 , RLum Developer Team} 
 
 \section{How to cite}{
-Burow, C., 2026. convert_PSL2Risoe.BINfileData(): Convert portable OSL data to a Risoe.BINfileData object. Function version 0.0.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Burow, C., 2026. convert_PSL2Risoe.BINfileData(): Convert portable OSL data to a Risoe.BINfileData object. Function version 0.0.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \keyword{IO}

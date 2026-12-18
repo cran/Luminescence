@@ -1,10 +1,10 @@
 #' @title Al2O3:C Passive Dosimeter Measurement Analysis
 #'
-#' @description The function provides the analysis routines for measurements on a
-#' FI lexsyg SMART reader using Al2O3:C chips according to Kreutzer et al., 2018
+#' @description
+#' The function provides the analysis routines for measurements on a FI lexsyg
+#' SMART reader using Al2O3:C chips according to Kreutzer et al., 2018.
 #'
 #' @details
-#'
 #' **Working with a travel dosimeter**
 #'
 #' The function allows to define particular position numbers as travel
@@ -86,7 +86,8 @@
 #' @param ... further arguments that can be passed to the plot output, supported are `norm`, `main`, `mtext`,
 #' `title` (for self-call mode to specify, e.g., sample names)
 #'
-#' @return Function returns results numerically and graphically:
+#' @return
+#' The function returns results numerically and graphically:
 #'
 #' -----------------------------------\cr
 #' `[ NUMERICAL OUTPUT ]`\cr
@@ -119,15 +120,14 @@
 #'
 #' - OSL and TL curves, combined on two plots.
 #'
-#'
 #' @section Function version: 0.2.7
 #'
-#' @author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 #'
 #' @seealso [Luminescence::analyse_Al2O3C_ITC]
 #'
 #' @references
-#'
 #' Kreutzer, S., Martin, L., Guérin, G., Tribolo, C., Selva, P., Mercier, N., 2018. Environmental Dose Rate
 #' Determination Using a Passive Dosimeter: Techniques and Workflow for alpha-Al2O3:C Chips.
 #' Geochronometria 45, 56-67.
@@ -326,10 +326,9 @@ analyse_Al2O3C_Measurement <- function(
       ## consider the case for more than one observation ...
       irradiation_time_correction <-
         c(mean(irradiation_time_correction[[1]]),
-          if (nrow(irradiation_time_correction) > 1)
-            sd(irradiation_time_correction[[1]])
-          else
-            irradiation_time_correction[[2]])
+          ifelse(nrow(irradiation_time_correction) > 1,
+                 sd(irradiation_time_correction[[1]]),
+                 irradiation_time_correction[[2]]))
     }
   }
 
@@ -445,14 +444,14 @@ analyse_Al2O3C_Measurement <- function(
 
    ##(1) sample dose point values with irradiation time corrections (random)
    if(!is.null(irradiation_time_correction)){
-    DOSE_MC <- rnorm(1000, mean = temp_df$DOSE[2], sd = temp_df$DOSE_ERROR[2])
+    DOSE_MC <- stats::rnorm(1000, mean = temp_df$DOSE[2], sd = temp_df$DOSE_ERROR[2])
 
    }else{
     DOSE_MC <- temp_df$DOSE[2]
   }
 
    ##(2) random sampling from cross-irradiation
-   CT <- runif(1000, min = cross_talk_correction[2], max = cross_talk_correction[3])
+   CT <- stats::runif(1000, min = cross_talk_correction[2], max = cross_talk_correction[3])
 
    ##(3) signal ratio
    INTEGRAL_RATIO <- temp_df$NET_INTEGRAL[1]/temp_df$NET_INTEGRAL[2]

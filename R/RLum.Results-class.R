@@ -27,7 +27,6 @@
 #' @keywords classes methods
 #'
 #' @examples
-#'
 #' showClass("RLum.Results")
 #'
 #' ##create an empty object from this class
@@ -236,27 +235,45 @@ setMethod(
   }
 )
 
-## length_RLum() ------------------------------------------------------------
-#' @describeIn length_RLum
-#' Returns the number of stored data elements.
-#'
-#' @export
-setMethod("length_RLum",
-          "RLum.Results",
-          function(object){
-            length(object@data)
-          })
 
-## names_RLum() -------------------------------------------------------------
-#' @describeIn names_RLum
-#' Returns the names of the `data` field stored in the object.
-#'
-#' @export
-setMethod("names_RLum",
+## length() -----------------------------------------------------------------
+#' @rdname length
+#' @return
+#' - [Luminescence::RLum.Results-class]: the number of data elements stored in
+#' the object.
+setMethod("length",
           "RLum.Results",
-          function(object){
-             names(object@data)
-          })
+          function(x) length(x@data))
+
+
+## names() ------------------------------------------------------------------
+#' @rdname names
+#' @return
+#' - [Luminescence::RLum.Results-class]: the names of the object's `data` slot.
+setMethod("names",
+          "RLum.Results",
+          function(x) names(x@data))
+
+
+## hist() -------------------------------------------------------------------
+#' @rdname hist
+#' @return
+#' - [Luminescence::RLum.Results-class]: the histogram of the data via
+#' [Luminescence::plot_Histogram].
+setMethod("hist",
+          "RLum.Results",
+          function(x, ...) plot_Histogram(data = x, ...))
+
+
+## summary() ----------------------------------------------------------------
+#' @rdname summary
+#' @return
+#' - [Luminescence::RLum.Results-class]: the data stored in the object (via
+#' [Luminescence::get_RLum]).
+setMethod("summary",
+          "RLum.Results",
+          function(object, ...) get_RLum(object = object, ...))
+
 
 ## view() -------------------------------------------------------------------
 #' @describeIn view

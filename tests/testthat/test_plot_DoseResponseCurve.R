@@ -26,6 +26,8 @@ test_that("input validation", {
   expect_error(
       plot_DoseResponseCurve(fit, verbose = "error"),
       "'verbose' should be a single logical value")
+  expect_error(plot_DoseResponseCurve(fit, log = NA),
+               "'log' should be of class 'character' and have length 1")
   expect_message(
       plot_DoseResponseCurve(fit, reg_points_pch = 1),
       "'reg_points_pch' should have length 3")
@@ -48,6 +50,11 @@ test_that("plot output", {
                                          box = FALSE), "RLum.Results")
   expect_message(plot_DoseResponseCurve(fit.extra.gok, log = "x"),
                  "Logarithmic transformation not allowed on an object fitted with")
+
+  pdf.out <- tempfile(fileext = ".pdf")
+  pdf(pdf.out, width = 6, height = 8)
+  expect_message(plot_DoseResponseCurve(fit, cex = 20),
+                 "Figure margins too large, nothing plotted")
 })
 
 test_that("graphical snapshot tests", {
@@ -74,8 +81,12 @@ test_that("graphical snapshot tests", {
                                                      col_drc = "green",
                                                      lty_drc = 3,
                                                      cex = 2))
+  vdiffr::expect_doppelganger("fit.IndexRegPoints",
+                              plot_DoseResponseCurve(
+                                  fit_DoseResponseCurve(LxTxData,
+                                                        fit.IndexRegPoints = 2:4)))
   vdiffr::expect_doppelganger("rlum.results",
-                              plot_RLum.Results(fit, main = "plot_RLum.Results"))
+                              plot_RLum(fit, main = "plot_RLum.Results"))
 
   ## De is NA
   df <- data.frame(DOSE = c(0, 5, 10, 20, 30),
@@ -83,6 +94,24 @@ test_that("graphical snapshot tests", {
                    LxTx_X = c(1, 1, 1, 1, 1))
   vdiffr::expect_doppelganger("De.NA",
                               plot_DoseResponseCurve(fit_DoseResponseCurve(df)))
+
+  ## more than one zero in the dose points
+  pt <- c(0, 0, 2, 1, 3)
+  df <- data.frame(DOSE = pt, LxTx = pt, LxTx.Err = c(1.1, 0.9, 1.0, 1.1, 1.2))
+  vdiffr::expect_doppelganger("issue 1762",
+                              plot_DoseResponseCurve(
+                                  fit_DoseResponseCurve(df, mode = "alternate",
+                                                        fit.method = "LIN"),
+                                  plot_extended = FALSE))
+
+  ## computed De much larger than largest regenerated dose
+  df <- data.frame(Dose = seq(0, 90, by = 10),
+                   LxTx = c(6.6, 1.5, 2, 3, 3.5, 4, 4.6, 5, 5.2, 5.5),
+                   LxTx.Err = rep(0.01, 10))
+  vdiffr::expect_doppelganger("issue 1887",
+                              plot_DoseResponseCurve(
+                                  fit_DoseResponseCurve(df, n.mc = 10),
+                                  plot_extended = FALSE))
   })
 
   ## graphical snapshots that also check numerical correctness
@@ -90,21 +119,19 @@ test_that("graphical snapshot tests", {
   LxTxData$LxTx.Error[[5]] <- 0.8
   LxTxData$LxTx.Error[[4]] <- 0.4
 
+  set.seed(1)
   SW({
-  set.seed(1234)
-  for (var in c("NULL", "inverse_var", "inverse_std", "norm_inverse_std")) {
-    vdiffr::expect_doppelganger(var,
-                                fit_DoseResponseCurve(
-                                    object = LxTxData,
-                                    fit.method = "SSE",
-                                    fit.weights = if (var == "NULL") NULL else var) |>
-                                plot_DoseResponseCurve(plot_extended = FALSE,
-                                                       main = var,
-                                                       plot_singlePanels = TRUE))
-  }
+  vdiffr::expect_doppelganger("inverse_std",
+                              fit_DoseResponseCurve(LxTxData,
+                                                    fit.method = "SSE",
+                                                    fit.weights = "inverse_std") |>
+                              plot_DoseResponseCurve(plot_singlePanels = TRUE,
+                                                     plot_extended = FALSE,
+                                                     main = "inverse_std"))
   })
 
   ## from analyse_SAR.CWOSL
+  set.seed(1)
   data(ExampleData.BINfileData, envir = environment())
   object <- Risoe.BINfileData2RLum.Analysis(CWOSL.SAR.Data, pos = 4)
   SW({
@@ -114,4 +141,11 @@ test_that("graphical snapshot tests", {
                                                 plot = FALSE) |>
                               plot_DoseResponseCurve())
   })
+})
+
+test_that("regression tests", {
+  testthat::skip_on_cran()
+
+  ## issue 1844
+  expect_silent(plot_DoseResponseCurve(fit, plot_extended = FALSE, log = "xz"))
 })

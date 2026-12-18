@@ -114,7 +114,6 @@ with the following options:
 }
 
 \examples{
-
 ### NOTE: For this example existing example data are used. These data are non pIRIR data.
 ###
 ##(1) Compile example data set based on existing example data (SAR quartz measurement)
@@ -166,7 +165,7 @@ pdf(file = tempfile, height = 18, width = 18)
 } 
 
 \section{How to cite}{
-Kreutzer, S., 2026. analyse_pIRIRSequence(): Analyse post-IR IRSL measurement sequences. Function version 0.2.8. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., 2026. analyse_pIRIRSequence(): Analyse post-IR IRSL measurement sequences. Function version 0.2.8. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{
@@ -186,7 +185,7 @@ extracts. Radiation Measurements 43, 1474-1486.
 \link{get_RLum}
 }
 \author{
-Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 , RLum Developer Team}
 \keyword{datagen}
 \keyword{plot}

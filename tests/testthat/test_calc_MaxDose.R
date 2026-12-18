@@ -37,6 +37,12 @@ test_that("check functionality", {
   expect_equal(results$mu, NA_real_)
   expect_equal(round(results$Lmax, digits = 2), -19.79)
   expect_equal(round(results$BIC, digits = 2), 58.87)
+
+  expect_s4_class(calc_MaxDose(ExampleData.DeValues$CA1, sigmab = 0.2,
+                               bootstrap = TRUE, bs.M = 20, bs.N = 5, bs.h = 10,
+                               plot = FALSE, verbose = FALSE),
+                  "RLum.Results")
+
 })
 
 test_that("regression tests", {
@@ -49,6 +55,6 @@ test_that("regression tests", {
                                                 De_Err = rnorm(5) + 1),
                               sigmab = 1, log = TRUE, bootstrap = TRUE,
                               bs.M = 10, bs.N = 5, bs.h = 2, plot = FALSE),
-                 "De values must be positive with 'log = TRUE', 1 values set to NA")
+                 "De values must be positive with 'log = TRUE', 1 non-positive values set to NA")
   })
 })

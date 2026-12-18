@@ -26,10 +26,10 @@ function parameters to use for the iteration procedure, either \code{"0-450"} or
 \code{gSGC.parameters} is set.}
 
 \item{gSGC.parameters}{\link{list} (\emph{optional}):
-option to provide own function parameters used for fitting as named list.
-Nomenclature follows Li et al., 2015, i.e. \code{list(A, A.error, D0, D0.error, c, c.error, Y0, Y0.error, range)}, where \code{range} is defines the interval
-where the function is considered as valid, e.g. \code{range = c(0,250)}.\cr
-If set, option \code{gSGC.type} will be ignored.}
+custom gSGC parameters used for fitting, provided as a named list.
+Nomenclature follows Li et al., 2015, i.e. \code{list(A, A.error, D0, D0.error, c, c.error, Y0, Y0.error, range)}, where \code{range} defines the interval
+where the function is considered valid, e.g. \code{range = c(0,250)}. If set,
+option \code{gSGC.type} will be ignored.}
 
 \item{n.MC}{\link{integer} (\emph{with default}):
 number of Monte Carlo simulation runs for error estimation, see details.}
@@ -67,11 +67,10 @@ Solving of the equation is realised using \link{uniroot}.
 Large values for \code{n.MC} will significantly increase the computation time.
 }
 \section{Function version}{
- 0.1.3
+ 0.1.5
 }
 
 \examples{
-
 results <- calc_gSGC(data = data.frame(
 LnTn =  2.361, LnTn.error = 0.087,
 Lr1Tr1 = 2.744, Lr1Tr1.error = 0.091,
@@ -82,13 +81,13 @@ get_RLum(results, data.object = "De")
 } 
 
 \section{How to cite}{
-Kreutzer, S., 2026. calc_gSGC(): Calculate De value based on the gSGC by Li et al., 2015. Function version 0.1.3. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., 2026. calc_gSGC(): Calculate De value based on the gSGC by Li et al., 2015. Function version 0.1.5. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{
 Li, B., Roberts, R.G., Jacobs, Z., Li, S.-H., 2015. Potential of establishing
 a 'global standardised growth curve' (gSGC) for optical dating of quartz from sediments.
-Quaternary Geochronology 27, 94-104. doi:10.1016/j.quageo.2015.02.011
+Quaternary Geochronology 27, 94-104. \doi{10.1016/j.quageo.2015.02.011}
 }
 \seealso{
 \link[=RLum.Results-class]{RLum.Results}, \link{get_RLum}, \link{uniroot}

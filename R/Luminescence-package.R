@@ -3,7 +3,8 @@
 #' \figure{Luminescence_logo.png}{options: width="75" alt="r-luminescence.org"}
 #' }
 #'
-#' @description A collection of various R functions for the purpose of luminescence dating
+#' @description
+#' A collection of various R functions for the purpose of luminescence dating
 #' data analysis. This includes, amongst others, data import, export,
 #' application of age models, curve deconvolution, sequence analysis and
 #' plotting of equivalent dose distributions.
@@ -112,9 +113,9 @@
 #' @import utils methods data.table
 #'
 #' @importFrom  Rcpp evalCpp
-#' @importFrom graphics plot abline mtext text lines par lines axTicks axis curve hist legend points polygon segments title
+#' @importFrom graphics plot abline mtext text lines par lines axis curve hist legend points polygon title
 #' @importFrom grDevices rgb
-#' @importFrom stats approx density dnorm median na.exclude quantile rnorm runif sd coef
+#' @importFrom stats dnorm median quantile sd coef
 #'
 #' @useDynLib Luminescence, .registration = TRUE
 #'
@@ -256,7 +257,6 @@ NULL
 #' @keywords datasets
 #'
 #' @examples
-#'
 #' ## Load data
 #' data("ExampleData.ScaleGammaDose", envir = environment())
 #'
@@ -278,7 +278,6 @@ NULL
 #' @keywords datasets
 #'
 #' @examples
-#'
 #' ## Load data
 #' data("ExampleData.CobbleData", envir = environment())
 #'
@@ -394,8 +393,7 @@ NULL
 #' @keywords datasets internal
 #'
 #' @examples
-#'
-#' ##load data
+#' ## load data
 #' data(BaseDataSet.CosmicDoseRate)
 #'
 #' @docType data
@@ -443,12 +441,12 @@ NULL
 #' @title Example data from a SAR OSL and SAR TL measurement for the package
 #' Luminescence
 #'
-#' @description Example data from a SAR OSL and TL measurement for package Luminescence
-#' directly extracted from a Risoe BIN-file and provided in an object of type
-#' [Luminescence::Risoe.BINfileData-class]
+#' @description
+#' Example data from a SAR OSL and TL measurement extracted directly from a
+#' Risoe BIN-file and provided as an object of type
+#' [Luminescence::Risoe.BINfileData-class].
 #'
 #' @format
-#'
 #' `CWOSL.SAR.Data`: SAR OSL measurement data
 #'
 #' `TL.SAR.Data`: SAR TL measurement data
@@ -456,6 +454,11 @@ NULL
 #' Each class object contains two slots: (a) `METADATA` is a [data.frame] with
 #' all metadata stored in the BIN file of the measurements and (b) `DATA`
 #' contains a list of vectors of the measured data (usually count values).
+#'
+#' @note
+#' Please note that this example data cannot be exported to a BIN-file using
+#' function [Luminescence::write_R2BIN] as it was generated and implemented in
+#' the package long time ago. In the meantime the BIN-file format changed.
 #'
 #' @section Version: 0.1
 #'
@@ -486,17 +489,11 @@ NULL
 #' Remarks: \tab dataset limited to one position
 #' }
 #'
-#' @note
-#' Please note that this example data cannot be exported to a BIN-file using the function
-#' `writeR2BIN` as it was generated and implemented in the package long time ago. In the meantime
-#' the BIN-file format changed.
-#'
 #' @docType data
 #'
 #' @keywords datasets internal
 #'
 #' @examples
-#'
 #' ## show first 5 elements of the METADATA and DATA elements in the terminal
 #' data(ExampleData.BINfileData, envir = environment())
 #' CWOSL.SAR.Data@@METADATA[1:5,]
@@ -548,7 +545,6 @@ NULL
 #' @keywords datasets internal
 #'
 #' @examples
-#'
 #' data(ExampleData.CW_OSL_Curve, envir = environment())
 #' plot(ExampleData.CW_OSL_Curve)
 #'
@@ -581,7 +577,6 @@ NULL
 #' @keywords datasets
 #'
 #' @examples
-#'
 #' data(ExampleData.portableOSL, envir = environment())
 #' plot_RLum(ExampleData.portableOSL)
 #'
@@ -612,8 +607,7 @@ NULL
 #' @keywords datasets internal
 #'
 #' @examples
-#'
-#' ##show LM data
+#' ## show LM data
 #' data(ExampleData.FittingLM, envir = environment())
 #' plot(values.curve,log="x")
 #'
@@ -641,7 +635,6 @@ NULL
 #' @keywords datasets internal
 #'
 #' @examples
-#'
 #' ## plot Lx/Tx data vs dose [s]
 #' data(ExampleData.LxTxData, envir = environment())
 #' plot(LxTxData$Dose,LxTxData$LxTx)
@@ -664,7 +657,6 @@ NULL
 #' @keywords datasets internal
 #'
 #' @examples
-#'
 #' ##load data
 #' data(ExampleData.LxTxOSLData, envir = environment())
 #'
@@ -690,8 +682,7 @@ NULL
 #' @keywords datasets internal
 #'
 #' @examples
-#'
-#' ##load data
+#' ## load data
 #' data(ExampleData.MortarData, envir = environment())
 #'
 #' ##plot data
@@ -720,7 +711,7 @@ NULL
 #' Kreutzer, S., Lauer, T., Meszner, S., Krbetschek, M.R., Faust, D., Fuchs,
 #' M., 2014. Chronology of the Quaternary profile Zeuchfeld in Saxony-Anhalt /
 #' Germany - a preliminary luminescence dating study. Zeitschrift fuer
-#' Geomorphologie 58, 5-26. doi: 10.1127/0372-8854/2012/S-00112
+#' Geomorphologie 58, 5-26. \doi{10.1127/0372-8854/2012/S-00112}
 #'
 #' @source **IRSAR.RF.Data**
 #'
@@ -737,8 +728,7 @@ NULL
 #' @keywords datasets internal
 #'
 #' @examples
-#'
-#' ##load data
+#' ## load data
 #' data(ExampleData.RLum.Analysis, envir = environment())
 #'
 #' ##plot data
@@ -782,8 +772,7 @@ NULL
 #' @keywords datasets internal
 #'
 #' @examples
-#'
-#' ##load data
+#' ## load data
 #' data(ExampleData.RF70Curves, envir = environment())
 #'
 #' ##plot data
@@ -822,8 +811,7 @@ NULL
 #' @keywords datasets
 #'
 #' @examples
-#'
-#' ##load data
+#' ## load data
 #' data(ExampleData.RLum.Data.Image, envir = environment())
 #'
 #' ##plot data
@@ -859,8 +847,7 @@ NULL
 #' @section Version: 0.1
 #'
 #' @seealso [Luminescence::read_XSYG2R], [Luminescence::RLum.Analysis-class],
-#' [Luminescence::RLum.Data.Spectrum-class],
-#' [Luminescence::plot_RLum], [Luminescence::plot_RLum.Analysis], [Luminescence::plot_RLum.Data.Spectrum]
+#' [Luminescence::RLum.Data.Spectrum-class], [Luminescence::plot_RLum]
 #'
 #' @references
 #' Unpublished data measured to serve as example data for that
@@ -897,7 +884,7 @@ NULL
 #' @keywords datasets internal
 #'
 #' @examples
-#' ##show data
+#' ## show data
 #' data(ExampleData.XSYG, envir = environment())
 #'
 #' ## =========================================
@@ -916,18 +903,18 @@ NULL
 #' ##(2) TL.Spectrum
 #' TL.Spectrum
 #'
-#' ##plot simple spectrum (2D)
-#' plot_RLum.Data.Spectrum(TL.Spectrum,
-#'                         plot.type="contour",
-#'                         xlim = c(310,750),
-#'                         ylim = c(0,300),
-#'                         bin.rows=10,
-#'                         bin.cols = 1)
+#' ## plot simple (2D) spectrum
+#' plot_RLum(TL.Spectrum,
+#'           plot.type = "contour",
+#'           xlim = c(310, 750),
+#'           ylim = c(0, 300),
+#'           bin.rows = 10,
+#'           bin.cols = 1)
 #'
-#' ##plot 3d spectrum (uncomment for usage)
-#' # plot_RLum.Data.Spectrum(TL.Spectrum, plot.type="persp",
-#' # xlim = c(310,750), ylim = c(0,300), bin.rows=10,
-#' # bin.cols = 1)
+#' ## plot 3D spectrum (uncomment for usage)
+#' # plot_RLum(TL.Spectrum, plot.type = "persp",
+#' #           xlim = c(310, 750), ylim = c(0, 300),
+#' #           bin.rows = 10, bin.cols = 1)
 #'
 #' @name ExampleData.XSYG
 #' @aliases OSL.SARMeasurement TL.Spectrum
@@ -988,7 +975,6 @@ NULL
 #' @keywords datasets
 #'
 #' @examples
-#'
 #' ##(1) plot values as histogram
 #' data(ExampleData.DeValues, envir = environment())
 #' plot_Histogram(ExampleData.DeValues$BT998, xlab = "De [s]")
@@ -1040,7 +1026,7 @@ NULL
 #'
 #' King, G.E., Herman, F., Lambert, R., Valla, P.G., Guralnik, B., 2016.
 #' Multi-OSL-thermochronometry of feldspar. Quaternary Geochronology 33, 76-87.
-#' doi:10.1016/j.quageo.2016.01.004
+#' \doi{10.1016/j.quageo.2016.01.004}
 #'
 #' **Details**
 #'
@@ -1057,7 +1043,6 @@ NULL
 #' @keywords datasets
 #'
 #' @examples
-#'
 #' ## Load example data
 #' data("ExampleData.Fading", envir = environment())
 #'
@@ -1147,7 +1132,6 @@ NULL
 #' See examples for the code used to create the data sets.
 #'
 #' @examples
-#'
 #' ## ExampleData.SurfaceExposure$sample_1
 #' sigmaphi <- 5e-10
 #' age <- 10000
@@ -1158,7 +1142,7 @@ NULL
 #' set.seed(666)
 #' synth_1 <- data.frame(depth = x,
 #'                       intensity = jitter(fun, 1, 0.1),
-#'                       error = runif(length(x), 0.01, 0.2))
+#'                       error = stats::runif(length(x), 0.01, 0.2))
 #'
 #' ## VALIDATE sample_1
 #' fit_SurfaceExposure(synth_1, mu = mu, sigmaphi = sigmaphi)
@@ -1179,7 +1163,7 @@ NULL
 #' set.seed(666)
 #' synth_2 <- data.frame(depth = x,
 #'                       intensity = jitter(fun, 1, 0.1),
-#'                       error = runif(length(x), 0.01, 0.2))
+#'                       error = stats::runif(length(x), 0.01, 0.2))
 #'
 #' ## VALIDATE sample_2
 #' fit_SurfaceExposure(synth_2, mu = mu, sigmaphi = sigmaphi, Ddot = 2.5, D0 = D0)
@@ -1262,9 +1246,10 @@ NULL
 #' [Luminescence::analyse_Al2O3C_CrossTalk] or [Luminescence::analyse_Al2O3C_Measurement]
 #' }
 #'
-#' @note From both datasets unneeded curves have been removed and
-#' the number of aliquots have been reduced to a required minimum to keep the file size small, but
-#' still being able to run the corresponding functions.
+#' @note
+#' Unneeded curves have been removed from both datasets, and the number of
+#' aliquots have been reduced to a required minimum to keep the file size small
+#' but still being able to run the corresponding functions.
 #'
 #' @seealso [Luminescence::analyse_Al2O3C_ITC], [Luminescence::analyse_Al2O3C_CrossTalk],
 #' [Luminescence::analyse_Al2O3C_Measurement]
@@ -1276,7 +1261,6 @@ NULL
 #' @keywords datasets internal
 #'
 #' @examples
-#'
 #' ##(1) curves
 #' data(ExampleData.Al2O3C, envir = environment())
 #' plot_RLum(data_ITC[1:2])
@@ -1305,7 +1289,6 @@ NULL
 #' @keywords datasets
 #'
 #' @examples
-#'
 #' ##(1) curves
 #' data(ExampleData.TR_OSL, envir = environment())
 #' plot_RLum(ExampleData.TR_OSL)
@@ -1315,7 +1298,8 @@ NULL
 
 #' Collection of External Data
 #'
-#' @description Description and listing of data provided in the folder `data/extdata`
+#' @description
+#' Description and listing of data provided in the folder `data/extdata`.
 #'
 #' @details
 #' The **R** package `Luminescence` includes a number of raw data files, which are mostly used in

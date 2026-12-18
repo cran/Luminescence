@@ -1,42 +1,18 @@
-#' @rdname merge_RLum.Data.Curve
-#' @export
-merge_RLum.Data.Spectrum <- function(
+#' @rdname merge_RLum
+setMethod("merge_RLum", signature(object = "list", .class = "RLum.Data.Spectrum"),
+function(
   object,
   merge.method = c("mean", "median", "sum", "sd", "var", "min", "max",
                    "append", "-", "*", "/"),
   method.info = NULL,
   max.temp.diff = 0.1,
-  ...
+  .class
 ) {
   .set_function_name("merge_RLum.Data.Spectrum")
   on.exit(.unset_function_name(), add = TRUE)
 
   ## Integrity checks -------------------------------------------------------
-
-  .validate_class(object, "list")
-
-  ## check if object is of a supported RLum.Data class
-  num.objects <- length(object)
-  temp.recordType.test <- sapply(object, function(x) {
-    .validate_class(x, "RLum.Data.Spectrum",
-                    name = "All elements of 'object'")
-    return(x@recordType)
-  })
-
-  ## check for similar record types
-  record.types <- unique(temp.recordType.test)
-  if (length(record.types) > 1) {
-    .throw_error("Objects cannot be merged, different record types found: ",
-                 .collapse(record.types))
-  }
-
-  merge.method <- .validate_args(merge.method,
-                                 c("mean", "median", "sum", "sd", "var",
-                                   "min", "max", "append", "-", "*", "/"))
-  .validate_positive_scalar(method.info, int = TRUE, null.ok = TRUE)
-  if (!is.null(method.info) && method.info > num.objects)
-    .throw_error("'method.info' cannot exceed the number of objects being merged (",
-                 num.objects, ")")
+  merge.method <- .validate_merge_RLum.Data(object, merge.method, method.info)
   .validate_positive_scalar(max.temp.diff)
 
   ## Merge objects ----------------------------------------------------------
@@ -44,7 +20,7 @@ merge_RLum.Data.Spectrum <- function(
   ## perform additional checks
   check.rows <- vapply(object, function(x) nrow(x@data), numeric(1))
   check.cols <- vapply(object, function(x) ncol(x@data), numeric(1))
-  if (length(check.rows) == 0 || length(check.cols) == 0) {
+  if (any(check.rows < 1) || any(check.cols < 2)) {
     .throw_error("'object' contains no data")
   }
   if (length(unique(check.rows)) > 1 || length(unique(check.cols)) > 1) {
@@ -56,6 +32,9 @@ merge_RLum.Data.Spectrum <- function(
   x.vals <- rownames(object[[1]]@data)
   y.vals <- as.numeric(colnames(object[[1]]@data))
   cameraType <- object[[1]]@info$cameraType
+
+  ## collect the data slot from all objects: each spectrum is flattened into
+  ## one column, yielding a (num.rows * num.cols) x num.objects matrix
   temp.matrix <- sapply(object, function(x) {
     ## row names must match exactly
     if (!identical(rownames(x@data), x.vals))
@@ -69,65 +48,25 @@ merge_RLum.Data.Spectrum <- function(
 
     ## for time/temperature data we allow some small differences: we report
     ## a warning if they are too high, but continue anyway
-    if (!is.null(colnames(x@data))) {
-      if (max(abs(as.numeric(colnames(x@data)) - y.vals)) > max.temp.diff) {
+    if (!is.null(colnames(x@data)) &&
+        max(abs(as.numeric(colnames(x@data)) - y.vals)) > max.temp.diff) {
         .throw_warning("The time/temperatures recorded are too different, ",
                        "proceed with caution")
-      }
     }
-
     x@data
   })
 
-  ## reshape all spectrum data into a 3D array
-  num.rows <- check.rows[1]
-  num.cols <- check.cols[1]
-  temp.matrix <- array(temp.matrix, c(num.rows, num.cols, num.objects))
+  ## apply selected method for merging
+  temp.matrix <- .merge_data_matrix(temp.matrix, merge.method)
 
-  temp.matrix <- switch(merge.method,
-                        sum = apply(temp.matrix, 2, rowSums),
-                        mean = apply(temp.matrix, 2, rowMeans),
-                        median = apply(temp.matrix, 2, matrixStats::rowMedians),
-                        sd = apply(temp.matrix, 2, matrixStats::rowSds),
-                        var = apply(temp.matrix, 2, matrixStats::rowVars),
-                        max = apply(temp.matrix, 2, matrixStats::rowMaxs),
-                        min = apply(temp.matrix, 2, matrixStats::rowMins),
-                        append = array(temp.matrix, c(num.rows, num.cols * num.objects)),
-                        "-" = {
-                          if (num.objects > 2) {
-                            temp.matrix[, , 1] - rowSums(temp.matrix[, , -1])
-                          } else {
-                            temp.matrix[, , 1] - temp.matrix[, , 2]
-                          }
-                        },
-                        "*" = {
-                          if (num.objects > 2) {
-                            temp.matrix[, , 1] * rowSums(temp.matrix[, , -1])
-                          } else {
-                            temp.matrix[, , 1] * temp.matrix[, , 2]
-                          }
-                        },
-                        "/" = {
-                          temp <- if (num.objects > 2) {
-                                    temp.matrix[, , 1] / rowSums(temp.matrix[, , -1])
-                                  } else {
-                                    temp.matrix[, , 1] / temp.matrix[, , 2]
-                                  }
-
-                          ## replace infinities with 0 and throw warning
-                          idx.inf <- which(is.infinite(temp))
-                          if (length(idx.inf) > 0) {
-                            temp[idx.inf]  <- 0
-                            .throw_warning(length(idx.inf),
-                                           " 'inf' values replaced by 0 in the matrix")
-                          }
-                          temp
-                        })
+  ## restore the two-dimensional layout of the spectrum: for 'append', the
+  ## spectra are concatenated side by side, otherwise they are reduced to one
+  num.reps <- if (merge.method == "append") length(object) else 1
+  temp.matrix <- array(temp.matrix, c(check.rows[1], check.cols[1] * num.reps))
 
   ## restore row and column names from the first object
   rownames(temp.matrix) <- rownames(object[[1]]@data)
-  colnames(temp.matrix) <- rep(colnames(object[[1]]@data),
-                               if (merge.method == "append") num.objects else 1)
+  colnames(temp.matrix) <- rep(colnames(object[[1]]@data), num.reps)
 
   ## add the info slot
   temp.info <- if (is.null(method.info)) {
@@ -148,4 +87,4 @@ merge_RLum.Data.Spectrum <- function(
       x@.uid
     }))
   )
-}
+})

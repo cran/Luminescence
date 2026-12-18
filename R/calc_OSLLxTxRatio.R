@@ -237,7 +237,6 @@
 #' @keywords datagen
 #'
 #' @examples
-#'
 #' ##load data
 #' data(ExampleData.LxTxOSLData, envir = environment())
 #'
@@ -345,22 +344,12 @@ calc_OSLLxTxRatio <- function(
   }
 
   ## deprecated arguments
-  extraArgs <- list(...)
-  if (any(grepl("[signal|background]\\.integral\\.?[.Tx]?", names(extraArgs))) &&
-      !is.null(c(extraArgs$signal.integral, extraArgs$signal.integral.Tx,
-                 extraArgs$background.integral, extraArgs$background.integral.Tx))) {
+  if (any(grepl("[signal|background]\\.integral\\.?[.Tx]?", ...names()))) {
     .deprecated(old = c("signal.integral", "background.integral",
                         "signal.integral.Tx", "background.integral.Tx"),
                 new = c("signal_integral", "background_integral",
                         "signal_integral_Tx", "background_integral_Tx"),
-                since = "1.2.0")
-    if (integral_input != "channel") {
-      .throw_error("'integral_input' is not supported with old argument names")
-    }
-    signal_integral <- extraArgs$signal.integral
-    background_integral <- extraArgs$background.integral
-    signal_integral_Tx <- extraArgs$signal.integral.Tx
-    background_integral_Tx <- extraArgs$background.integral.Tx
+                since = "1.2.0", throw.error = TRUE)
   }
 
   # Alternate mode ----------------------------------------------------------
@@ -386,9 +375,9 @@ calc_OSLLxTxRatio <- function(
       class = "RLum.Results",
       data = list(
         LxTx.table = LnLxTnTx,
-        calc.parameters = NULL,
+        calc.parameters = NULL),
       info = list(call = sys.call())
-    )))
+    ))
   }
 
   # Continue checks ---------------------------------------------------------
@@ -416,14 +405,15 @@ calc_OSLLxTxRatio <- function(
                  "and 'background_integral_Tx' must be provided, or neither")
   }
 
-  any_given <- !is.null(signal_integral_Tx) || !is.null(background_integral_Tx)
-  if (!anyNA(Tx.data) && use_previousBG && any_given) {
+  tx_integrals_given <- !anyNA(Tx.data) && (!is.null(signal_integral_Tx) ||
+                                            !is.null(background_integral_Tx))
+
+  if (tx_integrals_given && use_previousBG) {
     .throw_warning("When 'use_previousBG = TRUE', independent Tx integral ",
                    "limits are not allowed, Lx limits will be used for Tx")
   }
 
-  both_given <- !is.null(signal_integral_Tx) && !is.null(background_integral_Tx)
-  if (!anyNA(Tx.data) && !use_previousBG && both_given) {
+  if (tx_integrals_given && !use_previousBG) {
       signal_integral_Tx <- .validate_integral(signal_integral_Tx, max = len.Tx,
                                                null.ok = TRUE)
       background_integral_Tx <- .validate_integral(background_integral_Tx, na.ok = TRUE,
@@ -437,6 +427,9 @@ calc_OSLLxTxRatio <- function(
 
   ##--------------------------------------------------------------------------##
   ##(2) - read data and produce background subtracted values
+
+  no_Lx_bg <- identical(background_integral, NA)
+  no_Tx_bg <- identical(background_integral_Tx, NA)
 
   ## calculate k value - express the background as multiple value from the number
   ## of signal integral channels, however, it can be < 1 also
@@ -453,8 +446,7 @@ calc_OSLLxTxRatio <- function(
   Lx.curve <- Lx.data[,2]
   Lx.signal <- sum(Lx.curve[signal_integral])                #Y.0
   Lx.BG.counts <- sum(Lx.curve[background_integral])
-  Lx.background <- if (identical(background_integral, NA)) 0
-                   else Lx.BG.counts / k                     # Y.1, mu.B
+  Lx.background <- if (no_Lx_bg) 0 else Lx.BG.counts / k     # Y.1, mu.B
 
   LnLx <- Lx.signal - Lx.background
 
@@ -463,7 +455,7 @@ calc_OSLLxTxRatio <- function(
   Tx.signal <- sum(Tx.curve[signal_integral_Tx])
   Tx.BG.counts <- if (use_previousBG) Lx.BG.counts
                   else sum(Tx.curve[background_integral_Tx])
-  Tx.background <- if (identical(background_integral_Tx, NA)) 0
+  Tx.background <- if (no_Tx_bg) 0
                    else if (use_previousBG) Lx.background
                    else Tx.BG.counts / k.Tx
 
@@ -480,10 +472,8 @@ calc_OSLLxTxRatio <- function(
   ## Y.1 (total counts over m later channels)
   Y.0 <- Lx.signal
   Y.0_TnTx <- Tx.signal
-  Y.1 <- if (identical(background_integral, NA)) 0 else Lx.BG.counts
-  Y.1_TnTx <- if (identical(background_integral_Tx, NA)) 0
-              else if (use_previousBG) Lx.BG.counts
-              else Tx.BG.counts
+  Y.1 <- if (no_Lx_bg) 0 else Lx.BG.counts
+  Y.1_TnTx <- if (no_Tx_bg) 0 else Tx.BG.counts
 
   ##(b) estimate overdispersion (here called sigmab), see equation (4) in
   ## Galbraith (2002), Galbraith (2014)
@@ -556,10 +546,8 @@ calc_OSLLxTxRatio <- function(
   }
 
   poisson <- background.count.distribution == "poisson"
-  used.sigmab.LnLx <- if (poisson || identical(background_integral, NA)) 0
-                      else sigmab.LnLx
-  used.sigmab.TnTx <- if (poisson || identical(background_integral_Tx, NA)) 0
-                      else sigmab.TnTx
+  used.sigmab.LnLx <- if (poisson || no_Lx_bg) 0 else sigmab.LnLx
+  used.sigmab.TnTx <- if (poisson || no_Tx_bg) 0 else sigmab.TnTx
 
   LnLx.relError <- rse(Y.0, Y.1, k, used.sigmab.LnLx)
   TnTx.relError <- rse(Y.0_TnTx, Y.1_TnTx, k, used.sigmab.TnTx)
@@ -612,10 +600,8 @@ calc_OSLLxTxRatio <- function(
     Net_LnLx.Error = LnLx.Error,
     Net_TnTx = TnTx,
     Net_TnTx.Error = TnTx.Error,
-    SN_RATIO_LnLx = if (identical(background_integral, NA)) NA_real_
-                    else Lx.signal / Lx.background,
-    SN_RATIO_TnTx = if (identical(background_integral_Tx, NA)) NA_real_
-                    else Tx.signal / Tx.background)
+    SN_RATIO_LnLx = if (no_Lx_bg) NA_real_ else Lx.signal / Lx.background,
+    SN_RATIO_TnTx = if (no_Tx_bg) NA_real_ else Tx.signal / Tx.background)
 
   ## ------------------------------------------------------------------------
   ## (4) Calculate LxTx error according Galbraith (2014)

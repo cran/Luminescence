@@ -48,8 +48,9 @@ enable/disable the progress bar. Ignored if \code{verbose = FALSE}.}
 Write a binary file and returns the name and path of the file as \link{character}.
 }
 \description{
-Exports a \link[=Risoe.BINfileData-class]{Risoe.BINfileData} object in a \verb{*.bin} or \verb{*.binx} file that can be
-opened by the Analyst software or other Risø software.
+Exports a \link[=Risoe.BINfileData-class]{Risoe.BINfileData} object in a \verb{*.bin}
+or \verb{*.binx} file that can be opened by the Analyst software or other Risø
+software.
 }
 \details{
 The structure of the exported binary data follows the data structure
@@ -85,7 +86,7 @@ There are furthermore ignored by the function \link{read_BIN2R}.
 \examples{
 ##load example dataset
 file <- system.file("extdata/BINfile_V8.binx", package = "Luminescence")
-temp <- read_BIN2R(file)
+temp <- read_BIN2R(file, fastForward = FALSE)
 
 ##create temporary file path
 ##(for usage replace by own path)
@@ -97,7 +98,7 @@ write_R2BIN(temp, file = temp_file)
 } 
 
 \section{How to cite}{
-Kreutzer, S., 2026. write_R2BIN(): Export Risoe.BINfileData into Risø BIN/BINX-file. Function version 0.5.5. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., 2026. write_R2BIN(): Export Risoe.BINfileData into Risø BIN/BINX-file. Function version 0.5.5. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{

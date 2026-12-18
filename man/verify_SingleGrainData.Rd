@@ -123,7 +123,6 @@ the cleanup works only on curves.
 }
 
 \examples{
-
 ##01 - basic example I
 ##just show how to apply the function
 data(ExampleData.XSYG, envir = environment())
@@ -142,7 +141,7 @@ cleanup_level = "aliquot")$selection_id
 
 ##select and import file
 file <- file.choose()
-object <- read_BIN2R(file)
+object <- read_BIN2R(file, fastForward = FALSE)
 
 ##remove invalid aliquots(!)
 object <- verify_SingleGrainData(object, cleanup = TRUE)
@@ -161,7 +160,7 @@ Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Ins
 , RLum Developer Team} 
 
 \section{How to cite}{
-Kreutzer, S., 2026. verify_SingleGrainData(): Verify single grain data sets and check for invalid grains, i.e. zero-light level grains. Function version 0.2.7. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., 2026. verify_SingleGrainData(): Verify single grain data sets and check for invalid grains, i.e. zero-light level grains. Function version 0.2.7. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \keyword{datagen}

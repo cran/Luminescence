@@ -97,18 +97,18 @@
 #' `.. $data`: [list] with the [Luminescence::RLum.Analysis-class] objects\cr
 #' `.. $args`: [list] the input arguments
 #'
-#' @seealso [Luminescence::RLum.Analysis-class], [Luminescence::RLum.Data.Curve-class], [Luminescence::read_PSL2R]
+#' @section Function version: 0.1.5
 #'
-#' @author Christoph Burow, University of Cologne (Germany) \cr
+#' @author
+#' Christoph Burow, University of Cologne (Germany) \cr
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany) \cr
 #' Marco Colombo, Institute of Geography, Heidelberg University (Germany)
 #'
-#' @section Function version: 0.1.5
+#' @seealso [Luminescence::RLum.Analysis-class], [Luminescence::RLum.Data.Curve-class], [Luminescence::read_PSL2R]
 #'
 #' @keywords datagen plot
 #'
 #' @examples
-#'
 #' ## example profile plot
 #' # (1) load example data set
 #' data("ExampleData.portableOSL", envir = environment())
@@ -188,11 +188,7 @@ analyse_portableOSL <- function(
   if (any(grepl("signal.integral", ...names(), fixed = TRUE))) {
     .deprecated(old = "signal.integral",
                 new = "signal_integral",
-               since = "1.2.0")
-    if (integral_input != "channel") {
-      .throw_error("'integral_input' is not supported with old argument names")
-    }
-    signal_integral <- list(...)$signal.integral
+                since = "1.2.0", throw.error = TRUE)
   }
 
   ## set the maximum signal_integral allowed: as this must be valid across all
@@ -358,7 +354,7 @@ analyse_portableOSL <- function(
        xlim = xlim,
        ylim = if (invert) rev(ylim) else ylim,
        zlim = if (mode == "surface") NA else zlim,
-       ylab = if (!anyNA(summary$COORD_Y)) "Depth [m]" else "Index",
+       ylab = if (all(summary$COORD_X == 0)) "Index" else "Depth [m]",
        xlab = "x [m]",
        nx = 200,
        ny = 200,
@@ -591,7 +587,7 @@ analyse_portableOSL <- function(
         ## add error bars
         if (prof %in% c("BSL", "IRSL", "DARK")) {
           x.err <- m_list[[paste0(prof, "_error")]][, "value"]
-          segments(
+          graphics::segments(
               x0 = x.val - x.err,
               x1 = x.val + x.err,
               y0 = y.val,

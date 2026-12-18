@@ -7,24 +7,6 @@ test_that("Test internals", {
   .set_function_name("test")
   on.exit(.unset_function_name(), add = TRUE)
 
-  # .expand_parameters() ------------------------------------------------------
-  ##create empty function ... reminder
-  ##this is an internal function, the first object is always discarded, it
-  ##might be a list of RLum.Analysis objects is might be super large
-  f <- function(object, a, b = 1, c = list(), d = NULL) {
-    Luminescence:::.expand_parameters(len = 3)
-  }
-
-  ##test some functions
-  ##missing arguments must be identified
-  expect_error(f(), "Argument 'a' missing, with no default")
-
-  ##check whether the objects are properly recycled
-  expect_type(f(object, a = 1), "list")
-  expect_length(f(object, a = 1, c = list(a = 1, b = 2, c = 3))$c, 3)
-  expect_length(f(object, a = (1), c = list(a = 1, b = 2, c = 3))$c, 3)
-  expect_equal(f(object, a = (1 + 10), c = list(a = 1, b = 2, c = 3))$a[[1]], 11)
-
   # .calc_HPDI() ------------------------------------------------------------
   set.seed(1234)
   test <- expect_type(Luminescence:::.calc_HPDI(rnorm(100), plot = TRUE), "double")
@@ -352,6 +334,8 @@ test_that("Test internals", {
                  "'old' was deprecated in v1.0, use 'new' instead")
   expect_warning(.deprecated(c("old1", "old2"), c("new1", "new2"), "1.0"),
                  "'old1' and 'old2' were deprecated in v1.0, use 'new1' and 'new2' instead")
+  expect_error(.deprecated("old", "new", "1.0", throw.error = TRUE),
+               "'old' was deprecated in v1.0, use 'new' instead")
 
   ## SW() ------------------------------------------------------------------
   expect_silent(SW(cat("silenced message")))
@@ -489,6 +473,25 @@ test_that("Test internals", {
   expect_warning(expect_false(.validate_not_empty(test <- list(), "list",
                                                   throw.error = FALSE)),
                  "'test' cannot be an empty list")
+
+  ## .validate_numeric_columns() --------------------------------------------
+  expect_true(.validate_numeric_columns(iris[, 1:4]))
+  expect_true(.validate_numeric_columns(matrix(1:10, ncol = 2)))
+  expect_true(.validate_numeric_columns(data.frame(1:5, NA)))
+
+  expect_error(.validate_numeric_columns(data.frame(c(TRUE, FALSE, TRUE), 1:3),
+                                         name = "'data'"),
+               "'data' should only contain numerical values")
+  expect_error(.validate_numeric_columns(data <- data.frame(NA, 1:5)),
+               "'data' should only contain numerical values")
+  expect_error(.validate_numeric_columns(data <- iris[, 4:5]),
+               "'data' should only contain numerical values")
+  expect_error(.validate_numeric_columns(iris),
+               "'iris' should only contain numerical values")
+  expect_warning(expect_false(.validate_numeric_columns(
+                                test <- data.frame(1:5, letters[1:5]),
+                                throw.error = FALSE)),
+                 "'test' should only contain numerical values")
 
   ## .validate_length() -----------------------------------------------------
   expect_true(.validate_length(letters, 26))
@@ -690,7 +693,7 @@ test_that("Test internals", {
                NA)
   expect_equal(.validate_integral(c(0, 1.5), int = FALSE),
                c(0, 1.5))
-  expect_error(.validate_integral(integral <- 1:5 + 0.1, int = FALSE),
+  expect_equal(.validate_integral(integral <- 1:5 + 0.1, int = FALSE),
                integral)
   expect_warning(expect_equal(.validate_integral(integral <- c(5:1, -3:3)),
                               1:5),
@@ -713,6 +716,8 @@ test_that("Test internals", {
                "'integral' contains no elements between 50 and 100")
   expect_error(.validate_integral(integral <- 1:10, min = 150, max = 100),
                "is expected to be at least 150, but the maximum allowed is 100")
+  expect_error(.validate_integral(integral <- Inf),
+               "'integral' contains only infinite values")
   expect_error(.validate_integral(integral <- 1:5 + 0.1),
                "'integral' should be a vector of integers")
   expect_warning(expect_error(.validate_integral(integral <- c(0, 1.5)),
@@ -724,6 +729,9 @@ test_that("Test internals", {
                "All elements of 'list.integral' should be of class 'integer' or")
   expect_equal(.validate_integral(list.integral <- list(5:1), list.ok = TRUE),
                list(1:5))
+  expect_warning(expect_equal(.validate_integral(c(Inf, 123)),
+                              c(123, Inf)),
+                 "NAs introduced by coercion to integer range")
   expect_warning(.validate_integral(integral <- c(1, 3)),
                  "'integral' was defined as c(1, 3) but in general we would",
                  fixed = TRUE)
@@ -762,6 +770,8 @@ test_that("Test internals", {
                "'integral' contains no elements in 1.8:450.0")
   expect_error(.convert_to_channels(tl, integral <- list(200:210, NA), list.ok = FALSE),
                "'integral' should be of class 'integer' or 'numeric'")
+  expect_error(.convert_to_channels(tl, integral <- list(200:210, NA), na.ok = TRUE),
+               "'integral' should be of class 'integer', 'numeric' or NA")
   expect_error(.convert_to_channels(tl, integral <- list(200:210, NA), list.ok = TRUE),
                "All elements of 'integral' should be of class 'integer' or 'numeric'")
 
@@ -774,14 +784,14 @@ test_that("Test internals", {
                list("file1"))
   expect_message(expect_equal(.validate_file(dir.path),
                               as.list(dir(dir.path, full.names = TRUE))),
-                 "Directory detected, looking for any files")
+                 "Directory detected, looking for files")
   expect_silent(.validate_file(dir.path, verbose = FALSE))
   expect_message(expect_equal(basename(.validate_file(dir.path, pattern = "xsyg")),
                               "XSYG_file.xsyg"),
-                 "Directory detected, looking for 'xsyg' files")
+                 "Directory detected, looking for files matching the 'xsyg' pattern")
   expect_message(expect_message(
       expect_length(.validate_file(dir.path, pattern = "_none_"), 0),
-      "Directory detected, looking for '_none_' files"),
+      "Directory detected, looking for files matching the '_none_' pattern"),
       "No files matching the given pattern found")
 
   url <- "https://raw.githubusercontent.com/R-Lum/rxylib/master"
@@ -812,6 +822,14 @@ test_that("Test internals", {
   expect_message(expect_null(.validate_file(test_path("test_read_BIN2R.R"),
                                             ext = c("e1", "e2", "e3"), throw.error = FALSE)),
                  "File extension 'R' is not supported, only 'e1', 'e2' and 'e3'")
+  expect_error(.validate_file(".", pattern = NA),
+               "'pattern' should be of class 'character' and have length 1")
+  expect_error(.validate_file(".", pattern = c("p1", "p2")),
+               "'pattern' should be of class 'character' and have length 1")
+  expect_error(expect_message(.validate_file(".", pattern = "|][.$"),
+                              "looking for files matching the '|][.$' pattern",
+                              fixed = TRUE),
+               "invalid 'pattern' regular expression")
 
   ## .validate_cores() ------------------------------------------------------
   expect_equal(.validate_cores(NULL),
@@ -842,6 +860,14 @@ test_that("Test internals", {
                list(1, 1, 1))
   expect_equal(.listify(letters, length = 5),
                .listify(list(letters), length = 5))
+  expect_equal(.listify(NULL, 3),
+               list(NULL, NULL, NULL))
+  expect_equal(.listify(list(), 3),
+               list(NULL, NULL, NULL))
+  expect_equal(.listify(list("a", "b"), 3),
+               list("a", "b", "a"))
+  expect_equal(.listify(list(A = "one", B = "two"), length = 3),
+               list(A = "one", B = "two", A = "one"))
 
   ## .collapse() ------------------------------------------------------------
   expect_equal(.collapse(1:3),

@@ -35,7 +35,8 @@
 #' @param notification [logical] (*with default*):
 #' show or hide the notification.
 #'
-#' @return A  list of class `DRAC.list`.
+#' @return
+#' A  list of class `DRAC.list`.
 #'
 #' @section Function version: 0.1.1
 #'
@@ -45,12 +46,9 @@
 #'
 #' @references
 #' Durcan, J.A., King, G.E., Duller, G.A.T., 2015. DRAC: Dose Rate and Age Calculator for trapped charge dating.
-#' Quaternary Geochronology 28, 54-61. doi:10.1016/j.quageo.2015.03.012
-#'
-#' @seealso [as.data.frame], [list]
+#' Quaternary Geochronology 28, 54-61. \doi{10.1016/j.quageo.2015.03.012}
 #'
 #' @examples
-#'
 #' # create a new DRAC input input
 #' input <- template_DRAC(preset = "DRAC-example_quartz")
 #'
@@ -58,7 +56,6 @@
 #' print(input)
 #' print(input$`Project ID`)
 #' print(input[[4]])
-#'
 #'
 #' ## Example: DRAC Quartz example
 #' # note that you only have to assign new values where they

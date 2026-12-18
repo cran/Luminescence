@@ -1,8 +1,10 @@
 #' @title Function to create a Radial Plot
 #'
-#' @description A Galbraith's radial plot is produced on a logarithmic or a linear scale.
+#' @description
+#' A Galbraith's radial plot is produced on a logarithmic or a linear scale.
 #'
-#' @details Details and the theoretical background of the radial plot are given in the
+#' @details
+#' Details and the theoretical background of the radial plot are given in the
 #' cited literature. This function is based on an S script of Rex Galbraith. To
 #' reduce the manual adjustments, the function has been rewritten. Thanks to
 #' Rex Galbraith for useful comments on this function. \cr
@@ -98,15 +100,15 @@
 #' are plotted outside the z-axis or when the z-axis gets too elliptic.
 #'
 #' @param bar.col [character] or [numeric] (*with default*):
-#' colour of the bar showing the 2-sigma range around the central
-#' value. To disable the bar, use `"none"`. Default is `"grey80"`.
+#' colour of the bar showing the 2-sigma range around the central value
+#' (`"grey80"` by default). To disable the bar, set it to `NA`.
 #'
 #' @param y.ticks [logical]:
 #' Option to hide y-axis labels. Useful for data with small scatter.
 #'
 #' @param grid.col [character] or [numeric] (*with default*):
-#' colour of the grid lines (originating at `[0,0]` and stretching to
-#' the z-scale). To disable grid lines, use `"none"`. Default is `"grey70"`.
+#' colour of the grid lines originating at `[0,0]` and stretching to the
+#' z-scale (`"grey70"` by default). To disable grid lines, set it to `NA`.
 #'
 #' @param line [numeric]:
 #' numeric values of the additional lines to be added.
@@ -123,9 +125,10 @@
 #' `fun`. `xlab` must be a vector of length 2, specifying the upper and lower
 #' x-axes labels.
 #'
-#' @return Returns a plot object.
+#' @return
+#' Returns a plot object.
 #'
-#' @section Function version: 0.5.12
+#' @section Function version: 0.5.14
 #'
 #' @author
 #' Michael Dietze, GFZ Potsdam (Germany)\cr
@@ -161,7 +164,6 @@
 #' recommendations. Quaternary Geochronology 11, 1-27.
 #'
 #' @examples
-#'
 #' ## load example data
 #' data(ExampleData.DeValues, envir = environment())
 #' ExampleData.DeValues <- convert_Second2Gray(
@@ -214,8 +216,8 @@
 #' ## now without 2-sigma bar, y-axis, grid lines and central value line
 #' plot_RadialPlot(
 #'   data = ExampleData.DeValues,
-#'   bar.col = "none",
-#'   grid.col = "none",
+#'   bar.col = NA,
+#'   grid.col = NA,
 #'   y.ticks = FALSE,
 #'   lwd = 0)
 #'
@@ -300,60 +302,57 @@ plot_RadialPlot <- function(
   } else if (anyNA(centrality)) {
     .throw_error("'centrality' cannot contain missing values")
   }
+  .validate_class(mtext, "character", length = 1)
 
   ## Homogenise input data format
   if (!inherits(data, "list"))
       data <- list(data)
 
   ## Check input data
-  for(i in 1:length(data)) {
-    .validate_class(data[[i]], c("data.frame", "RLum.Results"),
+  for (i in seq_along(data)) {
+    data_i <- data[[i]]
+    .validate_class(data_i, c("data.frame", "RLum.Results"),
                     name = "All elements of 'data'")
 
-    if (inherits(data[[i]], "RLum.Results")) {
-        data[[i]] <- get_RLum(data[[i]], "data")
+    if (inherits(data_i, "RLum.Results")) {
+        data_i <- get_RLum(data_i, "data")
     }
 
-    ## ensure that the dataset it not degenerate
-    .validate_not_empty(data[[i]],
-                        name = paste0("Input 'data[[", i, "]]'"))
+    ## ensure that the dataset is not degenerate
+    .validate_not_empty(data_i, name = paste0("Input 'data[[", i, "]]'"))
+    .validate_numeric_columns(data_i[, 1:min(ncol(data_i), 2), drop = FALSE],
+                              name = "'data'")
 
-      ## if `data[[i]]` is a single-column data frame, append a second
-      ## column with a small non-zero value
-      if (ncol(data[[i]]) < 2) {
-        data[[i]] <- data.frame(data[[i]], 10^-9)
-        y.ticks <- FALSE
-      } else {
-        if (ncol(data[[i]]) > 2) {
-          ## keep only the first two columns
-          data[[i]] <- data[[i]][, 1:2]
-        }
+    ## remove rows with infinite values
+    data_i <- .rm_inf_rows(data_i)
 
-        ## if all errors are NA, we set them to 0 so we correct them in the
-        ## next block
-        na.idx <- is.na(data[[i]][, 2])
-        if (any(na.idx)) {
-          data[[i]][na.idx, 2] <- 0
-        }
+    ## if `data_i` is a single-column data frame, append a second
+    ## column with a small non-zero value
+    if (ncol(data_i) < 2) {
+      data_i <- data.frame(data_i, 10^-9)
+      y.ticks <- FALSE
+    } else {
+      if (ncol(data_i) > 2) {
+        ## keep only the first two columns
+        data_i <- data_i[, 1:2]
+      }
+
+      ## errors that are NA are set to 0 so we correct them in the next block
+      na.idx <- is.na(data_i[, 2])
+      if (any(na.idx)) {
+        data_i[na.idx, 2] <- 0
+      }
 
         ## don't let the error be NA or zero: we set it to the smallest between
         ## the smallest non-zero error and 10^-9
-        is.zero <- data[[i]][, 2] == 0
+        is.zero <- data_i[, 2] == 0
         if (any(is.zero)) {
-          min.value <- min(data[[i]][!is.zero, 2], 10^-9)
-          data[[i]][is.zero, 2] <- min.value
+          min.value <- min(data_i[!is.zero, 2], 10^-9)
+          data_i[is.zero, 2] <- min.value
           .throw_warning("Error values cannot be zero or NA, reset to ", min.value)
         }
-
-      ## find the Inf values in each of the two columns and remove the
-      ## corresponding rows if needed
-      inf.idx <- unlist(lapply(data[[i]], function(x) which(is.infinite(x))))
-      if (length(inf.idx) > 0) {
-        inf.row <- sort(unique(inf.idx))
-        .throw_warning("Inf values found in data set ", i, ", removed")
-        data[[i]] <- data[[i]][-inf.row, ]
-      }
     }
+    data[[i]] <- data_i
   }
 
   .validate_class(summary, "character")
@@ -365,6 +364,10 @@ plot_RadialPlot <- function(
   .validate_positive_scalar(plot.ratio, null.ok = TRUE)
   .validate_logical_scalar(y.ticks)
   .validate_class(line, c("numeric", "integer"), null.ok = TRUE)
+  .validate_class(bar.col, c("character", "numeric", "integer", "logical"),
+                  length = unique(c(1, length(data))), null.ok = TRUE)
+  .validate_class(grid.col, c("character", "numeric", "integer", "logical"),
+                  length = unique(c(1, length(data))), null.ok = TRUE)
 
   if (is.null(bar.col)) {
     bar.col <- rep("grey80", length(data))
@@ -381,7 +384,7 @@ plot_RadialPlot <- function(
 
   ## remove NA-values
   for (i in 1:length(data)) {
-      data[[i]] <- na.exclude(data[[i]])
+      data[[i]] <- stats::na.exclude(data[[i]])
       if (nrow(data[[i]]) == 0)
         .throw_error("After NA removal, nothing is left from data set ", i)
   }
@@ -687,7 +690,7 @@ plot_RadialPlot <- function(
                             min(abs(ellipse.y - polygon_y_min))]
 
   if ((max(polygons[, 3]) >= z_2s_upper || max(polygons[, 3]) >= z_2s_lower) &&
-      bar.col[1] != "none") {
+      !is.na(bar.col[1])) {
     .throw_warning("z-scale touches 2s-polygon, decrease plot ratio")
   }
 
@@ -765,7 +768,7 @@ plot_RadialPlot <- function(
     De.stats[i,18] <- statistics$weighted$se.rel
 
     ## kdemax - here a little doubled as it appears below again
-    De.density <- try(density(x = data[[i]][,1],
+    De.density <- try(stats::density(x = data[[i]][, 1],
                               kernel = "gaussian",
                               from = limits.z[1],
                               to = limits.z[2]),
@@ -866,14 +869,11 @@ plot_RadialPlot <- function(
           text = ylab)
 
     ## calculate upper x-axis label values
-    label.x.upper <- if (log.z) {
-      as.character(round(1/axTicks(side = 1)[-1] * 100, 1))
-    } else {
-      as.character(round(1/axTicks(side = 1)[-1], 1))
-    }
+    ticks <- graphics::axTicks(side = 1)[-1]
+    label.x.upper <- as.character(round(1 / ticks * if (log.z) 100 else 1, 1))
 
     ## optionally, plot 2-sigma-bar
-    if(bar.col[1] != "none") {
+    if (!is.na(bar.col[1])) {
       for(i in 1:length(data)) {
         polygon(x = polygons[i,1:4],
                 y = polygons[i,5:8],
@@ -884,7 +884,7 @@ plot_RadialPlot <- function(
     }
 
     ## optionally, add grid lines
-    if(grid.col[1] != "none") {
+    if (!is.na(grid.col[1])) {
       for(i in 1:length(tick.x1.major)) {
         lines(x = c(limits.x[1], tick.x1.major[i]),
               y = c(0, tick.y1.major[i]),
@@ -936,7 +936,7 @@ plot_RadialPlot <- function(
     title(main = main, line = shift.lines, font = 2)
 
     ## plot lower x-axis (precision)
-    x.axis.ticks <- axTicks(side = 1)
+    x.axis.ticks <- graphics::axTicks(side = 1)
     x.axis.ticks <- x.axis.ticks[c(TRUE, x.axis.ticks <= limits.x[2])]
     x.axis.ticks <- x.axis.ticks[x.axis.ticks <= limits.x[2]]
 
@@ -1085,7 +1085,7 @@ plot_RadialPlot <- function(
              labels = label.text[[i]],
              cex = 0.8,
              col = col[i])
-      } else if (mtext == "") {
+      } else if (identical(mtext, "")) {
           mtext(side = 3,
                 line = shift.lines - 1 - i,
                 text = label.text[[i]],

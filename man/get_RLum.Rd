@@ -45,17 +45,16 @@ get_RLum(object, ...)
 \S4method{get_RLum}{RLum.Results}(object, data.object, info.object = NULL, drop = TRUE)
 }
 \arguments{
-\item{object}{\link[=RLum-class]{RLum} (\strong{required}):
-S4 object of class \code{RLum} or an object of type \link{list} containing only objects
-of type \link[=RLum-class]{RLum}}
+\item{object}{\link[=RLum-class]{RLum} or \link{list} (\strong{required}):
+S4 object of class \code{RLum} or a list of such objects.}
 
 \item{...}{further arguments passed to the specific class method.}
 
 \item{class}{\link{character} (\emph{optional}):
-define which class gets selected if applied to a list, e.g., if a list
-consists of different type of \link[=RLum-class]{RLum} objects, this arguments allows
-to make a selection. If nothing is provided, all \link[=RLum-class]{RLum} objects are
-treated.}
+restrict processing to list elements of this class, which is useful for
+lists consisting of different types of \link[=RLum-class]{RLum} objects.
+If \code{NULL} (default), all elements are used; if the class provided matches
+none of them, an empty list is returned.}
 
 \item{null.rm}{\link{logical} (\emph{with default}):
 whether empty and \code{NULL} objects should be removed.}
@@ -115,14 +114,15 @@ name or index of the data slot to be returned.}
 An object of the same type as the input object provided.
 }
 \description{
-The function provides a generalised access point for specific
-\link[=RLum-class]{RLum} objects. Depending on the input object, the corresponding
-function will be selected.
+The function extracts the content of \link[=RLum-class]{RLum} objects.
 }
 \section{Methods (by class)}{
 \itemize{
-\item \code{get_RLum(list)}: Returns a list of \link[=RLum-class]{RLum} objects that had been passed to
-\link{get_RLum}
+\item \code{get_RLum(list)}: Returns a \link{list} with one element per \link[=RLum-class]{RLum} object in the
+input, containing the result of applying \link{get_RLum} to it.
+Elements that are not of class \link[=RLum-class]{RLum} are removed with a
+warning and empty \link[=RLum.Analysis-class]{RLum.Analysis} objects are dropped; set
+\code{null.rm = TRUE} to also drop elements whose result is empty or \code{NULL}.
 
 \item \code{get_RLum(`NULL`)}: Returns \code{NULL}.
 
@@ -180,7 +180,6 @@ Returns:
 }
 
 \examples{
-
 ## Example based using data and from the calc_CentralDose() function
 
 ## load example data
@@ -203,7 +202,7 @@ Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Ins
 , RLum Developer Team} 
 
 \section{How to cite}{
-Kreutzer, S., 2026. get_RLum(): General accessor function for RLum-class objects. Function version 0.3.3. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., 2026. get_RLum(): General accessor function for RLum-class objects. Function version 0.3.3. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \keyword{utilities}

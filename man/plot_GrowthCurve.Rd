@@ -71,7 +71,7 @@ number of Monte Carlo simulations for error estimation.}
 
 \item{...}{Further arguments to \link{fit_DoseResponseCurve}
 (\code{fit.force_through_origin}, \code{fit_weights}, \code{fit.includingRepeatedRegPoints},
-\code{fit.NumberRegPoints}, \code{fit.NumberRegPointsReal}, \code{fit_bounds}, \code{txtProgressBar})
+\code{fit.IndexRegPoints}, \code{fit_bounds}, \code{txtProgressBar})
 and to \link{plot_DoseResponseCurve} (\code{xlim}, \code{ylim}, \code{main},
 \code{mtext}, \code{xlab}, \code{ylab}, \code{log}, \code{legend} (\code{TRUE/FALSE}), \code{legend.pos},
 \code{reg_points_pch}, \code{density_polygon} (\code{TRUE/FALSE}), \code{density_polygon_col},
@@ -92,7 +92,6 @@ regenerative or additive protocol. This is a wrapper around
 }
 
 \examples{
-
 ##(1) plot growth curve for a dummy dataset
 data(ExampleData.LxTxData, envir = environment())
 plot_GrowthCurve(LxTxData)
@@ -130,7 +129,7 @@ print(plot_GrowthCurve(LxTxData, mode = "alternate"))
 } 
 
 \section{How to cite}{
-Kreutzer, S., Dietze, M., Colombo, M., 2026. plot_GrowthCurve(): Fit and plot a dose-response curve for luminescence data (Lx/Tx against dose). Function version 1.2.3. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., Dietze, M., Colombo, M., 2026. plot_GrowthCurve(): Fit and plot a dose-response curve for luminescence data (Lx/Tx against dose). Function version 1.2.3. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{

@@ -57,8 +57,8 @@ parameters to control the behaviour of the chosen method (see details).}
 set test parameters. Supported parameters are: \code{curves_ratio},
 \code{residuals_slope} (only for \code{method = "SLIDE"} and \code{"VSLIDE"}),
 \code{curves_bounds}, \code{dynamic_ratio}, \code{lambda}, \code{beta} and \code{delta.phi}.
-All input: \link{numeric} values, \code{NA} and \code{NULL} (see Details for further
-information).}
+All inputs accept \link{numeric} values, \code{NA} and \code{NULL} (see Details for further
+information). Unnamed list elements are silently ignored.}
 
 \item{n.MC}{\link{numeric} (\emph{with default}):
 number of Monte Carlo runs for the estimation of the start parameter
@@ -218,7 +218,7 @@ To obtain the palaeodose
 
 \deqn{D_{e} = \ln(-(\phi(D) - \phi_{0})/(-\lambda\phi)^{1/\beta}+1)/-\lambda}
 
-The fitting is done using the \code{port} algorithm of the \link{nls} function.
+The fitting is done using the \code{LM} algorithm of the \link[minpack.lm:nlsLM]{minpack.lm::nlsLM} function.
 
 \strong{\code{method = "SLIDE"}}
 
@@ -234,10 +234,10 @@ For the mathematical details of the implementation see Frouin et al., 2017
 
 \strong{\code{method = "VSLIDE"}}
 
-Same as \code{"SLIDE"} but searching also vertically for the best match (i.e. in xy-direction.)
-See Kreutzer et al. (2017) and Murari et al. (2021). By default, the vertical sliding
-range is set automatically, but can be set manually by changing the
-\code{vslide_range} parameter (see \code{method_control}).
+Same as \code{"SLIDE"} but also searching vertically for the best match (i.e.
+in both x and y directions), see Kreutzer et al. (2017) and Murari et al.
+(2021). By default, the vertical sliding range is set automatically, but
+can be set manually by changing the \code{vslide_range} parameter (see \code{method_control}).
 
 \strong{\code{method_control}}
 
@@ -248,11 +248,10 @@ which can however be modified using the \code{method_control} argument, e.g.,
 
 \emph{For FIT}
 \itemize{
-\item \code{trace} (\link{logical}, default: \code{FALSE}): as in \link{nls}; shows sum of squared
-residuals.
-\item \code{maxiter} (\link{integer}, default: 500): as in \link{nls}.
-\item \code{warnOnly} (\link{logical}, default: \code{FALSE}): as in \link{nls}.
-\item \code{minFactor} (\link{numeric}, default: \code{1 / 4096}): as in \link{nls}.
+\item \code{trace} (\link{logical}, default: \code{FALSE}): as in \link[minpack.lm:nlsLM]{minpack.lm::nlsLM};
+shows sum of squared residuals.
+\item \code{maxiter} (\link{integer}, default: 500): as in \link[minpack.lm:nlsLM]{minpack.lm::nlsLM}.
+\item \code{factor} (\link{numeric}, default: \code{100}): as in \link[minpack.lm:nls.lm.control]{minpack.lm::nls.lm.control}.
 }
 
 \emph{For SLIDE or VSLIDE}
@@ -357,11 +356,10 @@ measurements (natural vs. regenerated signal), which is in contrast to the
 findings by Buylaert et al. (2012).
 }
 \section{Function version}{
- 0.7.14
+ 0.8.2
 }
 
 \examples{
-
 ##load data
 data(ExampleData.RLum.Analysis, envir = environment())
 
@@ -391,7 +389,7 @@ results <- analyse_IRSAR.RF(
 } 
 
 \section{How to cite}{
-Kreutzer, S., 2026. analyse_IRSAR.RF(): Analyse IRSAR RF measurements. Function version 0.7.14. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., 2026. analyse_IRSAR.RF(): Analyse IRSAR RF measurements. Function version 0.8.2. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{
@@ -428,7 +426,7 @@ Ancient TL 35, 20–30. \doi{10.26034/la.atl.2017.510}
 
 Murari, M.K., Kreutzer, S., Fuchs, M., 2018. Further investigations on IR-RF:
 Dose recovery and correction. Radiation Measurements 120, 110–119.
-doi: 10.1016/j.radmeas.2018.04.017 \doi{10.1016/j.radmeas.2018.04.017}
+\doi{10.1016/j.radmeas.2018.04.017}
 
 Lapp, T., Jain, M., Thomsen, K.J., Murray, A.S., Buylaert, J.P., 2012. New
 luminescence measurement facilities in retrospective dosimetry. Radiation
@@ -467,6 +465,6 @@ Infrared radiofluorescence (IR-RF) dating: A review. Quaternary Geochronology 64
 \link{nls}, \link[minpack.lm:nlsLM]{minpack.lm::nlsLM}, \link[parallel:mclapply]{parallel::mclapply}, \link{ExampleData.RF70Curves}
 }
 \author{
-Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 , RLum Developer Team}
 \keyword{datagen}

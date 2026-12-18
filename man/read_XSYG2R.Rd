@@ -7,8 +7,8 @@
 read_XSYG2R(
   file,
   recalculate.TL.curves = TRUE,
-  n_records = NULL,
-  fastForward = FALSE,
+  n_sequences = NULL,
+  fastForward = TRUE,
   import = TRUE,
   pattern = "\\\\.xsyg",
   auto_linearity_correction = FALSE,
@@ -28,20 +28,23 @@ if set to \code{TRUE}, TL curves are returned as temperature against count value
 count TL curve. Select \code{FALSE} to import the raw data delivered by the
 lexsyg. Works for TL curves and spectra.}
 
-\item{n_records}{\link{numeric} (\emph{with default}):
-number of records to be imported; by default the function attempts to import
-all records.}
+\item{n_sequences}{\link{numeric} (\emph{with default}):
+number of sequences to be imported; by default the function attempts to
+import all sequences.}
 
 \item{fastForward}{\link{logical} (\emph{with default}):
-if \code{TRUE} for a more efficient data processing only a list of
-\link[=RLum.Analysis-class]{RLum.Analysis} objects is returned.}
+whether a list of \link[=RLum.Analysis-class]{RLum.Analysis} objects is returned
+for a more efficient data processing (\code{TRUE} by default). It is ignored if
+\code{import = FALSE}.}
 
 \item{import}{\link{logical} (\emph{with default}):
-if set to \code{FALSE}, only the XSYG file structure is shown.}
+whether to read and import the file content (\code{TRUE} by default). If set to
+\code{FALSE}, only the XSYG file structure is returned.}
 
 \item{pattern}{\link{character} (\emph{with default}):
 regular expression pattern passed to \link{list.files} to construct a list of
-files to read (used only when a path is provided).}
+files to read. This is used only when \code{file} is a path, otherwise it's
+ignored.}
 
 \item{auto_linearity_correction}{\link{logical} (\emph{with default}): enable/disable
 automatic count linearity correction. Because the information on the detectors
@@ -55,20 +58,16 @@ enable/disable output to the terminal.}
 enable/disable the progress bar during import. Ignored if \code{verbose = FALSE}.}
 }
 \value{
-\strong{Using the option \code{import = FALSE}}
-
-A list consisting of two elements is shown:
-\itemize{
-\item \link{data.frame} with information on file.
-\item \link{data.frame} with information on the sequences stored in the XSYG file.
-}
-
-\strong{Using the option \code{import = TRUE} (default)}
-
-A list is provided, the list elements
-contain: \item{Sequence.Header}{\link{data.frame} with information on the
-sequence.} \item{Sequence.Object}{\link[=RLum.Analysis-class]{RLum.Analysis}
+By default, a list of \link[=RLum.Analysis-class]{RLum.Analysis} objects is
+returned (one per sequence). However, if \code{fastForward = FALSE}, each element
+is itself a list containing:
+\item{Sequence.Header}{\link{data.frame} with information on the
+sequence.}
+\item{Sequence.Object}{\link[=RLum.Analysis-class]{RLum.Analysis}
 containing the curves.}
+
+When option \code{import = FALSE} is used, the function returns a data frame
+containing information on the file and the sequences stored (one per row).
 }
 \description{
 Imports XSYG-files produced by a Freiberg Instruments lexsyg reader into R.
@@ -112,7 +111,7 @@ are considered:
 \enumerate{
 \item HE: Heating element
 \item PMT: Photomultiplier tube
-\item Interpolation is done using the function \link{approx}
+\item Interpolation is done using the function \link[stats:approx]{stats::approx}
 }
 
 CASE (1): \code{nrow(matrix(PMT))} > \code{nrow(matrix(HE))}
@@ -160,12 +159,11 @@ if required.
 
 \strong{Advanced file import}
 
-To allow for a more efficient usage of the function, instead of single path
-to a file just a directory can be passed as input. In this particular case
-the function tries to extract all XSYG-files found in the directory and import
-them all. Using this option internally the function constructs as list of
-the XSYG-files found in the directory. Please note no recursive detection
-is supported as this may lead to endless loops.
+To allow for a more efficient usage of the function, instead of a single
+path to a file, just a directory can be passed as input. Using this option,
+the function internally constructs a list of the XSYG files found in the
+directory (and recursively in the directories below it) and tries to import
+them all.
 }
 \note{
 This function is a beta version as the XSYG file format is not yet
@@ -173,28 +171,18 @@ fully specified. Thus, further file operations (merge, export, write) should
 be done using the functions provided with the package \code{'XML'}.
 
 \strong{So far, no image data import is provided!} \cr
-Corresponding values in the XSXG file are skipped.
+Corresponding values in the XSYG file are skipped.
 }
 \section{Function version}{
- 0.8.3
+ 0.8.5
 }
 
 \examples{
-
-##(1) import XSYG file to R (uncomment for usage)
-
-#FILE <- file.choose()
-#temp <- read_XSYG2R(FILE)
-
-##(2) additional examples for pure XML import using the package XML
-##    (uncomment for usage)
-
-  ##import entire XML file
-  #FILE <- file.choose()
-  #temp <- XML::xmlRoot(XML::xmlTreeParse(FILE))
-
-  ##search for specific subnodes with curves containing 'OSL'
-  #getNodeSet(temp, "//Sample/Sequence/Record[@recordType = 'OSL']/Curve")
+## (1) import XSYG file to R
+\dontrun{
+FILE <- file.choose()
+temp <- read_XSYG2R(FILE)
+}
 
 ##(2) How to extract single curves ... after import
 data(ExampleData.XSYG, envir = environment())
@@ -208,7 +196,7 @@ structure_RLum(OSL.SARMeasurement$Sequence.Object)
 } 
 
 \section{How to cite}{
-Kreutzer, S., Colombo, M., 2026. read_XSYG2R(): Import XSYG files into R. Function version 0.8.3. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., Colombo, M., 2026. read_XSYG2R(): Import XSYG files into R. Function version 0.8.5. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{
@@ -220,8 +208,8 @@ XSYG file format. Unpublished Technical Note. Freiberg, Germany
 XML: \url{https://en.wikipedia.org/wiki/XML}
 }
 \seealso{
-\code{'XML'}, \link[=RLum.Analysis-class]{RLum.Analysis}, \link[=RLum.Data.Curve-class]{RLum.Data.Curve},
-\link{approx}, \link{correct_PMTLinearity}
+\link[=RLum.Analysis-class]{RLum.Analysis}, \link[=RLum.Data.Curve-class]{RLum.Data.Curve},
+\link{correct_PMTLinearity}, \link[stats:approx]{stats::approx}
 }
 \author{
 Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr

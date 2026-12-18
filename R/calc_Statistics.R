@@ -37,21 +37,22 @@
 #' @param na.rm [logical] (*with default*):
 #' indicating whether `NA` values should be stripped before the computation proceeds.
 #'
-#' @return Returns a list with weighted and unweighted statistic measures.
+#' @return
+#' Returns a list with weighted and unweighted statistic measures.
 #'
-#' @section Function version: 0.1.9
+#' @section Function version: 0.1.10
 #'
-#' @keywords datagen
-#'
-#' @author Michael Dietze, GFZ Potsdam (Germany)
+#' @author
+#' Michael Dietze, GFZ Potsdam (Germany)
 #'
 #' @references
 #' Dietze, M., Kreutzer, S., Burow, C., Fuchs, M.C., Fischer, M., Schmidt, C., 2016.
 #' The abanico plot: visualising chronometric data with individual standard errors.
 #' Quaternary Geochronology 31, 1-7. \doi{10.1016/j.quageo.2015.09.003}
 #'
-#' @examples
+#' @keywords datagen
 #'
+#' @examples
 #' ## load example data
 #' data(ExampleData.DeValues, envir = environment())
 #'
@@ -63,7 +64,7 @@
 #'
 #' \dontrun{
 #' ## now the same for 10000 normal distributed random numbers with equal errors
-#' x <- as.data.frame(cbind(rnorm(n = 10^5, mean = 0, sd = 1),
+#' x <- as.data.frame(cbind(stats::rnorm(10^5, mean = 0, sd = 1),
 #'                          rep(0.001, 10^5)))
 #'
 #' ## note the congruent results for weighted and unweighted measures
@@ -92,7 +93,7 @@ calc_Statistics <- function(
   ##strip na values
   .validate_logical_scalar(na.rm)
   if(na.rm){
-    data <- na.exclude(data[, 1:min(ncol(data), 2), drop = FALSE])
+    data <- stats::na.exclude(data[, 1:min(ncol(data), 2), drop = FALSE])
     if (nrow(data) == 0) {
       .throw_error("'data' contains only NA values")
     }
@@ -104,6 +105,7 @@ calc_Statistics <- function(
                    "the unweighted ones")
     data[, 2] <- 1
   }
+  .validate_numeric_columns(data[, 1:2], name = "'data'")
 
   ## deprecated names
   deprecated <- c(inverse_var = "square", "inverse_std" = "reciprocal")
@@ -132,7 +134,7 @@ calc_Statistics <- function(
     data.MCM <- cbind(data[, 1])
   } else {
     data.MCM <-
-      matrix(data = rnorm(
+      matrix(data = stats::rnorm(
         n = n.MCM * nrow(data),
         mean = data[, 1],
         sd = data[, 2]

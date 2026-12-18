@@ -2,8 +2,7 @@
 % Please edit documentation in R/calc_IEU.R
 \name{calc_IEU}
 \alias{calc_IEU}
-\title{Apply the internal-external-uncertainty (IEU) model after Thomsen et al.
-(2007) to a given De distribution}
+\title{Apply the internal-external-uncertainty (IEU) model to a given De distribution}
 \usage{
 calc_IEU(data, a, b, interval, decimal.point = 2, plot = TRUE, ...)
 }
@@ -44,7 +43,8 @@ following elements:
 The output should be accessed using the function \link{get_RLum}.
 }
 \description{
-Function to calculate the IEU De for a De data set.
+Function to calculate the IEU De for a De data set after Thomsen et al.
+(2007).
 }
 \details{
 This function uses the equations of Thomsen et al. (2007). The parameters a
@@ -55,7 +55,6 @@ and b are estimated from dose-recovery experiments.
 }
 
 \examples{
-
 ## load data
 data(ExampleData.DeValues, envir = environment())
 
@@ -65,7 +64,7 @@ ieu <- calc_IEU(ExampleData.DeValues$CA1, a = 0.2, b = 1.9, interval = 1)
 } 
 
 \section{How to cite}{
-Smedley, R.K., Colombo, M., 2026. calc_IEU(): Apply the internal-external-uncertainty (IEU) model after Thomsen et al. (2007) to a given De distribution. Function version 0.1.3. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Smedley, R.K., Colombo, M., 2026. calc_IEU(): Apply the internal-external-uncertainty (IEU) model to a given De distribution. Function version 0.1.3. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{

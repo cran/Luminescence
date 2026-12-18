@@ -32,7 +32,6 @@
 #' @keywords classes methods
 #'
 #' @examples
-#'
 #' ## show method
 #' showClass("RLum.Analysis")
 #'
@@ -136,7 +135,7 @@ setMethod("show",
 
                 ##show structure
                 ##set width option ... just an implementation for the tutorial output
-                temp.width <- if (getOption("width") <= 50) 4 else 7
+                temp.width <- if (getOption("width") <= 50) 4 else 7 # nocov
 
                 ##set line break variable
                 linebreak <- FALSE
@@ -202,10 +201,11 @@ setMethod("show",
 #' Construction method for [Luminescence::RLum.Analysis-class] objects.
 #'
 #' @param protocol [character] (*optional*):
-#' sets protocol type for analysis object. Value may be used by subsequent analysis functions.
+#' protocol type for analysis object, which may be used by subsequent analysis
+#' functions.
 #'
 #' @param records [list] (*optional*):
-#' list of [Luminescence::RLum.Analysis-class] objects
+#' list of [Luminescence::RLum.Data-class] objects.
 #'
 #' @param info [list] (*optional*):
 #' a list containing additional info data for the object.
@@ -228,23 +228,20 @@ setMethod(
 
     ##allow self set to reset an RLum.Analysis object
     if(inherits(records, "RLum.Analysis")){
-      #fill slots (this is much faster than the old code!)
-      newRLumAnalysis@protocol <- if(missing(protocol)) records@protocol else protocol
-      newRLumAnalysis@originator <- originator
-      newRLumAnalysis@records <- records@records
-      newRLumAnalysis@info <- if(missing(info)) records@info else c(records@info, info)
-      newRLumAnalysis@.uid <- .uid
-      newRLumAnalysis@.pid <- if(missing(.pid)) records@.uid else .pid
-
-    }else{
-      #fill slots (this is much faster than the old code!)
-      newRLumAnalysis@protocol <- protocol
-      newRLumAnalysis@originator <- originator
-      newRLumAnalysis@records <- records
-      newRLumAnalysis@info <- info
-      newRLumAnalysis@.uid <- .uid
-      newRLumAnalysis@.pid <- .pid
+      info <- c(records@info, info)
+      if (missing(protocol))
+        protocol <- records@protocol
+      if (isTRUE(is.na(.pid)))
+        .pid <- records@.uid
+      records <- records@records
     }
+
+    newRLumAnalysis@protocol <- protocol
+    newRLumAnalysis@originator <- originator
+    newRLumAnalysis@records <- records
+    newRLumAnalysis@info <- info
+    newRLumAnalysis@.uid <- .uid
+    newRLumAnalysis@.pid <- .pid
 
     return(newRLumAnalysis)
   }
@@ -612,6 +609,8 @@ setMethod("structure_RLum",
 
             ## GET LIMITS
             temp.limits <- t(vapply(object@records, function(x) {
+              if (nrow(x@data) == 0)
+                return(rep(0, 5))
               c(nrow(x@data), range(x@data[, 1]), range(x@data[, 2]))
             }, numeric(5)))
 
@@ -675,27 +674,43 @@ setMethod("structure_RLum",
             )
           })
 
-## length_RLum() ------------------------------------------------------------
-#' @describeIn length_RLum
-#' Returns the number of records stored in the object.
-#'
-#' @export
-setMethod("length_RLum",
+## length() -----------------------------------------------------------------
+#' @rdname length
+#' @return
+#' - [Luminescence::RLum.Analysis-class]: the number of records stored in the
+#' object.
+setMethod("length",
           "RLum.Analysis",
-          function(object){
-            length(object@records)
-          })
+          function(x) length(x@records))
 
-## names_RLum() -------------------------------------------------------------
-#' @describeIn names_RLum
-#' Returns the names of the [Luminescence::RLum.Data-class] objects stored in the object.
-#'
-#' @export
-setMethod("names_RLum",
+
+## names() ------------------------------------------------------------------
+#' @rdname names
+#' @return
+#' - [Luminescence::RLum.Analysis-class]: the names of the objects stored in
+#' its records.
+setMethod("names",
           "RLum.Analysis",
-          function(object){
-            vapply(object@records, function(x) x@recordType, character(1))
-          })
+          function(x) vapply(x@records, function(r) r@recordType, character(1)))
+
+
+## hist() -------------------------------------------------------------------
+#' @rdname hist
+#' @return
+#' - [Luminescence::RLum.Analysis-class]: a list of histograms, one for
+#' each record's data.
+setMethod("hist",
+          "RLum.Analysis",
+          function(x, ...) invisible(lapply(x@records, hist, ...)))
+
+
+## summary() ----------------------------------------------------------------
+#' @rdname summary
+#' @return
+#' - [Luminescence::RLum.Analysis-class]: a list with the summary of each record.
+setMethod("summary",
+          "RLum.Analysis",
+          function(object, ...) lapply(object@records, summary, ...))
 
 
 ## add_metadata() -----------------------------------------------------------
@@ -913,7 +928,7 @@ setMethod(
       n_col <- ncol(x@data)
 
       ## NA happens for RLum.Data.Image
-      if(is.na(n_col))
+      if (is.na(n_col) || nrow(x@data) == 0)
         c(rep(NA_real_, 6))
       else
        c(nrow(x@data), n_col, min(x@data[,1]), max(x@data[,1]), min(x@data[,n_col]), max(x@data[,n_col]))

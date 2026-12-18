@@ -117,7 +117,6 @@
 #' @keywords manip
 #'
 #' @examples
-#'
 #' ##(1) - simple transformation
 #'
 #' ##load CW-OSL curve data
@@ -198,8 +197,7 @@ convert_CW2pHMi<- function(
 
   ## deprecated argument
   if ("values" %in% ...names()) {
-    object <- list(...)$values
-    .deprecated(old = "values", new = "object", since = "1.2.0")
+    .deprecated(old = "values", new = "object", since = "1.2.0", throw.error = TRUE)
   }
 
   ## Integrity checks -------------------------------------------------------
@@ -264,7 +262,7 @@ convert_CW2pHMi<- function(
 
   ##combine all values and exclude NA values
   temp.values <- data.frame(x=t,y.t=pHM,x.t=t.transformed,method=temp.method)
-  temp.values <- na.exclude(temp.values)
+  temp.values <- stats::na.exclude(temp.values)
 
   # (5) Return values ---------------------------------------------------------
 

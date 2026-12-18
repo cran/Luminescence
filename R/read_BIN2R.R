@@ -1,6 +1,7 @@
 #' @title Import Risø BIN/BINX-files into R
 #'
-#' @description Import a `*.bin` or a `*.binx` file produced by a Risø DA15 and DA20 TL/OSL
+#' @description
+#' Import a `*.bin` or a `*.binx` file produced by a Risø DA15 and DA20 TL/OSL
 #' reader into R.
 #'
 #' @details
@@ -8,7 +9,7 @@
 #' published in the Appendices of the Analyst manual p. 42.
 #'
 #' For the general BIN/BINX-file structure, the reader is referred to the
-#' Risø website: [https://www.fysik.dtu.dk]()
+#' Risø website: [https://luminescence.dk/]().
 #'
 #' @param file [character] or [list] (**required**):
 #' name of one or multiple BIN/BINX files (URLs are supported); it can be the
@@ -41,10 +42,9 @@
 #' Can be provided as `list` if `file` is a `list`.
 #'
 #' @param fastForward [logical] (*with default*):
-#' if `TRUE` for a more efficient data processing only a list of
-#' [Luminescence::RLum.Analysis-class]
-#' objects is returned instead of a [Luminescence::Risoe.BINfileData-class] object.
-#' Can be provided as `list` if `file` is a `list`.
+#' whether a list of [Luminescence::RLum.Analysis-class] objects is returned
+#' for a more efficient data processing (`TRUE` by default). If `FALSE`, a
+#' [Luminescence::Risoe.BINfileData-class] object is returned.
 #'
 #' @param show.record.number [logical] (*with default*):
 #' shows record number of the imported record, for debugging usage only.
@@ -74,20 +74,24 @@
 #' @param verbose [logical] (*with default*):
 #' enable/disable output to the terminal.
 #'
-#' @param ... further arguments that will be passed to the function
-#' [Luminescence::Risoe.BINfileData2RLum.Analysis]. Please note that any matching argument
-#' automatically sets `fastForward = TRUE`
+#' @param ... further arguments that will be passed to
+#' [Luminescence::Risoe.BINfileData2RLum.Analysis]. **Note:** Any matching
+#' argument automatically sets `fastForward = TRUE`.
 #'
 #' @return
-#' Returns an S4 [Luminescence::Risoe.BINfileData-class] object containing two
-#' slots:
+#' If `fastForward = TRUE`, a [list] of [Luminescence::RLum.Analysis-class]
+#' objects is returned (coerced by [Luminescence::Risoe.BINfileData2RLum.Analysis]).
+#'
+#' If `fastForward = FALSE`, a [Luminescence::Risoe.BINfileData-class] object
+#' containing two slots is returned:
 #'
 #' \item{METADATA}{A [data.frame] containing all variables stored in the BIN-file.}
 #' \item{DATA}{A [list] containing a numeric [vector] of the measured data.
 #' The ID corresponds to the record ID in METADATA.}
 #'
-#' If `fastForward = TRUE` an [Luminescence::RLum.Analysis-class] object is
-#' returned (coerced by [Luminescence::Risoe.BINfileData2RLum.Analysis]).
+#' `NULL` is returned if no records were imported, or if all records were
+#' removed during import and `keep.empty = FALSE`. Otherwise, if no records
+#' remain, an empty object of the class described above is returned instead.
 #'
 #' Results are returned as a list when multiple files are processed or `file`
 #' is a list.
@@ -96,7 +100,16 @@
 #' The function works for BIN/BINX-format versions 03, 04, 05, 06, 07 and 08. The
 #' version number depends on the used Sequence Editor.
 #'
-#' @section Function version: 0.19
+#' @note
+#' TL records in BIN/BINX files produced by a Lexsyg reader may not conform to
+#' the Risø specification, in that they always set the `TOLON`, `TOLOFF` and
+#' `TOLDELAY` fields to 0. When this occurs, the following message is emitted:
+#' "BIN/BINX-file non-conform. TL curve may be wrong". In such cases, results
+#' should be reviewed carefully, as they may be unreliable. Ideally, analyses
+#' should be performed with the corresponding XSYG files, which are unaffected
+#' by this issue.
+#'
+#' @section Function version: 0.21
 #'
 #' @author
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
@@ -104,24 +117,20 @@
 #' Marco Colombo, Institute of Geography, Heidelberg University (Germany)\cr
 #' based on information provided by Torben Lapp and Karsten Bracht Nielsen (Risø DTU, Denmark)
 #'
-#'
 #' @seealso [Luminescence::write_R2BIN], [Luminescence::Risoe.BINfileData-class],
 #' [base::readBin], [Luminescence::merge_Risoe.BINfileData], [Luminescence::RLum.Analysis-class]
 #' [utils::txtProgressBar], [list.files]
 #'
+#' @references
+#' DTU Nutech, 2016. The Sequence Editor, Users Manual, February, 2016.
+#' [https://luminescence.dk/docs/SequenceEditor.pdf]()
 #'
-#'@references
-#'DTU Nutech, 2016. The Sequence Editor, Users Manual, February, 2016.
-#'[https://www.fysik.dtu.dk]()
+#' @keywords IO
 #'
-#'
-#'@keywords IO
-#'
-#'@examples
-#'
-#'file <- system.file("extdata/BINfile_V8.binx", package = "Luminescence")
-#'temp <- read_BIN2R(file)
-#'temp
+#' @examples
+#' file <- system.file("extdata/BINfile_V8.binx", package = "Luminescence")
+#' temp <- read_BIN2R(file, fastForward = FALSE)
+#' temp
 #'
 #' @export
 read_BIN2R <- function(
@@ -131,7 +140,7 @@ read_BIN2R <- function(
   n.records = NULL,
   zero_data.rm = TRUE,
   duplicated.rm = FALSE,
-  fastForward = FALSE,
+  fastForward = TRUE,
   show.record.number = FALSE,
   txtProgressBar = TRUE,
   forced.VersionNumber = NULL,
@@ -166,7 +175,7 @@ read_BIN2R <- function(
     forced.VersionNumber <- .listify(forced.VersionNumber, rep.length)
 
     temp.return <- lapply(seq_along(file), function(x) {
-      temp <- try(read_BIN2R(
+      tryCatch(read_BIN2R(
         file = file[[x]],
         fastForward = fastForward,
         position = position[[x]],
@@ -178,12 +187,15 @@ read_BIN2R <- function(
         txtProgressBar = txtProgressBar,
         forced.VersionNumber = forced.VersionNumber[[x]],
         ignore.RECTYPE = ignore.RECTYPE,
+        pattern = pattern,
         verbose = verbose,
         ...
-      ), outFile = stdout()) # redirect error messages so they can be silenced
-      if (inherits(temp, "try-error"))
-        return(NULL)
-      temp
+      ),
+      ## report self-call errors as messages so that they can be silenced
+      error = function(e) {
+        message(conditionMessage(e))
+        NULL
+      })
     })
 
     ##return
@@ -206,7 +218,6 @@ read_BIN2R <- function(
   .validate_logical_scalar(txtProgressBar)
   .validate_class(ignore.RECTYPE, c("logical", "numeric"), length = 1)
 
-
   ## never show the progress bar if not verbose
   if (!verbose) {
     txtProgressBar <- FALSE
@@ -225,14 +236,19 @@ read_BIN2R <- function(
   ##set ID
   temp.ID <- 0
 
+  ## avoid printing the same message multiple times (#1759)
+  msg.shown <- FALSE
+
   ##start for BIN-file check up
   while(length(temp.VERSION <- readBin(con, what="raw", 1, size=1, endian="little"))>0) {
     ## force version number
     if(!is.null(forced.VersionNumber)){
       temp.VERSION <- as.raw(forced.VersionNumber)
-      if (verbose)
+      if (verbose && !msg.shown) {
         .throw_message("'forced.VersionNumber' set to ", temp.VERSION,
                        ", but this version may not match your input file", error = FALSE)
+        msg.shown <- TRUE
+      }
     }
 
     ##stop input if wrong VERSION
@@ -248,7 +264,7 @@ read_BIN2R <- function(
 
         ##set or reset n.records
         n.records <- seq_len(temp.ID)
-        break()
+        break
 
       }else{
         .throw_error("BIN/BINX format version (", temp.VERSION, ") ",
@@ -275,7 +291,7 @@ read_BIN2R <- function(
         .throw_message("Record #", temp.ID + 1,
                        " skipped due to wrong record length", error = FALSE)
       }
-      next()
+      next
     }
     temp.ID <- temp.ID + 1
   }
@@ -283,7 +299,7 @@ read_BIN2R <- function(
   ##set n.length we will need it later
   n.length <- temp.ID
   if (n.length == 0) {
-    .throw_warning("0 records read, NULL returned")
+    .throw_message("0 records read, NULL returned")
     return(NULL)
   }
 
@@ -459,13 +475,8 @@ read_BIN2R <- function(
   #open connection
   con <- file(file, "rb")
 
-  if (verbose) {
-    cat("\n[read_BIN2R()] Importing ...")
-    cat("\n path: ", dirname(file))
-    cat("\n file: ", .shorten_filename(basename(file)))
-    cat("\n n_rec:", n.length)
-    cat("\n")
-  }
+  ## start the import
+  .output_import_message(file, verbose, extra = list(n_rec = n.length))
 
   ##set progress bar
   if (txtProgressBar) {
@@ -506,12 +517,18 @@ read_BIN2R <- function(
     temp.PREVIOUS <- temp[2]
     temp.NPOINTS  <- temp[3]
 
-    ## skip record if not selected in n.records
-    ## the first condition boosts the speed of reading if n.records is not used
-    if (!is.null(n.records) && !(temp.ID + 1) %in% n.records) {
-      temp.ID <- temp.ID + 1
-      seek.connection(con, temp.LENGTH - 3 * int.size - 2, origin = "current")
-      next()
+    if (!is.null(n.records)) {
+      ## avoid going past the last record (#1759)
+      if (temp.ID + 1 > max(n.records)) {
+        break
+      }
+
+      ## skip record if not selected in n.records
+      if (!(temp.ID + 1) %in% n.records) {
+        temp.ID <- temp.ID + 1
+        seek.connection(con, temp.LENGTH - 3 * int.size - 2, origin = "current")
+        next
+      }
     }
 
     ## these must be set only after the n.records check
@@ -523,8 +540,7 @@ read_BIN2R <- function(
 
     ## ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ## BINX FORMAT SUPPORT
-    if (temp.VERSION == 05 || temp.VERSION == 06 ||
-        temp.VERSION == 07 || temp.VERSION == 08) {
+    if (temp.VERSION >= 05) {
 
       #for temp.VERSION == 08
       #RECTYPE
@@ -541,10 +557,10 @@ read_BIN2R <- function(
                            " skipped due to 'ignore.RECTYPE = ", ignore.RECTYPE,
                            "'", error = FALSE)
           }
-          next()
+          next
         }
 
-        if(temp.RECTYPE != 0 & temp.RECTYPE != 1 & temp.RECTYPE != 128) {
+        if (!temp.RECTYPE %in% c(0, 1, 128)) {
           ##jump to the next record by stepping the record length minus the already read bytes
           seek.connection(con, temp.LENGTH - 15, origin = "current")
           msg <- paste0("Byte RECTYPE = ", temp.RECTYPE,
@@ -559,7 +575,7 @@ read_BIN2R <- function(
             .throw_message(msg, ", record skipped", error = FALSE)
           }
           temp.ID <- temp.ID + 1
-          next()
+          next
         }
       }
 
@@ -711,14 +727,12 @@ read_BIN2R <- function(
         XRF_DEADTIMEF[id_row] <- readBin(con, what="double", 1, size=4, endian="little")
 
         ###Account for differences between V5, V6 and V7
-        if(temp.VERSION == 06){
-          reserved2.len <- 24
-
-        }else if(temp.VERSION == 05){
-          reserved2.len <- 4
-
-        }else{
-
+        reserved2.len <- switch(as.character(temp.VERSION),
+                                "05" = 4,
+                                "06" = 24,
+                                "07" = 15,
+                                "08" = 42)
+        if (temp.VERSION >= 07) {
           ##DETECTOR_ID
           DETECTOR_ID[id_row] <- readBin(con, what="int", 1, size=1, endian="little")
 
@@ -731,10 +745,7 @@ read_BIN2R <- function(
           ENOISEFACTOR[id_row] <- readBin(con, what="double", 1, size=4, endian="little")
 
           ##CHECK FOR VERSION 07
-          if(temp.VERSION == 07){
-            reserved2.len <- 15
-
-          }else {
+          if (temp.VERSION == 08) {
             ##MARKER_POSITION
             ###EXTR_START, EXTR_END
             temp <- readBin(con, what = "double", 8, size = 4, endian = "little")
@@ -746,7 +757,6 @@ read_BIN2R <- function(
             MARKPOS_Y3[id_row] <- temp[6]
             EXTR_START[id_row] <- temp[7]
             EXTR_END[id_row]   <- temp[8]
-            reserved2.len <- 42
           }
         }# end RECTYPE 128
         temp.RESERVED2 <- readBin(con, what = "raw", reserved2.len, size = 1,
@@ -756,7 +766,7 @@ read_BIN2R <- function(
 
     ## ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ## BIN FILE FORMAT SUPPORT
-    else if (temp.VERSION == 03 || temp.VERSION == 04) {
+    else if (temp.VERSION %in% as.raw(c(03, 04))) {
 
       ##LTYPE
       LTYPE[id_row]<-readBin(con, what="int", 1, size=1, endian="little")
@@ -932,8 +942,7 @@ read_BIN2R <- function(
     }
 
     results.DATA[[id_row]] <- temp.DPOINTS
-    results.RESERVED[[id_row]][[1]] <- temp.RESERVED1
-    results.RESERVED[[id_row]][[2]] <- temp.RESERVED2
+    results.RESERVED[[id_row]] <- list(temp.RESERVED1, temp.RESERVED2)
 
     ## update id row
     id_row <- id_row + 1
@@ -1037,23 +1046,25 @@ read_BIN2R <- function(
 
   ## check if only the specified positions should be returned
   if(!is.null(position)){
-
-    ##check whether the position is valid at all
-    if (results.METADATA[, all(position %in% POSITION)]) {
-      keep.positions <- results.METADATA[, POSITION %in% position]
-      results.METADATA <- results.METADATA[(keep.positions), ]
-      results.DATA <- results.DATA[keep.positions]
-      results.RESERVED <- results.RESERVED[keep.positions]
-
-      if (verbose) {
-        .throw_message("Kept records matching 'position': ",
-                       .collapse(position, quote = FALSE), error = FALSE)
-      }
-    }else{
-      .throw_warning("At least one position number is not valid, ",
-                     "valid position numbers are: ",
-                     .collapse(results.METADATA[, unique(POSITION)],
+    position <- sort(unique(position))
+    matches <- results.METADATA[, position %in% POSITION]
+    if (!all(matches)) {
+      .throw_warning("At least one position number is not valid (",
+                     toString(position[!matches]),
+                     "), valid position numbers are: ",
+                     .collapse(results.METADATA[, sort(unique(POSITION))],
                                quote = FALSE))
+    }
+
+    ## subset the data according to the matching positions
+    keep.positions <- results.METADATA[, POSITION %in% position]
+    results.METADATA <- results.METADATA[keep.positions, ]
+    results.DATA <- results.DATA[keep.positions]
+    results.RESERVED <- results.RESERVED[keep.positions]
+
+    if (verbose && any(matches)) {
+      .throw_message("Kept records at position ",
+                     toString(position[matches]), error = FALSE)
     }
   }
 
@@ -1074,8 +1085,15 @@ read_BIN2R <- function(
 
   ## if nothing is left, return an empty object
   if (nrow(results.METADATA) == 0) {
+    rm.empty <- isFALSE(list(...)$keep.empty)
     if (verbose)
-      .throw_message("Empty object returned", error = FALSE)
+      .throw_message(sprintf("Empty object%s returned",
+                             if (rm.empty) " and 'keep.empty = FALSE', NULL" else ""),
+                     error = FALSE)
+    if (rm.empty)
+      return(NULL)
+    if (fastForward)
+      return(list(set_RLum("RLum.Analysis")))
     return(set_Risoe.BINfileData())
   }
 
@@ -1168,8 +1186,8 @@ read_BIN2R <- function(
     args <- dots[dots %in% names(formals(Risoe.BINfileData2RLum.Analysis))[-1]]
     if (length(args) > 0) {
       fastForward <- TRUE
-      .throw_warning("Additional arguments specified: ", .collapse(args),
-                     ", setting 'fastForward = TRUE'")
+      .throw_message("Additional arguments specified: ", .collapse(args),
+                     ", setting 'fastForward = TRUE'", error = FALSE)
     }
   }
 

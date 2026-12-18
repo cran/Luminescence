@@ -109,7 +109,6 @@
 #' @keywords manip
 #'
 #' @examples
-#'
 #' ##(1)
 #' ##load CW-OSL curve data
 #' data(ExampleData.CW_OSL_Curve, envir = environment())
@@ -161,8 +160,7 @@ convert_CW2pLMi<- function(
 
   ## deprecated argument
   if ("values" %in% ...names()) {
-    object <- list(...)$values
-    .deprecated(old = "values", new = "object", since = "1.2.0")
+    .deprecated(old = "values", new = "object", since = "1.2.0", throw.error = TRUE)
   }
 
   ## Integrity checks -------------------------------------------------------
@@ -215,7 +213,7 @@ convert_CW2pLMi<- function(
 
   ##combine all values and exclude NA values
   temp.values <- data.frame(x=t,y.t=pLM,x.t=t.transformed, method=temp.method)
-  temp.values <- na.exclude(temp.values)
+  temp.values <- stats::na.exclude(temp.values)
 
   # (5) Return values ---------------------------------------------------------------------------
 
@@ -260,7 +258,7 @@ convert_CW2pLMi<- function(
   }
 
   ## remove NAs
-  object <- na.exclude(object)
+  object <- stats::na.exclude(object)
   if (nrow(object) < 2) {
     .throw_error("'object' should have at least 2 non-missing values")
   }
@@ -274,7 +272,7 @@ convert_CW2pLMi<- function(
 
 .interpolate_values <- function(t, CW_OSL.log, t.transformed, warn = FALSE) {
   ## interpolate values, points beyond the range produce NAs
-  CW_OSL.interpolated <- approx(t, CW_OSL.log, xout = t.transformed, rule = 1)
+  CW_OSL.interpolated <- stats::approx(t, CW_OSL.log, xout = t.transformed, rule = 1)
   if (all(is.na(CW_OSL.interpolated$y))) {
     .throw_error("All points are outside the interpolation range")
   }

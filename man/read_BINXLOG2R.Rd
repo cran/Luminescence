@@ -16,7 +16,7 @@ files).}
 \item{verbose}{\link{logical} (\emph{with default}):
 enable/disable output to the terminal.}
 
-\item{...}{further arguments that will be passed to the function (currently not used)}
+\item{...}{currently not used.}
 }
 \value{
 Returns an S4 \link[=RLum.Analysis-class]{RLum.Analysis} object. Results are
@@ -29,8 +29,8 @@ This is particularly helpful if the BINX file is broken and the data would
 be lost otherwise.
 }
 \details{
-This function is basically a hack trying to make the most out of a broken file in case
-at least the log file is salvageable. Please do not expect black magic; the extract is
+This function tries to make the most out of a broken file when at least the
+log file is salvageable. Please do not expect black magic; the extract is
 very basic, and the function was written to work for TL, OSL, IRSL curves only.
 If it breaks, it breaks.
 
@@ -72,7 +72,7 @@ Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Ins
 , RLum Developer Team} 
 
 \section{How to cite}{
-Kreutzer, S., 2026. read_BINXLOG2R(): Import Risø BINX-data from the BINX Log File. Function version 0.1.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., 2026. read_BINXLOG2R(): Import Risø BINX-data from the BINX Log File. Function version 0.1.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \keyword{IO}

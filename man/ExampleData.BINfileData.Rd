@@ -40,21 +40,20 @@ Remarks: \tab dataset limited to one position
 }
 }
 \description{
-Example data from a SAR OSL and TL measurement for package Luminescence
-directly extracted from a Risoe BIN-file and provided in an object of type
-\link[=Risoe.BINfileData-class]{Risoe.BINfileData}
+Example data from a SAR OSL and TL measurement extracted directly from a
+Risoe BIN-file and provided as an object of type
+\link[=Risoe.BINfileData-class]{Risoe.BINfileData}.
 }
 \note{
-Please note that this example data cannot be exported to a BIN-file using the function
-\code{writeR2BIN} as it was generated and implemented in the package long time ago. In the meantime
-the BIN-file format changed.
+Please note that this example data cannot be exported to a BIN-file using
+function \link{write_R2BIN} as it was generated and implemented in
+the package long time ago. In the meantime the BIN-file format changed.
 }
 \section{Version}{
  0.1
 }
 
 \examples{
-
 ## show first 5 elements of the METADATA and DATA elements in the terminal
 data(ExampleData.BINfileData, envir = environment())
 CWOSL.SAR.Data@METADATA[1:5,]

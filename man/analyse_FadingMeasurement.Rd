@@ -122,10 +122,11 @@ output object. The output of this function can be passed to the function
 
 \strong{Fitting and error estimation}
 
-For the fitting the function \link[stats:lm]{stats::lm} is used without applying weights. For the
-error estimation all input values, except \code{tc}, as the precision can be considered as sufficiently
-high enough with regard to the underlying problem, are sampled assuming a normal distribution
-for each value with the value as the mean and the provided uncertainty as standard deviation.
+Fitting is performed using \link[stats:lm]{stats::lm} without applying weights. For error
+estimation, all input values (except \code{tc}, as its precision can be considered
+sufficiently high for the underlying problem), are sampled from normal
+distributions, with each value as the mean and the provided uncertainty as
+the standard deviation.
 
 \strong{The options for \code{t_star}}
 
@@ -161,10 +162,10 @@ Be aware that this function will always normalise all \eqn{\frac{L_x}{T_x}}
 values by the \eqn{\frac{L_x}{T_x}} value of the prompt measurement of the
 first aliquot. This implicitly assumes that there are no systematic
 inter-aliquot variations in the \eqn{\frac{L_x}{T_x}} values.
-If deemed necessary to normalise the \eqn{\frac{L_x}{T_x}} values  of each
-aliquot by its individual prompt measurement please do so \strong{before} running
-\link{analyse_FadingMeasurement} and provide the already normalised values for
-\code{object} instead.
+If deemed necessary to normalise the \eqn{\frac{L_x}{T_x}} values of each
+aliquot by its individual prompt measurement, please do so \strong{before} running
+\link{analyse_FadingMeasurement} and provide the already normalised
+values for \code{object} instead.
 
 \strong{Shine-down curve plots}
 Please note that the shine-down curve plots are for information only. As such
@@ -172,11 +173,10 @@ a maximum of five pause steps are plotted to avoid graphically overloaded plots.
 However, \emph{all} pause times are taken into consideration for the analysis.
 }
 \section{Function version}{
- 0.1.28
+ 0.1.29
 }
 
 \examples{
-
 ## load example data (sample UNIL/NB123, see ?ExampleData.Fading)
 data("ExampleData.Fading", envir = environment())
 
@@ -200,7 +200,7 @@ n.MC = 10)
 } 
 
 \section{How to cite}{
-Kreutzer, S., Burow, C., 2026. analyse_FadingMeasurement(): Analyse fading measurements and returns the fading rate per decade (g-value). Function version 0.1.28. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., Burow, C., 2026. analyse_FadingMeasurement(): Analyse fading measurements and returns the fading rate per decade (g-value). Function version 0.1.29. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{
@@ -212,7 +212,7 @@ SAR. Radiation Measurements 37, 487-492. \doi{10.1016/S1350-4487(03)00018-0}
 
 Huntley, D.J., Lamothe, M., 2001. Ubiquity of anomalous fading in K-feldspars and the measurement
 and correction for it in optical dating. Canadian Journal of Earth Sciences 38,
-1093-1106. doi: \code{10.1139/cjes-38-7-1093}
+1093-1106. \doi{10.1139/cjes-38-7-1093}
 
 Kars, R.H., Wallinga, J., Cohen, K.M., 2008. A new approach towards anomalous
 fading correction for feldspar  IRSL dating-tests on samples in field saturation.
@@ -224,7 +224,7 @@ Radiation Measurements 43, 786-790. \doi{10.1016/j.radmeas.2008.01.021}
 \link{extract_IrradiationTimes}, \link{calc_FadingCorr}
 }
 \author{
-Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany) \cr
+Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 Christoph Burow, University of Cologne (Germany)
 , RLum Developer Team}
 \keyword{datagen}

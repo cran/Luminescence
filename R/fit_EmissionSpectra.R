@@ -9,8 +9,7 @@
 #' temperature; no wavelength scale). If you are interested in such analysis,
 #' please check, e.g., package `'tgcd'`.
 #'
-#'@details
-#'
+#' @details
 #'**Used equation**
 #'
 #'The emission spectra (on an energy scale) can be best described as the sum of multiple
@@ -148,7 +147,6 @@
 #'@keywords datagen
 #'
 #'@examples
-#'
 #'##load example data
 #'data(ExampleData.XSYG, envir = environment())
 #'
@@ -400,7 +398,7 @@ fit_EmissionSpectra <- function(
       if(length(id_peaks) == 0){
         if (verbose) cat("\r>> Searching components ... \t\t\t[-]")
         run <- run + 1
-        next()
+        next
       }
 
     ## set start parameters for fitting --------
@@ -561,17 +559,18 @@ fit_EmissionSpectra <- function(
     )
 
     ## add axis normalised
+    ticks <- graphics::axTicks(side = 2)
     axis(side = 2,
-           at = axTicks(side = 2),
-           labels = c(axTicks(2)))
+         at = ticks,
+         labels = ticks)
 
     ## add axis with real count vales
     if(method_control$norm[1]) {
       axis(
         side = 2,
-        axTicks(side = 2)[-1],
+        ticks[-1],
         labels = format(
-          max(m[, 2]) * axTicks(side = 2)[-1],
+          max(m[, 2]) * ticks[-1],
           digit = 1,
           scientific = TRUE
         ),
@@ -636,8 +635,8 @@ fit_EmissionSpectra <- function(
     ##add wavelength axis
     axis(
       side = 1,
-      labels = paste0("(", round(hc / axTicks(side = 3), 0), " nm)"),
-      at = axTicks(side = 3),
+      labels = paste0("(", round(hc / graphics::axTicks(side = 3), 0), " nm)"),
+      at = graphics::axTicks(side = 3),
       cex.axis = 0.7,
       line = 0.8,
       tick = FALSE

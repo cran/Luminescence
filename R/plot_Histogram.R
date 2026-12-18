@@ -80,7 +80,7 @@
 #' elements specifying the left axes limits and the latter two elements giving
 #' the right axis limits.
 #'
-#' @section Function version: 0.4.6
+#' @section Function version: 0.4.7
 #'
 #' @author
 #' Michael Dietze, GFZ Potsdam (Germany)\cr
@@ -89,7 +89,6 @@
 #' @seealso [hist], [plot]
 #'
 #' @examples
-#'
 #' ## load data
 #' data(ExampleData.DeValues, envir = environment())
 #' ExampleData.DeValues <- convert_Second2Gray(ExampleData.DeValues$BT998,
@@ -114,7 +113,6 @@
 #'                xlim = c(100, 250),
 #'                ylim = c(0, 0.1, 5, 20))
 #'
-#' @md
 #' @export
 plot_Histogram <- function(
   data,
@@ -140,10 +138,6 @@ plot_Histogram <- function(
     data <- get_RLum(data)
   }
 
-  ## we don't check the second column, as that can be NA
-  .validate_class(data[, 1], c("numeric", "integer"),
-                  name = "All columns of 'data'")
-
   .validate_class(mtext, "character", length = 1)
   .validate_class(cex.global, "numeric")
   .validate_class(summary, "character")
@@ -158,6 +152,7 @@ plot_Histogram <- function(
     data[, 2] <- 1
     se <- FALSE
   }
+  .validate_numeric_columns(data[, 1:2], name = "'data'")
 
   ## Set general parameters ---------------------------------------------------
 
@@ -171,6 +166,8 @@ plot_Histogram <- function(
                              n.NA, ifelse(n.NA > 1, "s", "")),
                      error = FALSE)
       data <- data[!is.na(data[, 1]), ]
+    if (nrow(data) == 0)
+      .throw_error("After NA removal, nothing is left from the data set")
   }
 
   if("breaks" %in% names(extraArgs)) {
@@ -238,9 +235,8 @@ plot_Histogram <- function(
     x <- NULL
 
     ## add normal distribution curve
-    curve(dnorm(x,
-                mean = mean(na.exclude(data[,1])),
-                sd = sd(na.exclude(data[,1]))),
+    curve.no.na <- stats::na.exclude(data[, 1])
+    curve(dnorm(x, mean = mean(curve.no.na), sd = stats::sd(curve.no.na)),
           col = colour[3],
           add = TRUE,
           lwd = 1.2 * cex.global)
@@ -298,7 +294,7 @@ plot_Histogram <- function(
     De.density <- NA
     De.stats[i,6] <- NA
     if(nrow(data) >= 2){
-      De.density <-density(x = data[,1],
+      De.density <- stats::density(x = data[, 1],
                            kernel = "gaussian",
                            from = settings$xlim[1],
                            to = settings$xlim[2])
@@ -332,7 +328,7 @@ plot_Histogram <- function(
            labels = label.text[[i]],
            col = colour[2],
            cex = 0.8)
-    } else if (mtext == "") {
+    } else if (identical(mtext, "")) {
         mtext(side = 3,
               line = 1 - i,
               text = label.text[[i]],
@@ -406,7 +402,7 @@ plot_Histogram <- function(
 
     # normal curve ----
     if (normal_curve) {
-      density.curve <- density(data$x)
+      density.curve <- stats::density(data$x)
       normal.curve <- data.frame(x = density.curve$x, y = density.curve$y)
       hist <- plotly::add_trace(hist, data = normal.curve, x = ~x, y = ~y,
                                 inherit = FALSE,

@@ -18,17 +18,22 @@ test_that("input validation", {
   expect_error(plot_RadialPlot(df[0, ]),
                "'data' cannot be an empty data.frame")
   expect_error(plot_RadialPlot(list(df[0, ])),
-               "Input 'data[[1]]' cannot be an empty data.frame",
+               "'data[[1]]' cannot be an empty data.frame",
                fixed = TRUE)
-  expect_error(plot_RadialPlot(data.frame(NA, 1:5)),
+  expect_error(plot_RadialPlot(data.frame(NA_real_, 1:5)),
                "After NA removal, nothing is left from data set 1")
   expect_error(plot_RadialPlot(data.frame(1, 3)),
                "At least two data points are required")
+  expect_error(plot_RadialPlot(data.frame(NA, 1:5)),
+               "'data' should only contain numerical values")
+  expect_error(plot_RadialPlot(iris[, 4:5]),
+               "'data' should only contain numerical values",
+               fixed = TRUE)
   expect_error(expect_warning(plot_RadialPlot(data.frame(1:3, Inf)),
-                              "Inf values found in data set 1, removed"),
+                              "3 Inf values removed from data set"),
                "After NA removal, nothing is left from data set 1")
   expect_error(expect_warning(plot_RadialPlot(data.frame(1:3, c(Inf, 3, Inf))),
-                              "Inf values found in data set 1, removed"),
+                              "2 Inf values removed from data set"),
                "At least two data points are required")
   expect_error(plot_RadialPlot(df, central.value = -1),
                "'central.value' should be a single positive value or NULL")
@@ -40,6 +45,8 @@ test_that("input validation", {
                "'centrality' should be one of 'mean', 'mean.weighted', 'median'")
   expect_error(plot_RadialPlot(df, centrality = NA_real_),
                "'centrality' cannot contain missing values")
+  expect_error(plot_RadialPlot(df, mtext = letters),
+               "'mtext' should be of class 'character' and have length 1")
   expect_error(plot_RadialPlot(df, summary = 5),
                "'summary' should be of class 'character'")
   expect_error(plot_RadialPlot(df, summary.pos = 5),
@@ -60,6 +67,10 @@ test_that("input validation", {
                "'zlim' should be of class 'numeric' and have length 2")
   expect_error(plot_RadialPlot(list(df, df), lty = 1),
                "'lty' should have length 2")
+  expect_error(plot_RadialPlot(ExampleData.DeValues, bar.col = array(0, 0)),
+               "'bar.col' should be of class 'character', 'numeric'")
+  expect_error(plot_RadialPlot(ExampleData.DeValues, grid.col = iris),
+               "'grid.col' should be of class 'character', 'numeric'")
 
   expect_warning(plot_RadialPlot(df, xlim = c(-1, 100), show = FALSE),
                  "Lower x-axis limit not set to zero, corrected")
@@ -140,6 +151,7 @@ test_that("check functionality", {
                               tck = 1, tcl = 2),
               "list")
 
+  expect_type(plot_RadialPlot(df, log.z = FALSE, rug = TRUE), "list")
   plot_RadialPlot(df, show = FALSE, centrality = c(1, 2, 3))
   plot_RadialPlot(df, show = FALSE, centrality = "median",
                   summary.pos = "topleft", legend.pos = "topright",
@@ -169,7 +181,7 @@ test_that("check functionality", {
       "z-scale touches 2s-polygon, decrease plot ratio"
     )
   expect_silent(plot_RadialPlot(df, central.value = 1, log.z = FALSE,
-                                bar.col = "none"))
+                                bar.col = NA))
 
   expect_warning(plot_RadialPlot(data.frame(c(12, 2, 7), c(0, 2, 3))),
                  "Error values cannot be zero or NA, reset to 1e-09")
@@ -262,4 +274,7 @@ test_that("regression tests", {
 
     ## issue 1140
     expect_silent(plot_RadialPlot(df, zlim = c(0, 100)))
+
+  ## issue 1869
+  expect_silent(plot_RadialPlot(df, mtext = NA_character_))
 })

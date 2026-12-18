@@ -134,7 +134,6 @@ This function requires the R packages 'rmarkdown', 'pander' and 'rstudioapi'.
 }
 
 \examples{
-
 \dontrun{
 ## Example: RLum.Results ----
 
@@ -186,7 +185,7 @@ report_RLum(object = data.curve, file = "~/Data_Curve")
 
 ## Example: Any other object ----
 x <- list(x = 1:10,
-          y = runif(10, -5, 5),
+          y = stats::runif(10, -5, 5),
           z = data.frame(a = LETTERS[1:20], b = dnorm(0:9)),
           NA)
 
@@ -205,6 +204,6 @@ Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Ins
 , RLum Developer Team} 
 
 \section{How to cite}{
-Burow, C., Kreutzer, S., 2026. report_RLum(): Create a HTML-report for (RLum) objects. Function version 0.1.5. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Burow, C., Kreutzer, S., 2026. report_RLum(): Create a HTML-report for (RLum) objects. Function version 0.1.5. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 

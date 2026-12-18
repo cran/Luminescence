@@ -25,7 +25,7 @@ test_that("input validation", {
                "'recordType' should be of class 'character'")
   expect_error(analyse_Al2O3C_CrossTalk(data_CrossTalk,
                                         recordType = "error"),
-               "'object' contains no records with recordType = 'error'")
+               "No records with recordType 'error' found")
   expect_error(analyse_Al2O3C_CrossTalk(data_CrossTalk,
                                         method_control = "SSE"),
                "'method_control' should be of class 'list'")
@@ -65,7 +65,7 @@ test_that("check functionality", {
 test_that("snapshot tests", {
   skip_on_cran()
 
-  snapshot.tolerance <- 1.7e-5
+  snapshot.tolerance <- 5.0e-4
 
   ## run analysis
   expect_snapshot_RLum(

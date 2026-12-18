@@ -32,6 +32,12 @@ test_that("Check the example and the numerical values", {
 
   ##overwrite object
   expect_s4_class(set_RLum("RLum.Analysis", records = tmp), "RLum.Analysis")
+  src <- tmp
+  src@.uid <- "src.uid"
+  new <- set_RLum("RLum.Analysis", records = src, .uid = "new.uid")
+  expect_s4_class(new, "RLum.Analysis")
+  expect_equal(new@.uid, "new.uid")
+  expect_equal(new@.pid, "src.uid")
 
   ## as()
   expect_type(as(tmp, "list"), "list")
@@ -206,14 +212,9 @@ test_that("sort_RLum", {
   expect_message(sort_RLum(sar, slot = c("curveType", "recordType")),
                  "Only the first 'slot' field will be used in sorting")
 
-  ## check functionality
-  expect_snapshot_RLum(sort_RLum(sar, slot = "recordType"))
-  expect_snapshot_RLum(sort_RLum(sar, info_element = "curveDescripter"))
-
   ## present a list of those objects
   expect_type(sort_RLum(list(sar, sar), info_element = "X_MIN"), "list")
   expect_type(sort_RLum(list(iris, mtcars), info_element = "X_MIN"), "list")
-  expect_snapshot_RLum(sort_RLum(list(sar, sar), info_element = "X_MIN"))
 
   ## sort after three columns
   expect_s4_class(sort_RLum(sar, info_element = c("XY_LENGTH", "NCOL", "X_MIN")), "RLum.Analysis")
@@ -309,7 +310,7 @@ test_that("structure_RLum", {
                   "data.frame")
   expect_equal(nrow(res), length(empty@records))
   expect_equal(ncol(res), 13)
-  expect_equal(res$n.channels, 1)
+  expect_equal(res$n.channels, 0)
   expect_equal(unlist(res$info), NA)
 
   res2 <- structure_RLum(empty, fullExtent = TRUE)
@@ -366,4 +367,17 @@ test_that("remove_RLum", {
   ## invalid indices
   expect_equal(remove_RLum(sar, record.id = 70),
                sar)
+})
+
+test_that("snapshot tests", {
+  testthat::skip_on_cran()
+
+  ## show
+  expect_snapshot_output(show(set_RLum("RLum.Analysis")))
+  expect_snapshot_output(show(sar))
+
+  ## sort_RLum
+  expect_snapshot_RLum(sort_RLum(sar, slot = "recordType"))
+  expect_snapshot_RLum(sort_RLum(sar, info_element = "curveDescripter"))
+  expect_snapshot_RLum(sort_RLum(list(sar, sar), info_element = "X_MIN"))
 })

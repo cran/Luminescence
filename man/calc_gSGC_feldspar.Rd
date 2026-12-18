@@ -13,21 +13,24 @@ calc_gSGC_feldspar(
 )
 }
 \arguments{
-\item{data}{\link{data.frame} (\strong{required}): data frame with five columns per sample
-\code{c("LnTn", "LnTn.error", "Lr1Tr1", "Lr1Tr1.error","Dr1")}}
+\item{data}{\link{data.frame} (\strong{required}):
+data frame with five columns per sample ("LnTn", "LnTn.error", "Lr1Tr1",
+"Lr1Tr1.error", "Dr1").}
 
-\item{gSGC.type}{\link{character} (\emph{with default}): growth curve type to be selected
-according to Table 3 in Li et al. (2015). Allowed options are
-\code{"50LxTx"}, \code{"50Lx"}, \code{"50Tx"}, \code{"100LxTx"}, \code{"100Lx"}, \code{"100Tx"}, \code{"150LxTx"},
-\code{"150Lx"}, \code{"150Tx"}, \code{"200LxTx"}, \code{"200Lx"}, \code{"200Tx"}, \code{"250LxTx"}, \code{"250Lx"},
-\code{"250Tx"}}
+\item{gSGC.type}{\link{character} (\emph{with default}):
+growth curve type according to Table 3 in Li et al. (2015). Allowed options
+are \code{"50LxTx"}, \code{"50Lx"}, \code{"50Tx"}, \code{"100LxTx"}, \code{"100Lx"}, \code{"100Tx"},
+\code{"150LxTx"}, \code{"150Lx"}, \code{"150Tx"}, \code{"200LxTx"}, \code{"200Lx"}, \code{"200Tx"},
+\code{"250LxTx"}, \code{"250Lx"}, \code{"250Tx"}. This is ignored if \code{gSGC.parameters} is
+set.}
 
-\item{gSGC.parameters}{\link{data.frame} (\emph{optional}): an own parameter set for the
-gSGC with the following columns \code{y1}, \code{y1_err}, \code{D1}
-\code{D1_err}, \code{y2}, \code{y2_err}, \code{y0}, \code{y0_err}.}
+\item{gSGC.parameters}{\link{data.frame} (\emph{optional}):
+custom gSGC parameters used for fitting, provided as a data frame with
+columns: \code{y1}, \code{y1_err}, \code{D1}, \code{D1_err}, \code{y2}, \code{y2_err}, \code{D2}, \code{D2_err},
+\code{y0}, \code{y0_err}. If set, option \code{gSGC.type} will be ignored.}
 
-\item{n.MC}{\link{numeric} (\emph{with default}): number of Monte-Carlo runs for the
-error calculation}
+\item{n.MC}{\link{numeric} (\emph{with default}):
+number of Monte-Carlo runs for the error calculation.}
 
 \item{plot}{\link{logical} (\emph{with default}): enable/disable the plot output.}
 }
@@ -52,18 +55,17 @@ Implementation of the gSGC approach for feldspar MET-pIRIR by Li et al. (2015)
 ##TODO
 }
 \section{Function version}{
- 0.1.1
+ 0.1.3
 }
 
 \examples{
-
 ##test on a generated random sample
 n_samples <- 10
 data <- data.frame(
-  LnTn = rnorm(n=n_samples, mean=1.0, sd=0.02),
-  LnTn.error = rnorm(n=n_samples, mean=0.05, sd=0.002),
-  Lr1Tr1 = rnorm(n=n_samples, mean=1.0, sd=0.02),
-  Lr1Tr1.error = rnorm(n=n_samples, mean=0.05, sd=0.002),
+  LnTn = stats::rnorm(n_samples, mean = 1.0, sd = 0.02),
+  LnTn.error = stats::rnorm(n_samples, mean = 0.05, sd = 0.002),
+  Lr1Tr1 = stats::rnorm(n_samples, mean = 1.0, sd = 0.02),
+  Lr1Tr1.error = stats::rnorm(n_samples, mean = 0.05, sd = 0.002),
   Dr1 = rep(100,n_samples))
 
 results <- calc_gSGC_feldspar(
@@ -75,19 +77,19 @@ plot_AbanicoPlot(results)
 } 
 
 \section{How to cite}{
-Gray, H.J., Kreutzer, S., 2026. calc_gSGC_feldspar(): Calculate Global Standardised Growth Curve (gSGC) for Feldspar MET-pIRIR. Function version 0.1.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Gray, H.J., Kreutzer, S., 2026. calc_gSGC_feldspar(): Calculate Global Standardised Growth Curve (gSGC) for Feldspar MET-pIRIR. Function version 0.1.3. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{
 Li, B., Roberts, R.G., Jacobs, Z., Li, S.-H., Guo, Y.-J., 2015.
-Construction of a “global standardised growth curve” (gSGC) for infrared
+Construction of a 'global standardised growth curve' (gSGC) for infrared
 stimulated luminescence dating of K-feldspar 27, 119–130. \doi{10.1016/j.quageo.2015.02.010}
 }
 \seealso{
 \link[=RLum.Results-class]{RLum.Results}, \link{get_RLum}, \link{uniroot}, \link{calc_gSGC}
 }
 \author{
-Harrison Gray, USGS (United States),
-Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+Harrison Gray, USGS (United States)\cr
+Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 , RLum Developer Team}
 \keyword{datagen}

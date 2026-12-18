@@ -114,7 +114,6 @@ dataset (see example).
 }
 
 \examples{
-
 ##(1) - use with your own data and combine (uncomment for usage)
 ## run two times the default method and smooth with another method
 ## your.spectrum <- apply_CosmicRayRemoval(your.spectrum, method = "Pych")
@@ -124,7 +123,7 @@ dataset (see example).
 } 
 
 \section{How to cite}{
-Kreutzer, S., 2026. apply_CosmicRayRemoval(): Cosmic-ray removal and spectrum smoothing for RLum.Data.Spectrum objects. Function version 0.4.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., 2026. apply_CosmicRayRemoval(): Cosmic-ray removal and spectrum smoothing for RLum.Data.Spectrum objects. Function version 0.4.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{
@@ -137,6 +136,6 @@ Single Images. The Astronomical Society of the Pacific 116 (816), 148-153.
 \link[stats:smooth]{stats::smooth}, \link[stats:smooth.spline]{stats::smooth.spline}, \link{smooth_RLum}
 }
 \author{
-Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 , RLum Developer Team}
 \keyword{manip}

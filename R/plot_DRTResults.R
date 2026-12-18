@@ -71,9 +71,9 @@
 #' legend to be plotted.
 #'
 #' @param par.local [logical] (*with default*):
-#' use local graphical parameters for plotting, e.g. the plot is shown in one
-#' column and one row. If `par.local = FALSE`, global parameters are inherited,
-#' i.e. parameters provided via `par()` work.
+#' whether local graphical parameters should be used for plotting. If `TRUE`
+#' (default), the plot is shown in one column and one row; otherwise, global
+#' parameters set via `par()` are inherited.
 #'
 #' @param na.rm [logical] (*with default*):
 #' whether `NA` values should be removed from the input data before plotting.
@@ -82,7 +82,8 @@
 #' output (see [plot]). Supported are: `xlab`, `ylab`, `xlim`, `ylim`, `main`,
 #' `cex`, `pt.cex` (point size), `las`, and `pch`.
 #'
-#' @return A plot is returned.
+#' @return
+#' A plot is produced.
 #'
 #' @note
 #' Further data and plot arguments can be added by using the appropriate R
@@ -105,7 +106,6 @@
 #' @keywords dplot
 #'
 #' @examples
-#'
 #' ## read example data set and misapply them for this plot type
 #' data(ExampleData.DeValues, envir = environment())
 #'
@@ -123,7 +123,7 @@
 #'
 #' ## create and plot two subsets with randomised values
 #' x.1 <- ExampleData.DeValues$BT998[7:11,]
-#' x.2 <- ExampleData.DeValues$BT998[7:11,] * c(runif(5, 0.9, 1.1), 1)
+#' x.2 <- ExampleData.DeValues$BT998[7:11,] * c(stats::runif(5, 0.9, 1.1), 1)
 #'
 #' plot_DRTResults(
 #'   list(x.1, x.2),
@@ -201,8 +201,7 @@ plot_DRTResults <- function(
 
   ## deprecated argument
   if ("values" %in% ...names()) {
-    object <- list(...)$values
-    .deprecated(old = "values", new = "object", since = "1.2.0")
+    .deprecated(old = "values", new = "object", since = "1.2.0", throw.error = TRUE)
   }
 
   ## Integrity checks -------------------------------------------------------
@@ -210,6 +209,7 @@ plot_DRTResults <- function(
   .validate_class(given.dose, c("numeric", "integer"), null.ok = TRUE)
   if (anyNA(given.dose))
     .throw_error("'given.dose' cannot contain NA values")
+  .validate_nonnegative_scalar(error.range)
   .validate_class(preheat, c("numeric", "integer"), null.ok = TRUE)
   .validate_logical_scalar(boxplot)
   if (boxplot && is.null(preheat)) {
@@ -275,7 +275,7 @@ plot_DRTResults <- function(
                            !is.na(values[[i]][, 2])]
       }
 
-      values[[i]] <- na.exclude(values[[i]])
+      values[[i]] <- stats::na.exclude(values[[i]])
       if (nrow(values[[i]]) == 0)
         .throw_error("No valid data remains after removing NA values")
     }
@@ -350,7 +350,7 @@ plot_DRTResults <- function(
   ## optionally group data by preheat temperature
   if (!is.null(preheat)) {
     values.preheat <- list()
-    modes <- unique(preheat)
+    modes <- sort(unique(preheat))
     for(mode in modes) {
       for(j in 1:length(values)) {
         values.preheat[[length(values.preheat) + 1]] <-
@@ -407,7 +407,7 @@ plot_DRTResults <- function(
   ## Plot output ------------------------------------------------------------
 
   ## determine number of subheader lines to shift the plot
-  shift.lines <- if (mtext == "") {
+  shift.lines <- if (identical(mtext, "")) {
                    if (summary.pos[1] == "sub") length(label.text) else 0
                  } else 1
 
@@ -459,10 +459,6 @@ plot_DRTResults <- function(
                code = 3,
                col = if (multicol) col else col[i])
         )
-
-        ## add summary content
-        .add_summary(summary.pos, summary.pos_is_bottom, summary.adj,
-                     label.text, mtext, i, cex, values, col)
       }
     } else {
       ## option for provided preheat data
@@ -485,6 +481,12 @@ plot_DRTResults <- function(
                col = col[i])
         )
       }
+    }
+
+    ## add summary content
+    for (i in 1:length(values)) {
+      .add_summary(summary.pos, summary.pos_is_bottom, summary.adj,
+                   label.text, mtext, i, cex, values, col)
     }
   }
 
@@ -617,7 +619,7 @@ plot_DRTResults <- function(
          cex = 0.8,
          col = col)
   } else {
-    if (mtext == "") {
+    if (identical(mtext, "")) {
       mtext(side = 3,
             line = length(label.text) - i,
             text = label.text[[i]],

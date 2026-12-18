@@ -92,7 +92,7 @@
 #' The plot output is no 'probability density' plot (cf. the discussion
 #' of Berger and Galbraith in Ancient TL; see references)!
 #'
-#' @section Function version: 3.6.2
+#' @section Function version: 3.6.3
 #'
 #' @author
 #' Michael Dietze, GFZ Potsdam (Germany)\cr
@@ -101,7 +101,6 @@
 #' @seealso [density], [plot]
 #'
 #' @examples
-#'
 #' ## read example data set
 #' data(ExampleData.DeValues, envir = environment())
 #' ExampleData.DeValues <-
@@ -181,47 +180,42 @@ plot_KDE <- function(
   }
 
   ## check/adjust input data structure
-  for(i in 1:length(data)) {
-    .validate_class(data[[i]], c("RLum.Results", "data.frame", "numeric"),
+  for (i in seq_along(data)) {
+    data_i <- data[[i]]
+    .validate_class(data_i, c("RLum.Results", "data.frame", "numeric"),
                     name = "'data'")
 
     ## extract RLum.Results
-    if (inherits(data[[i]], "RLum.Results")) {
-      data[[i]] <- get_RLum(data[[i]], "data")
+    if (inherits(data_i, "RLum.Results")) {
+      data_i <- get_RLum(data_i, "data")
     }
 
       ## ensure that the dataset it not degenerate
-      if (NROW(data[[i]]) == 0) {
+      if (NROW(data_i) == 0) {
        .throw_error("Input data ", i, " has 0 rows")
       }
 
-      ## if `data[[i]]` is a numeric vector or a single-column data frame,
+      ## if `data__i` is a numeric vector or a single-column data frame,
       ## append a second column with a small non-zero value (10^-9 for
       ## consistency with what `calc_Statistics() does)
-      if (NCOL(data[[i]]) < 2) {
-        data[[i]] <- data.frame(data[[i]], 10^-9)
-        attr(data[[i]], "De.errors.available") <- FALSE
+      if (NCOL(data_i) < 2) {
+        data_i <- data.frame(data_i, 10^-9)
+        attr(data_i, "De.errors.available") <- FALSE
       } else {
         ## keep only the first two columns
-        data[[i]] <- data[[i]][, 1:2]
-        attr(data[[i]], "De.errors.available") <- TRUE
+        data_i <- data_i[, 1:2]
+        attr(data_i, "De.errors.available") <- TRUE
       }
+    .validate_numeric_columns(data_i, name = "'data'")
 
-    ## find the index Inf values in each of the two columns and remove the
-    ## corresponding rows if needed
-    inf.idx <- unlist(lapply(data[[i]], function(x) which(is.infinite(x))))
-    if (length(inf.idx) > 0) {
-      inf.row <- sort(unique(inf.idx))
-      .throw_warning("Inf values removed in rows: ",
-                     .collapse(inf.row, quote = FALSE), " in data.frame ", i)
-      data[[i]] <- data[[i]][-inf.row, ]
-      rm(inf.idx, inf.row)
+    ## remove rows with infinite values
+    data_i <- .rm_inf_rows(data_i)
 
-      ##check if empty
-      if(nrow(data[[i]]) == 0){
-        data[i] <- NULL
-      }
+    ## check if empty
+    if (nrow(data_i) == 0) {
+      data_i <- NULL
     }
+    data[[i]] <- data_i
   }
 
   ##check if list is empty
@@ -314,7 +308,7 @@ plot_KDE <- function(
 
     ## calculate density
     if(nrow(data[[i]]) >= 2){
-      De.density[[i]] <- density(data[[i]][, 1], kernel = "gaussian", bw = bw)
+      De.density[[i]] <- stats::density(data[[i]][, 1], kernel = "gaussian", bw = bw)
     }else{
       De.density[[i]] <- NA
       .throw_warning("Single point found in dataset ", i, ", no density calculated")
@@ -345,6 +339,7 @@ plot_KDE <- function(
   ## read out additional parameters -------------------------------------------
   extraArgs <- list(...)
   mtext <- extraArgs$mtext %||% ""
+  .validate_class(mtext, "character", length = 1)
   layout <- get_Layout(layout = extraArgs$layout %||% "default")
   main <- extraArgs$main %||% expression(D[e] * " " * "distribution")
   sub <- extraArgs$sub
@@ -518,7 +513,7 @@ plot_KDE <- function(
         line = (toplines + 1.2) * layout$kde$dimension$main / 100)
 
   ## optionally add mtext line
-  if(mtext != "") {
+  if (!identical(mtext, "")) {
     mtext(text = mtext,
           side = 3,
           line = 0.5,
@@ -537,7 +532,7 @@ plot_KDE <- function(
            labels = label.text[[i]],
            col = col.stats[i],
            cex = layout$kde$font.size$stats / 12)
-    } else if (mtext == "") {
+    } else if (identical(mtext, "")) {
         mtext(side = 3,
               line = (toplines + 0.3 - i) * layout$kde$dimension$stats.line / 100,
               text = label.text[[i]],

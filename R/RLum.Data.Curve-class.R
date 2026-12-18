@@ -21,7 +21,7 @@
 #' ```
 #' set_RLum(class = 'RLum.Data.Curve',
 #'          data = Your.RLum.Data.Curve,
-#'          recordType = 'never seen before')
+#'          recordType = "custom")
 #' ```
 #' would just change the `recordType`. Missing arguments  the value is taken
 #' from the input object in 'data' (which is already an `RLum.Data.Curve`
@@ -40,7 +40,8 @@
 #'
 #' @section Class version: 0.5.2
 #'
-#' @author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 #'
 #' @seealso [Luminescence::RLum-class], [Luminescence::RLum.Data-class],
 #' [Luminescence::plot_RLum], [Luminescence::merge_RLum]
@@ -48,7 +49,6 @@
 #' @keywords classes
 #'
 #' @examples
-#'
 #' showClass("RLum.Data.Curve")
 #'
 #' ##set empty curve object
@@ -91,11 +91,11 @@ setClass("RLum.Data.Curve",
 #' @param to [character] (**required**):
 #' class name to be coerced to
 #'
-#' @seealso [methods::as]
-#'
 #' @note
-#' Due to the complex structure of the `RLum` objects itself a coercing to standard
-#' R data structures will be always loosely!
+#' Due to the complex structure of `RLum` objects, coercing to standard R
+#' data structures will be always lossy.
+#'
+#' @seealso [methods::as]
 #'
 #' @name as
 #' @aliases coerce,list,RLum.Data.Curve-method
@@ -104,7 +104,7 @@ setAs("list", "RLum.Data.Curve",
         if (length(from) == 0)
           return(set_RLum("RLum.Data.Curve"))
         new(to,
-            recordType = "unknown curve type",
+            recordType = "custom (NA)",
             curveType = NA_character_,
             data = matrix(unlist(from), ncol = 2),
             info = list())
@@ -121,7 +121,7 @@ setAs("RLum.Data.Curve", "list",
 setAs("data.frame", "RLum.Data.Curve",
       function(from,to){
               new(to,
-                  recordType = "unknown curve type",
+                  recordType = "custom (NA)",
                   curveType = NA_character_,
                   data = as.matrix(from),
                   info = list())
@@ -139,7 +139,7 @@ setAs("RLum.Data.Curve", "data.frame",
 setAs("matrix", "RLum.Data.Curve",
       function(from,to){
         new(to,
-            recordType = "unknown curve type",
+            recordType = "custom (NA)",
             curveType = NA_character_,
             data = from,
             info = list())
@@ -175,83 +175,6 @@ setMethod("show",
           }
 )
 
-## set_RLum() ---------------------------------------------------------------
-#' @describeIn set_RLum
-#' Construction method for [Luminescence::RLum.Data.Curve-class] objects.
-#'
-#' @param recordType [character] (*optional*):
-#' record type (e.g., "OSL")
-#'
-#' @param curveType [character] (*optional*):
-#' curve type (e.g., "predefined" or "measured")
-#'
-#' @param data [matrix] or [list] (*with default*):
-#' a matrix containing raw curve data or a list containing the data to be
-#' stored in the object (for [Luminescence::RLum.Results-class] objects) . If `data` itself
-#' is a `RLum.Data.Curve`-object this can be used to re-construct the object,
-#' i.e. modified parameters except `.uid`, `.pid` and `originator`. The rest
-#' will be subject to copy and paste unless provided.
-#'
-#' @param info [list] (*optional*):
-#' a list containing additional info data for the object.
-#'
-#' @export
-setMethod(
-  "set_RLum",
-  signature = signature("RLum.Data.Curve"),
-  definition = function(
-    class,
-    originator,
-    .uid,
-    .pid,
-    recordType = NA_character_,
-    curveType = NA_character_,
-    data = matrix(0, ncol = 2),
-    info = list()) {
-    .set_function_name("set_RLum")
-    on.exit(.unset_function_name(), add = TRUE)
-
-    ##The case where an RLum.Data.Curve object can be provided
-    ##with this RLum.Data.Curve objects can be provided to be reconstructed
-    if (inherits(data, "RLum.Data.Curve")) {
-      ##check for missing curveType
-      if (missing(curveType))
-        curveType <- data@curveType
-
-      ##check for missing recordType
-      if(missing(recordType))
-        recordType <- data@recordType
-
-      ##check for missing info
-      if(missing(info))
-        info <- data@info
-
-      originator <- data@originator
-      .uid <- data@.uid
-      .pid <- data@.pid
-      data <- data@data
-    }
-
-    if (NCOL(data) != 2) {
-      .throw_error("'data' should be a matrix with 2 columns")
-    }
-
-    ## set empty class form object
-    newRLumDataCurve <- new("RLum.Data.Curve")
-
-    ## fill - this is the faster way, filling in new() costs ...
-    newRLumDataCurve@originator <- originator
-    newRLumDataCurve@recordType <- recordType
-    newRLumDataCurve@curveType <- curveType
-    newRLumDataCurve@data <- data
-    newRLumDataCurve@info <- info
-    newRLumDataCurve@.uid <- .uid
-    newRLumDataCurve@.pid <- .pid
-
-    return(newRLumDataCurve)
-  }
-)
-
 ## get_RLum() ---------------------------------------------------------------
 #' @describeIn get_RLum
 #' Accessor method for [Luminescence::RLum.Data.Curve-class] object.
@@ -284,47 +207,25 @@ setMethod("get_RLum",
   })
 
 
-## length_RLum() ------------------------------------------------------------
-#' @describeIn length_RLum
-#' Returns the length of the curve object, which is the maximum of the value
-#' time/temperature of the curve (corresponding to the stimulation length).
-#'
-#' @export
-setMethod("length_RLum",
-          "RLum.Data.Curve",
-          function(object){
-            max(object@data[,1])
-          })
-
-
-## names_RLum() -------------------------------------------------------------
-#' @describeIn names_RLum
-#' Returns the names info elements stored in the object.
-#'
-#' @export
-setMethod("names_RLum",
-          "RLum.Data.Curve",
-          function(object){
-            names(object@info)
-          })
-
-
-## bin_RLum.Data() ----------------------------------------------------------
-#' @describeIn bin_RLum.Data
-#' Allows binning of RLum.Data.Curve data.
+## bin_RLum() ---------------------------------------------------------------
+#' @describeIn bin_RLum
+#' Allows binning of `RLum.Data.Curve` data.
 #'
 #' @param bin_size [integer] (*with default*):
 #' number of channels used for each bin, e.g. `bin_size = 2` means that
 #' two channels are binned.
 #'
 #' @export
-setMethod(f = "bin_RLum.Data",
-          signature = "RLum.Data.Curve",
-          function(object, bin_size = 2) {
+setMethod("bin_RLum", signature = "RLum.Data.Curve",
+          function(object, bin_size = 2, ...) {
             .set_function_name("bin_RLum.Data.Curve")
             on.exit(.unset_function_name(), add = TRUE)
 
+            ## Integrity checks ---------------------------------------------
             .validate_positive_scalar(bin_size, int = TRUE)
+            if (length(object@data) < 2) {
+              return(object)
+            }
 
               ##set stepping vector
               stepping <- seq(1, nrow(object@data), by = bin_size)
@@ -352,6 +253,26 @@ setMethod(f = "bin_RLum.Data",
               return(set_RLum(class = "RLum.Data.Curve",
                               data = object))
           })
+
+
+## hist() -------------------------------------------------------------------
+#' @rdname hist
+#' @return
+#' - [Luminescence::RLum.Data.Curve-class]: the histogram of the 2nd column
+#' of the data matrix.
+setMethod("hist",
+          "RLum.Data.Curve",
+          function(x, ...) hist(x@data[, 2], ...))
+
+
+## length() -----------------------------------------------------------------
+#' @rdname length
+#' @return
+#' - [Luminescence::RLum.Data.Curve-class]: the maximum time/temperature value
+#' of the curve (corresponding to the stimulation length).
+setMethod("length",
+          "RLum.Data.Curve",
+          function(x) max(x@data[, 1], 0))
 
 
 ## smooth_RLum() ------------------------------------------------------------
@@ -422,6 +343,8 @@ setMethod(
   f = "normalise_RLum",
   signature = "RLum.Data.Curve",
   function(object, norm) {
+    if (nrow(object@data) == 0)
+      return(object)
     if (norm == "intensity") {
       ## compute the channel length and assign it to `norm`, so that we can
       ## piggy-back on the code for normalisation by a scalar
@@ -442,6 +365,8 @@ setMethod(
   f = "melt_RLum",
   signature = "RLum.Data.Curve",
   function(object) {
+    if (nrow(object) == 0)
+      return(NULL)
     data.frame(
       X = object@data[,1],
       Y = object@data[,2],

@@ -15,6 +15,8 @@ test_that("input validation", {
   expect_error(plot_AbanicoPlot(ExampleData.DeValues[, 1, drop = FALSE]),
                "Data set 1 has fewer than 2 columns: data without errors",
                fixed = TRUE)
+  expect_error(plot_AbanicoPlot(iris[, 4:5]),
+               "Data set 1 should only contain numerical values")
 
   expect_message(expect_null(plot_AbanicoPlot(list())),
                  "Error: 'data' is empty, nothing plotted")
@@ -61,6 +63,14 @@ test_that("input validation", {
                "'legend.pos' cannot contain missing values")
   expect_error(plot_AbanicoPlot(ExampleData.DeValues, stats = NA),
                "'stats' should be of class 'character' or NULL and have length")
+  expect_error(plot_AbanicoPlot(ExampleData.DeValues, mtext = Sys.Date()),
+               "'mtext' should be of class 'character' and have length 1")
+  expect_error(plot_AbanicoPlot(ExampleData.DeValues, bar.col = matrix()),
+               "'bar.col' should be of class 'character', 'numeric'")
+  expect_error(plot_AbanicoPlot(ExampleData.DeValues, polygon.col = array(0, 0)),
+               "'polygon.col' should be of class 'character', 'numeric'")
+  expect_error(plot_AbanicoPlot(ExampleData.DeValues, grid.col = iris),
+               "'grid.col' should be of class 'character', 'numeric'")
   expect_error(plot_AbanicoPlot(ExampleData.DeValues, frame = NULL),
                "'frame' should be one of '0', '1', '2' or '3'")
 
@@ -93,7 +103,7 @@ test_that("input validation", {
 
   ## infinite values
   expect_warning(plot_AbanicoPlot(data.frame(c(1:3, Inf), c(Inf, 1:3))),
-                 "Inf values found in data set 1, removed")
+                 "2 Inf values removed from data set")
 })
 
 test_that("Test examples from the example page", {
@@ -210,7 +220,7 @@ test_that("Test examples from the example page", {
                    z.0 = "median",
                    col = c("steelblue4", "orange4"),
                    bar.col = c("steelblue3", "orange3"),
-                   polygon.col = c("steelblue1", "orange1"),
+                   polygon.col = NA,
                    pch = c(2, 6),
                    angle = c(30, 50),
                    summary = c("n", "in.2s", "median")))
@@ -262,6 +272,15 @@ test_that("more coverage", {
                  fixed = TRUE)
   )
 
+  ## automatic lines
+  obj <- CAM
+  obj@originator = "calc_AverageDose"
+  expect_silent(plot_AbanicoPlot(obj))
+  obj@originator = "calc_MaxDose"
+  expect_silent(plot_AbanicoPlot(obj))
+  obj@originator = "calc_MinDose"
+  expect_silent(plot_AbanicoPlot(obj))
+
   ## negative values
   data.neg <- ExampleData.DeValues
   data.neg[1, 1] <- -1
@@ -280,7 +299,7 @@ test_that("more coverage", {
                                   legend = "legend", legend.pos = "bottomleft",
                                   summary.pos = "bottomleft", log.z = FALSE,
                                   xlab = c("x1", "x2", "x3"), lty = 2,
-                                  dispersion = "2sd",
+                                  dispersion = "2sd", plot.ratio = 0.95,
                                   at = seq(20, 120, nrow(data.na) - 1)),
                  "Data set 1: 1 NA value excluded",
                  fixed = TRUE)
@@ -460,4 +479,8 @@ test_that("regression tests", {
 
   ## issue 1705
   expect_silent(plot_AbanicoPlot(list(ExampleData.DeValues, iris[1:10, ])))
+
+  ## issue 1869
+  expect_silent(plot_AbanicoPlot(ExampleData.DeValues, mtext = NA_character_))
+  expect_silent(plot_AbanicoPlot(CAM, summary.pos = "top", mtext = NA_character_))
 })

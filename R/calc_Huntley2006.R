@@ -6,7 +6,6 @@
 #' in Kars et al. (2008) or Guralnik et al. (2015).
 #'
 #' @details
-#'
 #' This function applies the approach described in Kars et al. (2008) or Guralnik et al. (2015),
 #' which are both developed from the model of Huntley (2006), to calculate the expected sample
 #' specific fraction of saturation of a feldspar and also to calculate fading
@@ -72,7 +71,7 @@
 #' Uncertainties are reported at \eqn{1\sigma} and are assumed to be normally
 #' distributed and are estimated using Monte-Carlo re-sampling (`n.MC = 10000`
 #' by default) of \eqn{\rho}' and \eqn{\frac{L_x}{T_x}} during dose response
-#' curve fitting, and of \eqn{\rho}' #' in the derivation of (\eqn{n/N}) and
+#' curve fitting, and of \eqn{\rho}' in the derivation of (\eqn{n/N}) and
 #' (n/N)_SS.
 #'
 #' **Age calculated from 2D0 of the simulated natural DRC**
@@ -173,7 +172,7 @@
 #' @param cores [integer], [numeric] (*with default*):
 #' number of cores allocated for parallel processing of the Monte-Carlo runs.
 #' The default value corresponds to single-threaded computation; the
-#' recommended values is `NULL`, which assigns all but two of the available
+#' recommended value is `NULL`, which assigns all but two of the available
 #' logical CPU cores.
 #'
 #' @param summary [logical] (*with default*):
@@ -199,7 +198,8 @@
 #' particular `mode` for the De calculation mode, `fit.force_through_origin`,
 #' and `fit.bounds`).
 #'
-#' @return An [Luminescence::RLum.Results-class] object is returned:
+#' @return
+#' An [Luminescence::RLum.Results-class] object is returned:
 #'
 #' Slot: **@data**\cr
 #'
@@ -222,7 +222,11 @@
 #' `args` \tab `list` \tab arguments of the original function call \cr
 #' }
 #'
-#' @section Function version: 0.4.8
+#' @note
+#' This function has BETA status, in particular for the GOK implementation.
+#' Please verify your results carefully.
+#'
+#' @section Function version: 0.4.10
 #'
 #' @author
 #' Georgina E. King, University of Lausanne (Switzerland) \cr
@@ -230,33 +234,28 @@
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany) \cr
 #' Marco Colombo, Institute of Geography, Heidelberg University (Germany)
 #'
-#' @keywords datagen
-#'
-#' @note This function has BETA status, in particular for the GOK implementation. Please verify
-#' your results carefully.
-#'
 #' @references
-#'
 #' Kars, R.H., Wallinga, J., Cohen, K.M., 2008. A new approach towards anomalous fading correction for feldspar
-#' IRSL dating-tests on samples in field saturation. Radiation Measurements 43, 786-790. doi:10.1016/j.radmeas.2008.01.021
+#' IRSL dating-tests on samples in field saturation. Radiation Measurements 43, 786-790. \doi{10.1016/j.radmeas.2008.01.021}
 #'
 #' Guralnik, B., Li, B., Jain, M., Chen, R., Paris, R.B., Murray, A.S., Li, S.-H., Pagonis, P.,
 #' Herman, F., 2015. Radiation-induced growth and isothermal decay of infrared-stimulated luminescence
 #' from feldspar. Radiation Measurements 81, 224-231.
 #'
 #' Huntley, D.J., 2006. An explanation of the power-law decay of luminescence.
-#' Journal of Physics: Condensed Matter 18, 1359-1365. doi:10.1088/0953-8984/18/4/020
+#' Journal of Physics: Condensed Matter 18, 1359-1365. \doi{10.1088/0953-8984/18/4/020}
 #'
 #' King, G.E., Herman, F., Lambert, R., Valla, P.G., Guralnik, B., 2016.
-#' Multi-OSL-thermochronometry of feldspar. Quaternary Geochronology 33, 76-87. doi:10.1016/j.quageo.2016.01.004
+#' Multi-OSL-thermochronometry of feldspar. Quaternary Geochronology 33, 76-87. \doi{10.1016/j.quageo.2016.01.004}
 #'
 #' **Further reading**
 #'
 #' Morthekai, P., Jain, M., Cunha, P.P., Azevedo, J.M., Singhvi, A.K., 2011. An attempt to correct
 #' for the fading in million year old basaltic rocks. Geochronometria 38(3), 223-230.
 #'
-#' @examples
+#' @keywords datagen
 #'
+#' @examples
 #' ## Load example data (sample UNIL/NB123, see ?ExampleData.Fading)
 #' data("ExampleData.Fading", envir = environment())
 #'
@@ -332,6 +331,7 @@ calc_Huntley2006 <- function(
   ## Check 'data'
   if (ncol(data) < 2)
     .throw_error("'data' should have at least 2 columns")
+  .validate_numeric_columns(data)
   if (ncol(data) == 2) {
       .throw_warning("'data' has only two columns: we assume that the errors ",
                      "on LxTx are missing and automatically add a 5% error.\n",
@@ -346,6 +346,7 @@ calc_Huntley2006 <- function(
   if (!is.null(LnTn)) {
     if (ncol(LnTn) != 2)
       .throw_error("'LnTn' should be a data frame with 2 columns")
+    .validate_numeric_columns(LnTn)
     if (ncol(data) > 3)
       .throw_error("When 'LnTn' is specified, 'data' should have only ",
                    "2 or 3 columns")
@@ -367,7 +368,8 @@ calc_Huntley2006 <- function(
     # check number of columns
     if (ncol(data) %% 3 != 0) {
       .throw_error("The number of columns in 'data' must be a multiple of 3.")
-    } else {
+    }
+
       .extract <- function(row_idx) {
         do.call(rbind, lapply(seq(1, ncol(data), 3), function(col)
           stats::setNames(data[row_idx, col:(col + 2)],
@@ -386,7 +388,6 @@ calc_Huntley2006 <- function(
       data <- rbind(LnTn_tmp, .extract(2:nrow(data)))
       data[1, 3] <- LnTn_error_tmp
       data <- data[stats::complete.cases(data), ]
-  }
 
   ## Check 'rhop'
   .validate_class(rhop, c("numeric", "RLum.Results"))
@@ -411,10 +412,12 @@ calc_Huntley2006 <- function(
   .validate_class(ddot, "numeric", length = 2)
   .validate_class(readerDdot, "numeric", length = 2)
 
-  ## set up the parallel cluster
+  ## set up the parallel cluster if required
   cores <- .validate_cores(cores)
-  cl <- parallel::makeCluster(cores)
-  on.exit(parallel::stopCluster(cl), add = TRUE)
+  if (cores > 1) {
+    cl <- parallel::makeCluster(cores)
+    on.exit(parallel::stopCluster(cl), add = TRUE)
+  }
 
   ## Settings ------------------------------------------------------------------
   extraArgs <- list(...)
@@ -428,10 +431,7 @@ calc_Huntley2006 <- function(
     extraArgs)
 
   .validate_positive_scalar(settings$n.MC, int = TRUE, name = "'n.MC'")
-  if (settings$n.MC == 1) {
-    settings$n.MC <- max(settings$n.MC, 2)
-    extraArgs$n.MC <- settings$n.MC
-  }
+  settings$n.MC <- max(settings$n.MC, 2)
 
   ## Define Constants ----------------------------------------------------------
 
@@ -479,8 +479,7 @@ calc_Huntley2006 <- function(
     mode = "interpolation",
     fit.method = fit.method[1],
     fit.bounds = TRUE,
-    fit.force_through_origin = FALSE,
-    verbose = FALSE)
+    fit.force_through_origin = FALSE)
 
   GC.settings <- modifyList(GC.settings, extraArgs)
   GC.settings$object <- data.tmp
@@ -492,12 +491,15 @@ calc_Huntley2006 <- function(
 
   fit.bounds <- GC.settings$fit.bounds
   force_through_origin <- GC.settings$fit.force_through_origin
-  mode_is_extrapolation <- GC.settings$mode == "extrapolation"
+  extrapolation <- GC.settings$mode == "extrapolation"
+  is_SSE <- fit.method == "SSE"
+  is_GOK <- fit.method == "GOK"
 
   ## call the fitting
-  GC.measured <- try(do.call(fit_DoseResponseCurve, GC.settings))
+  GC.measured <- try(do.call(fit_DoseResponseCurve, GC.settings),
+                     outFile = stdout()) # redirect error messages so they can be silenced
 
-  if (inherits(GC.measured$Fit, "try-error")) {
+  if (inherits(GC.measured, "try-error") || inherits(GC.measured$Fit, "try-error")) {
     .throw_error("Unable to fit growth curve to measured data",
                  ifelse(fit.bounds, ", try setting 'fit.bounds = FALSE'", ""))
   }
@@ -523,9 +525,9 @@ calc_Huntley2006 <- function(
 
   ## (2) SIMULATED -----------------------------------------------------
   # create MC samples
-  rhop_MC <- rnorm(n = settings$n.MC, mean = rhop[1], sd = rhop[2])
+  rhop_MC <- stats::rnorm(settings$n.MC, mean = rhop[1], sd = rhop[2])
 
-  if (fit.method == "SSE") {
+  if (is_SSE) {
     model <- LxTx.measured ~ a * theta(dosetime, rhop_i) *
       (1 - exp(-(dosetime + c) / D0))
     start <- list(a = coef(fit_measured)[["N"]],
@@ -535,8 +537,7 @@ calc_Huntley2006 <- function(
 
     ## c = 0 if force_through_origin
     upper.bounds <- c(rep(Inf, 2), if (force_through_origin) 0 else Inf)
-  }
-  if (fit.method == "GOK") {
+  } else if (is_GOK) {
     model <- LxTx.measured ~ a * theta(dosetime, rhop_i) *
       (d - (1 + (1 / D0) * dosetime * c)^(-1 / c))
     start <- list(a = coef(fit_measured)[["a"]],
@@ -548,8 +549,8 @@ calc_Huntley2006 <- function(
     upper.bounds <- c(rep(Inf, 3), if (force_through_origin) 1 else Inf)
   }
 
-  ## do the fitting
-  fitcoef <- do.call(rbind, parallel::parLapply(cl, rhop_MC, function(rhop_i) {
+  ## fitting function to apply to each Monte Carlo sample
+  fit_fun <- function(rhop_i) {
     fit_sim <- try({
       minpack.lm::nlsLM(
        formula = model,
@@ -572,8 +573,7 @@ calc_Huntley2006 <- function(
       ## ALTERNATIVE: sample from a gamma distribution; with only 10, this should
       ## be enough based on tests RLumSK (2025-03-29)
       all.D0 <- stats::rgamma(10, shape = start$D0)
-      fit.D0 <- lapply(1:length(all.D0), function(idx) {
-        D0 <- all.D0[idx]
+      fit.D0 <- lapply(all.D0, function(D0) {
         t <- try(minpack.lm::nlsLM(
                   formula = model,
                   start = start[-2],
@@ -606,7 +606,14 @@ calc_Huntley2006 <- function(
     }
 
     return(coefs)
-  }))
+  }
+
+  ## do the fitting, in parallel only when requested
+  fits <- if (cores > 1)
+      parallel::parLapply(cl, rhop_MC, fit_fun)
+    else
+      lapply(rhop_MC, fit_fun)
+  fitcoef <- do.call(rbind, fits)
 
   ## check if errors had occurred during model fitting
   if (anyNA(fitcoef)) {
@@ -650,7 +657,7 @@ calc_Huntley2006 <- function(
   UFD0 <- mean(fitcoef[ ,"D0"], na.rm = TRUE) * readerDdot
 
   c_val <- mean(fitcoef[, "c"], na.rm = TRUE)
-  if (fit.method[1] == "GOK") {
+  if (is_GOK) {
     ## prevent negative c values, which will cause NaN values
     if (c_val < 0) c_val <- 1
 
@@ -727,7 +734,7 @@ calc_Huntley2006 <- function(
     .throw_warning("Ln is >10 % larger than the maximum computed LxTx value, ",
                    "the De and age should be regarded as infinite estimates")
 
-  if (Ln < min(LxTx.sim) * 0.95 && !mode_is_extrapolation)
+  if (Ln < min(LxTx.sim) * 0.95 && !extrapolation)
     .throw_warning("Ln/Tn is smaller than the minimum computed LxTx value: ",
                    "if, in consequence, your age result is NA, either your ",
                    "input values are unsuitable, or you should consider using ",
@@ -739,8 +746,8 @@ calc_Huntley2006 <- function(
   }
 
   # Estimate nN_(steady state) by Monte Carlo Simulation
-  ddot_MC <- rnorm(n = settings$n.MC, mean = ddot, sd = ddot.error)
-  UFD0_MC <- rnorm(n = settings$n.MC, mean = D0.sim.Gy, sd = D0.sim.Gy.error)
+  ddot_MC <- stats::rnorm(settings$n.MC, mean = ddot, sd = ddot.error)
+  UFD0_MC <- stats::rnorm(settings$n.MC, mean = D0.sim.Gy, sd = D0.sim.Gy.error)
 
   ## The original formulation was:
   ##
@@ -792,32 +799,24 @@ calc_Huntley2006 <- function(
 
   ## run this first model also for GOK as in general it provides more
   ## stable estimates that can be used as starting point for GOK
-  var.name.a <- if (fit.method == "SSE") "N" else "a"
-  var.name.c <- if (fit.method == "SSE") "Di" else "c"
+  var.name.a <- ifelse(is_SSE, "N", "a")
+  var.name.c <- ifelse(is_SSE, "Di", "c")
   fit_unfaded <- try(minpack.lm::nlsLM(
       LxTx.unfaded ~ a * (1 - exp(-(dosetimeGray + c) / D0)),
       start = list(
         a = coef(fit_simulated)[[var.name.a]],
         D0 = D0.measured / readerDdot,
         c = coef(fit_simulated)[[var.name.c]]),
-        upper = if(force_through_origin) {
-           c(a = Inf, D0 = max(dosetimeGray), c = 0)
-          } else {
-           c(Inf, max(dosetimeGray), Inf)
-          },
+        upper = c(a = Inf, D0 = max(dosetimeGray),
+                  c = if (force_through_origin) 0 else Inf),
         lower = lower.bounds[1:3],
         trace = settings$trace,
       control = list(maxiter = settings$maxiter)), silent = TRUE)
 
   ## if this fit has failed, what we do depends on fit.method:
   ## - for SSE, this error is irrecoverable
-  if (inherits(fit_unfaded, "try-error") && fit.method == "SSE") {
-    .throw_error("Could not fit unfaded curve, check suitability of ",
-                 "model and parameters")
-  }
-
   ## - for GOK, we use the simulated fit to set the starting point
-  if (fit.method == "GOK") {
+  if (is_GOK) {
     fit_start <- if (inherits(fit_unfaded, "try-error"))
                    fit_simulated else fit_unfaded
 
@@ -828,16 +827,16 @@ calc_Huntley2006 <- function(
         D0 = coef(fit_start)[["D0"]],
         c = max(coef(fit_start)[["c"]], 1),
         d = coef(fit_simulated)[["d"]]),
-      upper = if(force_through_origin) {
-        c(a = Inf, D0 = max(dosetimeGray), c = Inf, d = 1)
-       } else {
-        c(Inf, max(dosetimeGray), Inf, Inf)},
+      upper = c(a = Inf, D0 = max(dosetimeGray), c = Inf,
+                d = if (force_through_origin) 1 else Inf),
       lower = lower.bounds[1:4],
       control = list(maxiter = settings$maxiter)), silent = TRUE)
 
-    if(inherits(fit_unfaded, "try-error"))
-      .throw_error("Could not fit unfaded curve, check suitability of ",
-                   "model and parameters")
+  }
+
+  if (inherits(fit_unfaded, "try-error")) {
+    .throw_error("Could not fit unfaded curve, check suitability of ",
+                 "model and parameters")
   }
 
   D0.unfaded <- coef(fit_unfaded)[["D0"]]
@@ -845,16 +844,13 @@ calc_Huntley2006 <- function(
 
   ## Create LxTx tables --------------------------------------------------------
   # normalise by A (saturation point of the un-faded curve)
-  if (normalise) {
-    LxTx.measured <- LxTx.measured / A
-    LxTx.measured.error <- LxTx.measured.error / A
-
-    LxTx.sim <- LxTx.sim / A
-    LxTx.unfaded <- LxTx.unfaded / A
-
-    Ln <- Ln / A
-    Ln.error <- Ln.error / A
-  }
+  norm.factor <- if (normalise) A else 1
+  LxTx.measured <- LxTx.measured / norm.factor
+  LxTx.measured.error <- LxTx.measured.error / norm.factor
+  LxTx.sim <- LxTx.sim / norm.factor
+  LxTx.unfaded <- LxTx.unfaded / norm.factor
+  Ln <- Ln / norm.factor
+  Ln.error <- Ln.error / norm.factor
 
   # combine all computed LxTx values
   .make_lx_table <- function(dose, LxTx, LxTx.err) {
@@ -883,12 +879,15 @@ calc_Huntley2006 <- function(
         oma = c(0, 0, 0, if (summary) 12 / plot.settings$cex else 0))
 
     # Find a good estimate of the x-axis limits
-    if (mode_is_extrapolation && !force_through_origin) {
+    if (extrapolation && !force_through_origin) {
       ## subtract a tiny quantity to ensure that the first element is negative
       ## also when both De.measured and De.measured.error are 0 (#1672)
       dosetimeGray <- c(-De.measured - De.measured.error - 1e-300, dosetimeGray)
-      De.measured <- -De.measured
+      De.plot <- -De.measured
+    } else {
+      De.plot <- De.measured
     }
+    De.sim.plot <- if (extrapolation) -De.sim else De.sim
 
     xlim <- range(pretty(c(dosetimeGray, De.sim), n = 15))
     dosetimeGrayNonNeg <- dosetimeGray[dosetimeGray >= 0]
@@ -910,7 +909,7 @@ calc_Huntley2006 <- function(
     abline(v = 0, h = 0, col = "gray")
 
     # LxTx error bars
-    segments(x0 = dosetimeGrayNonNeg,
+    graphics::segments(x0 = dosetimeGrayNonNeg,
              y0 = LxTx_measured$LxTx + LxTx_measured$LxTx.Error,
              x1 = dosetimeGrayNonNeg,
              y1 = LxTx_measured$LxTx - LxTx_measured$LxTx.Error,
@@ -918,9 +917,7 @@ calc_Huntley2006 <- function(
 
     # re-calculate the measured dose response curve in Gray
     xNew <- seq(par()$usr[1],par()$usr[2], length.out = 200)
-    yNew <- stats::predict(GC.measured@data$Fit, list(x = xNew))
-    if (normalise)
-      yNew <- yNew / A
+    yNew <- stats::predict(GC.measured@data$Fit, list(x = xNew)) / norm.factor
 
     ## add measured curve -------
     lines(xNew, yNew, col  = "black")
@@ -933,11 +930,9 @@ calc_Huntley2006 <- function(
             border = NA)
 
     ## add simulated curve -------
-    xNew <- seq(if (mode_is_extrapolation) par()$usr[1] else 0,
+    xNew <- seq(if (extrapolation) par()$usr[1] else 0,
                 par()$usr[2], length.out = 200)
-    yNew <- stats::predict(GC.simulated@data$Fit, list(x = xNew))
-    if (normalise)
-      yNew <- yNew / A
+    yNew <- stats::predict(GC.simulated@data$Fit, list(x = xNew)) / norm.factor
     points(
       x = xNew,
       y = yNew,
@@ -945,11 +940,11 @@ calc_Huntley2006 <- function(
       lty = 3)
 
     # Ln and DE as points
-    points(x = if (mode_is_extrapolation)
-                 rep(De.measured, 2)
+    points(x = if (extrapolation)
+                 rep(De.plot, 2)
                else
-                 c(0, De.measured),
-           y = if (mode_is_extrapolation)
+                 c(0, De.plot),
+           y = if (extrapolation)
                 c(0,0)
                else
                 c(Ln, Ln),
@@ -957,20 +952,20 @@ calc_Huntley2006 <- function(
            pch = c(2, 16))
 
     # Ln error bar
-    segments(x0 = 0, y0 = Ln - Ln.error,
+    graphics::segments(x0 = 0, y0 = Ln - Ln.error,
              x1 = 0, y1 = Ln + Ln.error,
              col = "red")
 
     # Ln as a horizontal line
-    lines(x = if (mode_is_extrapolation)
-                c(0, min(c(De.measured, De.sim), na.rm = TRUE))
+    lines(x = if (extrapolation)
+                c(0, min(c(De.plot, De.sim), na.rm = TRUE))
               else
-                c(par()$usr[1], max(c(De.measured, De.sim, 0), na.rm = TRUE)),
+                c(par()$usr[1], max(c(De.plot, De.sim, 0), na.rm = TRUE)),
           y = c(Ln, Ln),
-          col = "red ", lty = 3)
+          col = "red", lty = 3)
 
     #vertical line of measured DE
-    lines(x = c(De.measured, De.measured),
+    lines(x = c(De.plot, De.plot),
           y = c(par()$usr[3], Ln),
           col = "red",
           lty = 3)
@@ -988,25 +983,20 @@ calc_Huntley2006 <- function(
 
     # add vertical line of simulated De
     if (!is.na(De.sim)) {
-      lines(x = if (mode_is_extrapolation)
-                  c(-De.sim, -De.sim)
-                else
-                  c(De.sim, De.sim),
+      lines(x = c(De.sim.plot, De.sim.plot),
             y = c(par()$usr[3], Ln),
             col = "red", lty = 3)
 
-      points(x = if (mode_is_extrapolation) -De.sim else De.sim,
-             y = if (mode_is_extrapolation) 0 else Ln,
+      points(x = De.sim.plot,
+             y = if (extrapolation) 0 else Ln,
              col = "red" , pch = 16)
     } else {
-      lines(x = c(De.measured, xlim[2]),
+      lines(x = c(De.plot, xlim[2]),
             y = c(Ln, Ln), col = "black", lty = 3)
     }
 
     # add unfaded DRC --------
-    yNew <- stats::predict(fit_unfaded, list(dosetimeGray = xNew))
-    if (normalise)
-      yNew <- yNew / A
+    yNew <- stats::predict(fit_unfaded, list(dosetimeGray = xNew)) / norm.factor
 
     lines(xNew, yNew, col  = "black", lty = 5)
 
@@ -1015,7 +1005,7 @@ calc_Huntley2006 <- function(
            col = "black")
 
     # LxTx error bars
-    segments(
+    graphics::segments(
       x0 = dosetimeGrayNonNeg,
       y0 = LxTx_unfaded$LxTx + LxTx_unfaded$LxTx.Error,
       x1 = dosetimeGrayNonNeg,
@@ -1037,7 +1027,8 @@ calc_Huntley2006 <- function(
       )
 
       # each of the labels is positioned at 1/10 of the available y-axis space
-      ypos <- seq(range(axTicks(2))[2], range(axTicks(2))[1], length.out = 10)
+      range.ticks <- range(graphics::axTicks(side = 2))
+      ypos <- seq(range.ticks[2], range.ticks[1], length.out = 10)
       for (i in seq_along(labels.text))
         mtext(labels.text[[i]], at = ypos[i],
               side = 4, line = 1, las = 1, padj = 1)
@@ -1089,11 +1080,8 @@ calc_Huntley2006 <- function(
 
   ## Console output ------------------------------------------------------------
   if (settings$verbose) {
-    .cat_result <- function(label, val, err) {
-      cat(sprintf("\n %-15s", label), round(val, 2), "\u00b1", round(err, 2))
-    }
     .cat_gok_c <- function(fit) {
-      if (fit.method[1] == "GOK") {
+      if (is_GOK) {
         c.coef <- summary(fit)$coefficients["c", ]
         .cat_result("c [-]:", c.coef["Estimate"], c.coef["Std. Error"])
       }
@@ -1101,24 +1089,24 @@ calc_Huntley2006 <- function(
     R <- results@data$results
 
     cat("\n\n[calc_Huntley2006()]\n")
-    cat("\n -------------------------------")
+    cat("\n ----------------------------------------------")
     .cat_result("(n/N) [-]:", R$nN, R$nN.error)
     .cat_result("(n/N)_SS [-]:", R$nN_SS, R$nN_SS.error)
-    cat("\n\n ---------- Measured -----------")
+    cat("\n\n ------------  Measured  ----------------------")
     .cat_result("DE [Gy]:", R$Meas_De, R$Meas_De.error)
     .cat_result("D0 [Gy]:", R$Meas_D0, R$Meas_D0.error)
     .cat_gok_c(fit_measured)
     .cat_result("Age [ka]:", R$Meas_Age, R$Meas_Age.error)
-    cat("\n\n ---------- Un-faded -----------")
+    cat("\n\n ------------  Un-faded  ----------------------")
     .cat_result("D0 [Gy]:", R$Unfaded_D0, R$Unfaded_D0.error)
     .cat_gok_c(fit_unfaded)
-    cat("\n\n ---------- Simulated ----------")
+    cat("\n\n ------------  Simulated  ---------------------")
     .cat_result("DE [Gy]:", R$Sim_De, R$Sim_De.error)
     .cat_result("D0 [Gy]:", R$Sim_D0, R$Sim_D0.error)
     .cat_gok_c(fit_simulated)
     .cat_result("Age [ka]:", R$Sim_Age, R$Sim_Age.error)
     .cat_result("Age @2D0 [ka]:", R$Sim_Age_2D0, R$Sim_Age_2D0.error)
-    cat("\n -------------------------------\n\n")
+    cat("\n ----------------------------------------------\n\n")
   }
 
   ## Return value --------------------------------------------------------------

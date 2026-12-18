@@ -1,108 +1,74 @@
-#' @title Plot function for an RLum.Data.Curve S4 class object
+#' @title Plot function for an `RLum.Data.Curve` S4 class object
 #'
-#' @description The function provides a standardised plot output for curve data of an
-#' [Luminescence::RLum.Data.Curve-class] S4-class object.
-#'
-#' @details Only single curve data can be plotted with this function. Arguments
-#' according to [plot].
-#'
-#' **Curve normalisation**
-#'
-#' The argument `norm` normalises all count values. To date the following
-#' options are supported:
-#'
-#' `norm = TRUE` or `norm = "max"`: Curve values are normalised to the highest
-#' count value in the curve
-#'
-#' `norm = "min"`: Curve values are normalised to the smallest count value
-#' in the curve
-#'
-#' `norm = "first"`: Curve values are normalised to the very first count value
-#'
-#' `norm = "last"`: Curve values are normalised to the last count value
-#' (this can be useful in particular for radiofluorescence curves)
-#'
-#' `norm = "huot"`: Curve values are normalised as suggested by Sébastien Huot
-#'  via GitHub:
-#' \deqn{
-#' y = (observed - median(background)) / (\max(observed) - median(background))
-#' }
-#'
-#' The background of the curve is defined as the last 20% of the count values
-#' of a curve.
-#'
-#' `norm = "intensity"`: Curve values are normalised to the channel length.
-#'
-#' `norm = 2.2`: Curve values are normalised to a positive number (e.g., 2.2).
+#' @description
+#' The function provides a standardised plot output for curve data of an
+#' [Luminescence::RLum.Data.Curve-class] S4-class object. Only single curve
+#' data can be plotted with this function.
 #'
 #' @param object [Luminescence::RLum.Data.Curve-class] (**required**):
-#' S4 object of class [Luminescence::RLum.Data.Curve-class]
+#' S4 object of class [Luminescence::RLum.Data.Curve-class].
 #'
-#' @param par.local [logical] (*with default*):
-#' use local graphical parameters for plotting, e.g. the plot is shown in one
-#' column and one row. If `par.local = FALSE`, global parameters are inherited.
-#'
-#' @param norm [logical] [character] (*with default*): whether curve
-#' normalisation should occur (`FALSE` by default). Alternatively, the function
-#' offers modes `"max"` (used with `TRUE`), `"last"` and `"huot"`, see details.
+#' @param norm [logical] [character] (*with default*):
+#' whether curve normalisation should occur (`FALSE` by default), or any of
+#' the normalisation methods provided by [Luminescence::normalise_RLum].
 #'
 #' @param smooth [logical] (*with default*):
-#' provides automatic curve smoothing based on the internal function `.smoothing`
+#' provides automatic curve smoothing based on the internal function `.smoothing`.
 #'
-#' @param auto_scale [logical] (*with default*): if activated, auto scales `xlim` or `ylim`
-#' to the extent of the other. If both are set, the auto-scaling is skipped.
+#' @param auto_scale [logical] (*with default*):
+#' if activated, auto scales `xlim` or `ylim` to the extent of the other. If
+#' both are set, no auto-scaling occurs.
 #'
-#' @param interactive [logical] (*with default*): enables/disables interactive
-#' plotting mode using [plotly::plot_ly]
+#' @param interactive [logical] (*with default*):
+#' enables/disables interactive plotting mode using [plotly::plot_ly].
+#'
+#' @param par.local [logical] (*with default*):
+#' whether local graphical parameters should be used for plotting. If `TRUE`
+#' (default), the plot is shown in one column and one row; otherwise, global
+#' parameters set via `par()` are inherited.
 #'
 #' @param ... further arguments and graphical parameters that will be passed
-#' to [graphics::plot.default] and [graphics::par]
+#' to [graphics::plot.default] and [graphics::par].
 #'
-#' @return Returns a plot.
+#' @return
+#' Produces a plot.
 #'
-#' @note Not all arguments of [plot] will be passed!
+#' @note
+#' Not all arguments of [plot] will be passed.
 #'
-#' @section Function version: 0.4.0
+#' @section Function version: 0.5.0
 #'
 #' @author
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
 #'
-#' @seealso [plot], [Luminescence::plot_RLum]
+#' @seealso [plot], [Luminescence::plot_RLum], [Luminescence::normalise_RLum]
 #'
 #' @keywords aplot
 #'
 #' @examples
-#'
-#' ##plot curve data
-#'
-#' #load Example data
+#' ## load example data
 #' data(ExampleData.CW_OSL_Curve, envir = environment())
 #'
-#' #transform data.frame to RLum.Data.Curve object
+#' ## transform data.frame to RLum.Data.Curve object and plot it
 #' temp <- as(ExampleData.CW_OSL_Curve, "RLum.Data.Curve")
+#' plot_RLum(temp)
 #'
-#' #plot RLum.Data.Curve object
-#' plot_RLum.Data.Curve(temp)
-#'
-#' @export
-plot_RLum.Data.Curve<- function(
+setMethod("plot_RLum", signature = "RLum.Data.Curve", function(
   object,
-  par.local = TRUE,
   norm = FALSE,
   smooth = FALSE,
   auto_scale = FALSE,
   interactive = FALSE,
+  par.local = TRUE,
   ...
 ) {
   .set_function_name("plot_RLum.Data.Curve")
   on.exit(.unset_function_name(), add = TRUE)
 
   ## Integrity checks  ------------------------------------------------------
-  .validate_class(object, "RLum.Data.Curve")
 
   ## check for NA values
-  if(all(is.na(object@data))){
-    .throw_warning("Curve contains only NA-values, nothing plotted")
+  if (nrow(object@data) == 0 || all(is.na(object@data))) {
     return(NULL)
   }
 
@@ -125,9 +91,9 @@ plot_RLum.Data.Curve<- function(
       ## read the irradiation unit for BIN/BINX files version 03-04
       lab.unit <- switch(as.character(object@info$IRR_UNIT %||% ""),
                          "1" = "Gy",
-                         "2" = "rad",
-                         "4" = "min",
-                         "5" = "h",
+                         "2" = "rad", # nocov
+                         "4" = "min", # nocov
+                         "5" = "h",   # nocov
                          "s")
         lab.xlab <- "Stimulation time"
     } else if (recordType.stripped == "TL") {
@@ -237,7 +203,7 @@ plot_RLum.Data.Curve<- function(
               type = "scatter",
               line = list(
                 width = plot_settings$lwd * 1.3,
-                dash = switch(as.character(plot_settings$lty), `2` = "dash", `3` = "dot", "solid"),
+                dash = switch(as.character(plot_settings$lty), `2` = "dash", `3` = "dot", "solid"), # nocov
                 color = if(is.numeric(plot_settings$col))
                   grDevices::palette()[plot_settings$col]
                 else
@@ -274,4 +240,4 @@ plot_RLum.Data.Curve<- function(
     ## plot additional mtext
     mtext(plot_settings$mtext, side = 3, cex = 0.8 * ifelse(par.local, extraArgs$cex, 1))
   }
-}
+})

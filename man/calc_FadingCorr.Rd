@@ -77,11 +77,12 @@ Slot: \strong{\verb{@info}}\cr
 }
 \description{
 Apply a fading correction according to Huntley & Lamothe (2001) for a given
-\eqn{g}-value and a given \eqn{t_{c}}
+\eqn{g}-value and a given \eqn{t_{c}}.
 }
 \details{
-This function solves the equation used for correcting the fading affected age
-including the error for a given \eqn{g}-value according to Huntley & Lamothe (2001):
+This function solves the equation used for correcting the fading affected
+age including the error for a given \eqn{g}-value according to Huntley &
+Lamothe (2001):
 
 \deqn{
 \frac{A_{f}}{A} = 1 - \kappa * \Big[\ln(\frac{A}{t_c}) - 1\Big]
@@ -174,7 +175,6 @@ Special thanks to Sébastien Huot for his support and clarification via e-mail.
 }
 
 \examples{
-
 ##run the examples given in the appendix of Huntley and Lamothe, 2001
 
 ##(1) faded age: 100 a
@@ -207,7 +207,7 @@ get_RLum(results)
 } 
 
 \section{How to cite}{
-Kreutzer, S., 2026. calc_FadingCorr(): Fading Correction after Huntley & Lamothe (2001). Function version 0.4.4. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., 2026. calc_FadingCorr(): Fading Correction after Huntley & Lamothe (2001). Function version 0.4.4. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{
@@ -220,6 +220,6 @@ Canadian Journal of Earth Sciences, 38, 1093-1106.
 \link{get_RLum}, \link{uniroot}
 }
 \author{
-Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 , RLum Developer Team}
 \keyword{datagen}

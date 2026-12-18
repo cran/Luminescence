@@ -2,12 +2,10 @@
 #'
 #' @description
 #' The function provides a standardised plot output for curve data of an
-#' [Luminescence::RLum.Analysis-class] object.
+#' [Luminescence::RLum.Analysis-class] object. As the function produces
+#' multiple plots, file output is recommended (e.g., [pdf]).
 #'
-#' The function produces a multiple plot output. A file output is recommended
-#' (e.g., [pdf]).
-#'
-#' **curve.transformation**
+#' @section The `curve.transformation` argument:
 #'
 #' This argument allows transforming continuous wave (CW) curves to pseudo
 #' (linear) modulated curves. For the transformation, the functions of the
@@ -15,18 +13,13 @@
 #' the transformation functions. The argument works only for `ltype`
 #' `OSL` and `IRSL`.
 #'
-#' Please note: The curve transformation within this functions works roughly,
+#' **Note:** The curve transformation within this function works roughly,
 #' i.e. every IRSL or OSL curve is transformed, without considering whether it
-#' is measured with the PMT or not! However, for a fast look it might be
+#' is measured with the PMT or not. However, for a fast look it might be
 #' helpful.
 #'
 #' @param object [Luminescence::RLum.Analysis-class] (**required**):
-#' S4 object of class [Luminescence::RLum.Analysis-class]
-#'
-#' @param subset named [list] (*optional*):
-#' subsets elements for plotting. The arguments in the named [list] will be
-#' directly passed to the function [Luminescence::get_RLum]
-#' (e.g., `subset = list(curveType = "measured")`)
+#' S4 object of class [Luminescence::RLum.Analysis-class].
 #'
 #' @param nrows [integer] (*optional*):
 #' number of rows in the plot output. If set to `NULL` the function tries to
@@ -37,11 +30,10 @@
 #' find a reasonable value.
 #'
 #' @param abline [list] (*optional*):
-#' allows to add ab-lines to the plot. Argument are provided
-#' in a list and will be forward to the function [abline],
+#' list of straight lines to add to the plot via the [abline] function,
 #' e.g., `list(v = c(10, 100))` adds two vertical lines add 10 and 100 to all
-#' plots. In contrast `list(v = c(10), v = c(100)` adds a vertical at 10 to
-#' the first and a vertical line at 100 to the 2nd plot.
+#' plots; in contrast `list(v = 10, v = 100)` adds a vertical at 10 to
+#' the first plot and a vertical line at 100 to the second.
 #'
 #' @param combine [logical] (*with default*):
 #' allows to combine all [Luminescence::RLum.Data.Curve-class] objects in one single plot.
@@ -59,68 +51,60 @@
 #' transformation is applied.
 #'
 #' @param plot_singlePanels [logical] (*with default*):
-#' global par settings are considered, normally this should end in one plot per page
+#' global par settings are considered, normally this should end in one plot per page.
 #'
 #' @param ... further arguments and graphical parameters will be passed to
 #' the `plot` function.
-#'
-#' Supported arguments: `main`, `mtext`, `log`, `lwd`, `lty` `type`, `pch`, `col`,
-#' `norm` (see [Luminescence::plot_RLum.Data.Curve]), `xlim`,`ylim`, `xlab`, `ylab`, ...
-#'
-#' and for `combine = TRUE` also: `sub_title`, `legend`, `legend.text`, `legend.pos`
-#' (typical plus 'outside'), `legend.col`, `smooth`.
+#' Supported arguments: `main`, `mtext`, `log`, `lwd`, `lty` `type`, `pch`,
+#' `col`, `cex`, `norm` (see [Luminescence::plot_RLum,RLum.Data.Curve-method]),
+#' `sub`, `xlim`, `ylim`, `xlab`, `ylab`; for `combine = TRUE` also: `legend`,
+#' `legend.text`, `legend.pos` (typical values plus 'outside'), `legend.col`,
+#' `smooth`.
 #'
 #' All arguments can be provided as `vector` or `list` to gain in full control
 #' of all plot settings.
 #'
-#' @return Returns multiple plots.
+#' @param subset [list] (*optional*):
+#' named list of elements to plot, to be passed directly to [Luminescence::get_RLum]
+#' (e.g., `subset = list(curveType = "measured")`).
+#'
+#' @return
+#' Produces multiple plots.
 #'
 #' @note
 #' Not all arguments available for [plot] will be passed and they partly do not behave in the
 #' way you might expect them to work. This function was designed to serve as an overview
 #' plot, if you want to have more control, extract the objects and plot them individually.
 #'
-#' @section Function version: 0.3.16
+#' @section Function version: 0.4.0
 #'
 #' @author
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
 #'
-#' @seealso [plot], [Luminescence::plot_RLum], [Luminescence::plot_RLum.Data.Curve]
+#' @seealso [plot], [Luminescence::plot_RLum], [Luminescence::plot_RLum,RLum.Data.Curve-method]
 #'
 #' @keywords aplot
 #'
 #' @examples
+#' ## load example data
+#' data(ExampleData.BINfileData, envir = environment())
 #'
-#'##load data
-#'data(ExampleData.BINfileData, envir = environment())
+#' ## convert values for position 1
+#' temp <- Risoe.BINfileData2RLum.Analysis(CWOSL.SAR.Data, pos = 1)
 #'
-#'##convert values for position 1
-#'temp <- Risoe.BINfileData2RLum.Analysis(CWOSL.SAR.Data, pos=1)
-#'
-#'##(1) plot (combine) TL curves in one plot
-#'plot_RLum.Analysis(
-#' temp,
-#' subset = list(recordType = "TL"),
-#' combine = TRUE,
-#' norm = TRUE,
-#' abline = list(v = c(110))
+#' ## combine TL curves in one plot
+#' plot_RLum(
+#'   temp,
+#'   subset = list(recordType = "TL"),
+#'   combine = TRUE,
+#'   norm = TRUE,
+#'   smooth = TRUE,
+#'   abline = list(v = 110)
 #' )
 #'
-#'##(2) same as example (1) but using
-#'## the argument smooth = TRUE
-#'plot_RLum.Analysis(
-#' temp,
-#' subset = list(recordType = "TL"),
-#' combine = TRUE,
-#' norm = TRUE,
-#' smooth = TRUE,
-#' abline = list(v = c(110))
-#' )
-#'
-#' @export
-plot_RLum.Analysis <- function(
+#' @aliases plot_RLum.Analysis
+setMethod("plot_RLum", signature = "RLum.Analysis", function(
   object,
-  subset = NULL,
   nrows = NULL,
   ncols = NULL,
   abline = NULL,
@@ -128,19 +112,21 @@ plot_RLum.Analysis <- function(
   records_max = NULL,
   curve.transformation = "None",
   plot_singlePanels = FALSE,
-  ...
+  ...,
+  subset = NULL
 ) {
   .set_function_name("plot_RLum.Analysis")
   on.exit(.unset_function_name(), add = TRUE)
 
   ## Integrity checks -------------------------------------------------------
-  .validate_class(object, "RLum.Analysis")
   if (length(object) == 0) {
     .throw_message("Nothing to plot, NULL returned", error = FALSE)
     return(NULL)
   }
   .validate_positive_scalar(records_max, null.ok = TRUE)
 
+  ## 'subset' is deliberately declared after '...', so that it is not matched
+  ## by the 'sub' graphical parameter
   if(!is.null(subset)){
     ##check whether the user set the drop option and remove it, as we cannot work with it
     subset <- subset[!sapply(names(subset), function(x){"drop" %in% x})]
@@ -164,9 +150,15 @@ plot_RLum.Analysis <- function(
 
   .validate_positive_scalar(nrows, int = TRUE, null.ok = TRUE)
   .validate_positive_scalar(ncols, int = TRUE, null.ok = TRUE)
+  .validate_class(abline, "list", null.ok = TRUE)
 
   ## Deal with additional arguments -----------------------------------------
   extraArgs <- list(...)
+
+  if ("sub_title" %in% ...names()) {
+    extraArgs$sub_title <- NULL
+    .deprecated("sub_title", "sub", "1.4.0")
+  }
 
   ##create plot settings list
   plot.settings <- list(
@@ -183,7 +175,7 @@ plot_RLum.Analysis <- function(
     pch = NULL,
     col = "auto",
     norm = FALSE,
-    sub_title = NULL,
+    sub = NULL,
     cex = 1,
     legend = TRUE,
     legend.text = NULL,
@@ -200,7 +192,7 @@ plot_RLum.Analysis <- function(
     n.plots <- length(unique(structure_RLum(object)$recordType))
   }
   else
-    n.plots <- max(length_RLum(object), 1)
+    n.plots <- max(length(object), 1)
 
   ## set appropriate values for nrows and ncols if not specified
   if (is.null(nrows)) {
@@ -336,8 +328,8 @@ plot_RLum.Analysis <- function(
 
           arguments[duplicated(names(arguments))] <- NULL
 
-        ##call the function plot_RLum.Data.Curve
-        do.call(what = "plot_RLum.Data.Curve", args = arguments)
+        ## call plot_RLum()
+        do.call(what = "plot_RLum", args = arguments)
         rm(arguments)
 
         ##add abline
@@ -353,11 +345,15 @@ plot_RLum.Analysis <- function(
           args <- args[!names(args) %in% c("object", "mtext", "par.local", "main")]
         }
 
-        do.call(what = paste0("plot_", class(temp[[i]])), args = c(list(
+        main <- plot.settings$main %||% temp[[i]]@recordType
+        if (is.na(main))
+          main <- class(temp[[i]])
+
+        do.call("plot_RLum", args = c(list(
             object = temp[[i]],
             mtext = plot.settings$mtext[[i]] %||% paste0("#", i),
             par.local = FALSE,
-            main = plot.settings$main %||% temp[[i]]@recordType
+            main = main
         ), args))
       }
     }#end for loop
@@ -468,7 +464,7 @@ plot_RLum.Analysis <- function(
         plot.settings$ylim[[k]]
       } else {
         range(unlist(lapply(X = temp.data.list, FUN = function(x){
-          range(x[,2])
+          if (nrow(x) == 0) c(0, 0) else range(x[,2])
         })))
       }
       if (grepl("y", plot.settings$log[[k]], ignore.case = TRUE))
@@ -517,7 +513,7 @@ plot_RLum.Analysis <- function(
         xlab = xlab,
         ylab = ylab,
         log = plot.settings$log[[k]],
-        sub = plot.settings$sub_title[[k]]
+        sub = plot.settings$sub[[k]]
       )
 
       ##plot single curve values
@@ -600,4 +596,4 @@ plot_RLum.Analysis <- function(
       }
     }
   }
-}
+})

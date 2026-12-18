@@ -72,13 +72,16 @@
 #' \item{args}{[list] of used arguments}
 #' \item{call}{[call] the function call}
 #'
-#' @section Function version: 0.1.2
+#' @section Function version: 0.1.3
 #'
 #' @author
 #' Georgina E. King, University of Bern (Switzerland) \cr
 #' Julie A. Durcan, University of Oxford (United Kingdom) \cr
 #' Christoph Burow, University of Cologne (Germany) \cr
 #' Marco Colombo, Institute of Geography, Heidelberg University (Germany)
+#'
+#' @seealso [Luminescence::fit_CWCurve], [Luminescence::get_RLum], [Luminescence::RLum.Analysis-class],
+#' [[Luminescence::RLum.Data.Curve-class]
 #'
 #' @references
 #' Durcan, J.A. & Duller, G.A.T., 2011. The fast ratio: A rapid measure for testing
@@ -93,10 +96,6 @@
 #'
 #' Steffen, D., Preusser, F. & Schlunegger, 2009. OSL quartz age underestimation
 #' due to unstable signal components. Quaternary Geochronology 4, 353-362.
-#'
-#'
-#' @seealso [Luminescence::fit_CWCurve], [Luminescence::get_RLum], [Luminescence::RLum.Analysis-class],
-#' [Luminescence::RLum.Results-class], [Luminescence::RLum.Data.Curve-class]
 #'
 #' @examples
 #' # load example CW-OSL curve
@@ -163,8 +162,11 @@ calc_FastRatio <- function(object,
   if (inherits(object, "RLum.Results"))
     object <- get_RLum(object, "data")
 
-  if ((is.data.frame(object) || is.matrix(object)) && ncol(object) < 2) {
-    .throw_error("'object' should have at least two columns")
+  if (is.data.frame(object) || is.matrix(object)) {
+    if (ncol(object) < 2)
+      .throw_error("'object' should have at least two columns")
+    object <- object[, 1:2, drop = FALSE]
+    .validate_numeric_columns(object)
   }
 
   if (!inherits(object, "list"))
@@ -215,7 +217,7 @@ calc_FastRatio <- function(object,
     }
 
     ## remove missing values
-    A <- na.exclude(A[, 1:2])
+    A <- stats::na.exclude(A[, 1:2])
     if (nrow(A) == 0)
       .throw_error("After NA removal, nothing is left from the data set")
 
@@ -314,8 +316,8 @@ calc_FastRatio <- function(object,
 
     # Warn if counts are not in decreasing order
     if (Cts_L3 >= Cts_L2)
-      .throw_warning(sprintf("L3 contains more counts (%.f) than L2 (%.f)",
-                             Cts_L3, Cts_L2))
+      .throw_warning("L3 counts (", round(Cts_L3, 1), ") should be less than ",
+                     "L2 counts (", round(Cts_L2, 1), "), check your data")
 
     ## Fast Ratio
     FR <- (Cts_L1 - Cts_L3) / (Cts_L2 - Cts_L3)
@@ -398,7 +400,7 @@ calc_FastRatio <- function(object,
 
     ## Plotting -------------------------------------------------------------
     if (plot)
-      try(plot_RLum.Results(fast.ratio, ...))
+      try(plot_RLum(fast.ratio, ...))
 
     # return
     return(fast.ratio)

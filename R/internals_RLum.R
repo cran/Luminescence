@@ -16,10 +16,10 @@
 #'
 #' @section Function version: 0.1.0
 #'
-#' @author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
 #'
 #' @examples
-#'
 #' ##example using self created data
 #' object <- set_RLum(
 #' "RLum.Analysis",
@@ -56,10 +56,10 @@
 #'
 #' @section Function version: 0.2.0
 #'
-#' @author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
 #'
 #' @examples
-#'
 #' f <- function() {
 #'  warning("warning 1")
 #'  warning("warning 1")
@@ -141,7 +141,6 @@
 #' Marco Colombo, Institute of Geography, Heidelberg University (Germany)
 #'
 #' @examples
-#'
 #' v <- 1:100
 #' .smoothing(v)
 #'
@@ -245,7 +244,7 @@
 #' Curve normalisation
 #'
 #' Details on the normalisation methods are specified in
-#' [Luminescence::plot_RLum.Data.Curve].
+#' [Luminescence::plot_RLum,RLum.Data.Curve-method].
 #'
 #' The function assumes that `NA` or other invalid values have already been
 #' removed by the caller function, and that the `norm` option has already
@@ -361,7 +360,8 @@
 #'
 #' @section Function version: 0.1.0
 #'
-#' @author Jack Aidley
+#' @author
+#' Jack Aidley
 #'
 #' @examples
 #' plot(seq(1e10, 1e20, length.out = 10),
@@ -393,13 +393,13 @@ fancy_scientific <- function(l) {
 #' @param ... extra arguments to be passed to [graphics::axis]. `at` and
 #' `labels` are pre-defined and cannot be modified.
 #'
-#'@return
-#'Returns fancy log axis
+#' @return
+#' Returns fancy log axis.
 #'
-#'@author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
 #'
 #'@examples
-#'
 #'y <- c(0.1, 0.001, 0.0001)
 #'plot(1:length(y), y, yaxt = "n", log = "y")
 #'.add_fancy_log_axis(side = 2, las = 1)
@@ -486,6 +486,26 @@ fancy_scientific <- function(l) {
   pars$new <- FALSE
   pars$usr <- NULL
   pars
+}
+
+#' Remove rows containing infinite values
+#'
+#' @param data [data.frame] (**required**):
+#' Input data set.
+#'
+#' @return
+#' The data set with rows containing infinite values removed.
+#'
+#' @noRd
+.rm_inf_rows <- function(data) {
+  inf.idx <- unique(unlist(lapply(data, function(x) which(is.infinite(x)))))
+  num.inf <- length(inf.idx)
+  if (num.inf > 0) {
+    .throw_warning(sprintf("%d Inf value%s removed from data set", num.inf,
+                           ifelse(num.inf > 1, "s", "")))
+    data <- data[-inf.idx, , drop = FALSE]
+  }
+  data
 }
 
 #' Convert position keywords into summary placement coordinates
@@ -580,11 +600,11 @@ fancy_scientific <- function(l) {
 #' @param suffix [character] (*with default*):
 #' suffix to add to the string.
 #'
+#' @section Function version: 0.1.0
+#'
 #' @author
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 #' Marco Colombo, Institute of Geography, Heidelberg University (Germany)
-#'
-#' @section Function version: 0.1.0
 #'
 #'@noRd
 .create_StatisticalSummaryText <- function(
@@ -643,13 +663,16 @@ fancy_scientific <- function(l) {
 #'
 #' @param x [list] (**required**): list with lists
 #'
-#' @author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+#' @return
+#' A list with only one level left.
+#'
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
 #'
 #' @examples
 #' a <- list(b = list(c = list("test")))
 #' .unlist_RLum(a)
 #'
-#' @return [list] with only one level left
 #' @noRd
 .unlist_RLum <- function(x){
   stopifnot(is.list(x))
@@ -676,14 +699,15 @@ fancy_scientific <- function(l) {
 #' @param class [character] (*with default*):
 #' class of elements to keep, by default [Luminescence::RLum-class].
 #'
-#' @author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+#' @return
+#' A list containing only objects of the specified class.
+#'
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
 #'
 #' @examples
 #' x <- c(list(set_RLum("RLum.Analysis"), set_RLum("RLum.Analysis")), 2)
 #' .rm_nonRLum(x)
-#'
-#' @return
-#' A list containing only objects of the specified class.
 #'
 #' @noRd
 .rm_nonRLum <- function(x, class = "RLum") {
@@ -697,13 +721,15 @@ fancy_scientific <- function(l) {
 #'
 #' @param x [list] (**required**): list
 #'
-#' @author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+#' @return
+#' A without `NULL` elements, can be empty.
+#'
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
 #'
 #' @examples
 #' l <- list("a", NULL)
 #' .rm_NULL_elements(l)
-#'
-#' @return [list] without `NULL` elements, can be empty
 #'
 #' @noRd
 .rm_NULL_elements <- function(x){
@@ -718,13 +744,15 @@ fancy_scientific <- function(l) {
 #'
 #' @param x [list] (**required**): list
 #'
-#' @author Marco Colombo, Institute of Geography, Heidelberg University (Germany)
+#' @return
+#' A list without `NULL` elements, can be empty.
+#'
+#' @author
+#' Marco Colombo, Institute of Geography, Heidelberg University (Germany)
 #'
 #' @examples
 #' l <- list(a1 = "a", a2 = NULL, 3, 4)
 #' .rm_unnamed_elements(l)
-#'
-#' @return [list] without `NULL` elements, can be empty
 #'
 #' @noRd
 .rm_unnamed_elements <- function(x) {
@@ -738,7 +766,8 @@ fancy_scientific <- function(l) {
 #++++++++++++++++++++++++++++++
 #' @title Efficient binning of matrices
 #'
-#' @description This function allows efficient binning of matrices including
+#' @description
+#' This function allows efficient binning of matrices including
 #' row and column name handling. Internally, the function uses [rowsum],
 #' means the binning is always applied on the rows. For column binning the function
 #' internally transposes the matrix first
@@ -756,14 +785,17 @@ fancy_scientific <- function(l) {
 #' `'sum'` to sum-up groups and you can provide any other value which will then be recycled throughout.
 #' For example: `c('row1', 'row2')`.
 #'
-#' @author Sebastian Kreutzer, IRAMAT-CRP2A, UMR 5060, CNRS - Université Bordeaux Montaigne (France)
+#' @return
+#' A matrix.
+#'
+#' @note
+#' Row and column names are transformed to numeric and also summed up; this
+#' is not a bug, but a feature.
 #'
 #' @section Function version: 0.1.2
 #'
-#' @note Row and column names are transformed to numeric and also summed up; this is not a bug
-#' but a feature!
-#'
-#' @return [matrix]
+#' @author
+#' Sebastian Kreutzer, IRAMAT-CRP2A, UMR 5060, CNRS - Université Bordeaux Montaigne (France)\cr
 #'
 #' @examples
 #'  m <- matrix(data = c(rep(1:20,each = 20)), ncol = 10, nrow = 20)
@@ -783,6 +815,12 @@ fancy_scientific <- function(l) {
 
   #@ The only check
   .validate_class(m, "matrix")
+
+  ## ensure row/column names are present
+  if (is.null(rownames(m)))
+    rownames(m) <- 1:nrow(m)
+  if (is.null(colnames(m)))
+    colnames(m) <- 1:ncol(m)
 
   ## transpose in column mode
   if(bin_col) m <- t(m)
@@ -833,96 +871,13 @@ fancy_scientific <- function(l) {
 }
 
 #++++++++++++++++++++++++++++++
-#+ .expand_parameters         +
-#++++++++++++++++++++++++++++++
-#' @title Expand function parameters of self-call
-#'
-#' @description For the self-call, the function parameters need to
-#' be expanded, this was done, so far in a non-consistent way and
-#' repeated in every function using the self-call. This functions
-#' does it once and for all similar in all functions.
-#'
-#' **Note:** the first argument is never extended for performance reasons, as
-#' it might be a very large object.
-#'
-#' @param len [numeric] (**required**): length of the parameter expansion
-#'
-#' @author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
-#'
-#' @return [list] with expanded parameters
-#'
-#' @noRd
-.expand_parameters <- function(len){
-  ##get original definition and the call of f
-  f_def <- sys.function(sys.parent())
-  f_call <- sys.call(sys.parent())
-
-  ## get parent environment because we have to evaluate
-  ## objects in the parent environment.
-  p_env <- parent.env(environment())
-
-  ##extract arguments (do not consider the first argument, this might be a very
-  ##large object)
-  args_default <- as.list(f_def)[-length(as.list(f_def))][-1]
-  args_new <- as.list(match.call(f_def, f_call, FALSE))[-(1:2)]
-
-  ##now we have to make sure that we evaluate all language objects
-  ##before passing them further down
-  if(length(args_new) > 0){
-    for(i in 1:length(args_new)){
-      if(class(args_new[[i]])[1] == "name" |
-         class(args_new[[i]])[1] == "call" |
-         class(args_new[[i]])[1] == "(" ) {
-        args_new[[i]] <- eval(args_new[[i]], envir = p_env)
-      }
-    }
-  }
-
-  ##combine the two argument lists
-  args <- modifyList(
-    x = args_default,
-    val = args_new,
-    keep.null = TRUE)
-
-  ##evaluate arguments and take care of missing values
-  for(i in 1:length(args)){
-    if(is.na(names(args[i])) || names(args[i]) == "...") next
-    if(class(args[[i]])[1] == "name" & names(args[i]) != "...") {
-      .throw_error("Argument '", names(args[i]), "' missing, with no default")
-    }
-
-    ##evaluate and cover special cases
-    if(!is.null(args[[i]])) args[[i]] <- eval(args[[i]])
-    if(inherits(args[i],  "list") & length(args[[i]]) == 0) args[[i]] <- list()
-
-  }
-  ##expand all arguments
-  ##we have two conditions and three cases
-  ##1:  the argument is a list AND the list itself is not named
-  ##    ... the case when the user wants to use different values for the objects
-  ##2:  the argument is no list ...
-  ##    ... the standard automated expansion
-  ##    ... OR it is a list with names (e.g., rejection.criteria = list(recycling.ratio = 10))
-  for(i in 1:length(args)){
-    if(inherits(args[[i]], "list") & is.null(names(args[[i]]))){
-      args[[i]] <- rep(args[[i]], length = len[1])
-
-    } else {
-      args[[i]] <- rep(list(args[[i]]), length = len[1])
-    }
-  }
-
-  args
-}
-
-#++++++++++++++++++++++++++++++
 #+ .calc_HPDI                +
 #++++++++++++++++++++++++++++++
 #' @title Calculates Highest Probability Density Interval
 #'
-#' @description The idea of this function is to provide a convenient
-#' method to calculate the highest probability density intervals for
-#' sets of data. This function might be exported later
+#' @description
+#' This function provides a convenient  method to calculate the highest
+#' probability density intervals for sets of data.
 #' Currently it follows roughly the idea of what is implemented
 #' in `coda` and `hdrcde`. If the result has more than one peak,
 #' also this is shown, therefore the output is a matrix
@@ -935,22 +890,24 @@ fancy_scientific <- function(l) {
 #'
 #' @param ... further arguments passed to [stats::density]
 #'
-#' @author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+#' @return
+#' A matrix with HPDI.
+#'
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
 #'
 #' @references
 #' Hyndman, R.J., 1996. Computing and Graphing Highest Density Regions.
-#' The American Statistician 50, 120–8. doi:10.2307/2684423
+#' The American Statistician 50, 120–8. \doi{10.2307/2684423}
 #'
 #' @examples
-#' x <- rnorm(100)
+#' x <- stats::rnorm(100)
 #' .calc_HPDI(x)
-#'
-#' @return [matrix] with HPDI
 #'
 #' @noRd
 .calc_HPDI <- function(object, prob = 0.95, plot = FALSE, ...){
   ##estimate density
-  dens <- density(object, ...)
+  dens <- stats::density(object, ...)
   diff <- diff(dens$x[1:2])
 
   ##calculate probabilities
@@ -1075,8 +1032,6 @@ fancy_scientific <- function(l) {
 #' `.throw_warning()` and `.throw_message()`. They must be called exactly once
 #' if the function calls one of the `.throw_*()` or `.validate_*()` functions.
 #'
-#' @param name [character] (**required**): the name of the function
-#'
 #' @details
 #' The `.LuminescenceEnv` package environment stores a list (`fn_stack`)
 #' that is used to store the stack of function calls currently executing.
@@ -1096,6 +1051,8 @@ fancy_scientific <- function(l) {
 #'
 #'   .set_function_name("name_of_the_function")
 #'   on.exit(.unset_function_name(), add = TRUE)
+#'
+#' @param name [character] (**required**): the name of the function
 #'
 #' @noRd
 .set_function_name <- function(name) {
@@ -1146,13 +1103,16 @@ fancy_scientific <- function(l) {
 #' @param old Old argument names.
 #' @param new New argument names.
 #' @param since Release when the deprecation happened.
+#' @param throw.error [logical] (*with default*): whether an error should be
+#'        thrown instead of a warning (`FALSE` by default)
 #'
 #' @noRd
-.deprecated <- function(old, new, since) {
-  .throw_warning(.collapse(old, last_sep = " and "),
+.deprecated <- function(old, new, since, throw.error = FALSE) {
+  msg <- paste0(.collapse(old, last_sep = " and "),
                  if (length(old) > 1) " were " else " was ", "deprecated",
                  paste0(" in v", since),
                  ", use ", .collapse(new, last_sep = " and "), " instead")
+  .error_or_warning(msg, throw.error = throw.error)
 }
 
 #' @title Silence Output and Warnings during Tests
@@ -1347,6 +1307,37 @@ SW <- function(expr) {
   TRUE
 }
 
+#' @title Validate that all columns are numerical
+#'
+#' @description
+#' Checks that all columns of a data frame (or matrix) are numerical. A column
+#' (other than the first) containing only missing values is accepted.
+#'
+#' @param x [data.frame] or [matrix] (**required**): the object whose columns
+#'        should be validated.
+#' @inheritParams .validate_class
+#'
+#' @return
+#' If `throw.error = TRUE`, the function throws an error and doesn't return
+#' anything. Otherwise, it will return a boolean to indicate whether validation
+#' was successful or not.
+#'
+#' @noRd
+.validate_numeric_columns <- function(x, throw.error = TRUE, name = NULL) {
+  is_numeric <- vapply(seq_len(ncol(x)), function(i) {
+    col <- x[, i]
+    is.numeric(col) || (i > 1 && is.logical(col) && all(is.na(col)))
+  }, logical(1))
+
+  if (!all(is_numeric)) {
+    msg <- paste0(name %||% .first_argument(),
+                  " should only contain numerical values")
+    .error_or_warning(msg, throw.error)
+    return(FALSE)
+  }
+  TRUE
+}
+
 #' @title Validate the length of a variable
 #'
 #' @param exp.length [integer] (**required**): the expected length.
@@ -1514,6 +1505,7 @@ SW <- function(expr) {
                            throw.error = TRUE, verbose = TRUE) {
   .validate_class(file, c("character", "list"))
   .validate_not_empty(file)
+  .validate_class(pattern %||% "", "character", length = 1)
 
   ## if it's a list, we only validate its elements and return it as is
   if (inherits(file, "list")) {
@@ -1599,13 +1591,15 @@ SW <- function(expr) {
   }
 
   if (verbose) {
-    .throw_message("Directory detected, looking for ",
-                   if (is.null(pattern)) "any" else .collapse(pattern),
-                   " files ...", error = FALSE)
+    .throw_message("Directory detected, looking for files",
+                   if (!is.null(pattern))
+                     paste(" matching the", .collapse(pattern), "pattern"),
+                   " ...", error = FALSE)
   }
 
-  files <- dir(path, pattern = pattern, recursive = recursive,
-               full.names = TRUE, include.dirs = FALSE)
+  tryCatch(files <- dir(path, pattern = pattern, recursive = recursive,
+                        full.names = TRUE, include.dirs = FALSE),
+           error = function(e) .throw_error(e$message))
   if (length(files) == 0 && verbose) {
     .throw_message("No files matching the given pattern found in directory")
     files <- NULL
@@ -1712,17 +1706,19 @@ SW <- function(expr) {
     return(lapply(integral, .validate_integral,
                   name = paste("All elements of", name)))
   }
-  orig.length <- length(integral)
   if (min > max)
     .throw_error(name, " is expected to be at least ", min,
                  ", but the maximum allowed is ", max)
+  if (is.infinite(min(integral)))
+    .throw_error(name, " contains only infinite values")
+  orig.length <- length(integral)
   integral <- integral[!is.na(integral) & between(integral, min, max)]
   if (length(integral) == 0)
     .throw_error(name, " contains no elements between ", min, " and ", max)
   else if (length(integral) != orig.length)
     .throw_warning(name, " contains out of bounds elements, reset to be between ",
                    min(integral), " and ", max(integral))
-  if (int && any(integral != as.integer(integral)))
+  if (int && any(integral != as.integer(integral), na.rm = TRUE))
     .throw_error(name, " should be a vector of integers")
   if (length(integral) == 2 && diff(integral) > 1 && int)
     .throw_warning(name, " was defined as c(", .format_range(integral, sep = ", "),
@@ -1801,9 +1797,9 @@ SW <- function(expr) {
 .require_suggested_package <- function(pkg, reason = "This function",
                                        throw.error = TRUE) {
   if (!requireNamespace(pkg, quietly = TRUE)) {
-    msg <- paste("%s requires the '%s' package: to install it, run",
-                 "`install.packages('%s')` in your R console")
-    msg <- sprintf(msg, reason, pkg, pkg)
+    msg <- sprintf(paste("%s requires the '%s' package: to install it,",
+                         "run `install.packages('%s')` in your R console"),
+                   reason, pkg, pkg)
     .error_or_warning(msg, throw.error)
     return(FALSE)
   }
@@ -1869,6 +1865,36 @@ SW <- function(expr) {
   paste(format(rng, nsmall = nsmall, trim = TRUE), collapse = sep)
 }
 
+#' Print a labelled result line to the terminal
+#'
+#' Print a single line of the form "\nlabel  val" or "\nlabel  val ± err",
+#' where the label is padded to a fixed width.
+#'
+#' @param label [character] (**required**):
+#' label to report.
+#'
+#' @param val [numeric], [character] (**required**):
+#' value to report. If `err` is `NULL`, `val` is printed as is, which allows
+#' pre-formatted quantities or strings to be passed.
+#'
+#' @param err [numeric] (*optional*):
+#' error to report. If provided, the line reads "val ± err", with both rounded
+#' to `digits` decimals.
+#'
+#' @param digits [integer] (*with default*):
+#' number of decimal places used to round `val` and `err` (2 by default).
+#' Ignored if `err` is `NULL`.
+#'
+#' @return
+#' The formatted string is printed to the terminal.
+#'
+#' @noRd
+.cat_result <- function(label, val, err = NULL, digits = 2L) {
+  if (!is.null(err))
+    val <- paste(round(val, digits), "\u00b1", round(err, digits))
+  cat(sprintf("\n %-26s", label), val)
+}
+
 #' Compress consecutive values of an integer vector into ranges
 #'
 #' @param vals [integer] (**required**): An integer vector.
@@ -1883,6 +1909,28 @@ SW <- function(expr) {
     if (length(r) == 1) as.character(r)
     else .format_range(r)
   }, character(1)))
+}
+
+#' Report message about file import
+#'
+#' @param file [character] (**required): A file name.
+#' @param verbose [logical] (**required**): Enable/disable output to the terminal.
+#' @param extra [list] (*optional*): Further messages to report.
+#'
+#' @return
+#' A message is produced on the terminal. This assumes that
+#' `.set_function_name()` has been called before entering this function.
+#'
+#' @noRd
+.output_import_message <- function(file, verbose, extra = NULL) {
+  if (!verbose) return()
+  top.idx <- length(.LuminescenceEnv$fn_stack)
+  cat(sprintf("\n[%s()] Importing ...", .LuminescenceEnv$fn_stack[[top.idx]]))
+  cat("\n path: ", dirname(file))
+  cat("\n file: ", .shorten_filename(basename(file)))
+  for (k in names(extra))
+    cat(sprintf("\n %s: %s", k, extra[[k]]))
+  cat("\n")
 }
 
 #' Shorten a filename
@@ -1928,8 +1976,8 @@ SW <- function(expr) {
 
 #'@title Affine Transformation of Values
 #'
-#'@description Affine (linear) transformation of values; which we use
-#'a couple of times within functions
+#' @description
+#' Affine (linear) transformation of values.
 #'
 #'@param x [numeric] (*required*): values to be transformed
 #'
@@ -1941,9 +1989,8 @@ SW <- function(expr) {
 #' Rescaled values.
 #'
 #'@examples
-#'
 #' x <- stats::rnorm(100)
-#' y_dens <- stats::density(x)
+#' y_dens <- stats::stats::density(x)
 #' .rescale(
 #'  x = y_dens$y,
 #'  range_old = c(min(y_dens$y), max(y_dens$y)),

@@ -9,9 +9,7 @@ test_that("input validation", {
                "'object' should be of class 'RLum.Analysis'")
   expect_error(plot_DetPlot(set_RLum("RLum.Analysis")),
                "'object' cannot be an empty RLum.Analysis")
-  expect_warning(
   expect_error(plot_DetPlot(object, signal.integral.min = "error"),
-               "'signal.integral.min' should be of class 'integer' or 'numeric'"),
                "were deprecated in v1.2.0, use 'signal_integral'")
 
   expect_error(plot_DetPlot(object,
@@ -60,22 +58,9 @@ test_that("plot_DetPlot", {
     plot = FALSE),
     "RLum.Results"),
     "Running multicore session using 2 cores")
+  })
 
-  expect_s4_class(plot_DetPlot(
-    object = list(x = object, y = object),
-    method = "shift",
-    signal_integral = 1:3,
-    background_integral = 900:1000,
-    analyse_function.control = list(
-      fit.method = "LIN",
-      trim_channels = TRUE
-    ),
-    n.channels = 2,
-    verbose = TRUE,
-    plot = FALSE),
-    "RLum.Results")
-
-  ## serial
+  ## self call with one core
   expect_s4_class(plot_DetPlot(
     object = list(x = object, y = object),
     method = "shift",
@@ -87,10 +72,9 @@ test_that("plot_DetPlot", {
     ),
     cores = 1,
     n.channels = 2,
-    verbose = TRUE,
+    verbose = FALSE,
     plot = FALSE),
     "RLum.Results")
-  })
 
   ## try with NA values
   object@records[[2]][,2] <- 1
@@ -175,28 +159,6 @@ test_that("plot_DetPlot", {
   res1@.pid <- res2@.pid <- NA_character_
   res1@data$De.values$UID <- res2@data$De.values$UID <- NULL
   expect_equal(res1, res2)
-
-  ## deprecated argument
-  expect_warning(plot_DetPlot(
-      object,
-      method = "shift",
-      signal.integral.min = 1,
-      signal.integral.max = 3,
-      background.integral.min = 900,
-      background.integral.max = 1000,
-      n.channels = 1),
-      "were deprecated in v1.2.0, use 'signal_integral' and 'background_integral'")
-  expect_warning(expect_error(plot_DetPlot(
-      object,
-      method = "shift",
-      signal.integral.min = 1,
-      signal.integral.max = 3,
-      background.integral.min = 900,
-      background.integral.max = 1000,
-      integral_input = "measurement",
-      n.channels = 1),
-      "'integral_input' is not supported with old argument names"),
-      "were deprecated in v1.2.0, use 'signal_integral' and 'background_integral'")
   })
 
   expect_message(expect_warning(expect_s4_class(plot_DetPlot(
@@ -232,6 +194,7 @@ test_that("graphical snapshot tests", {
                                                fit.method = "LIN",
                                                trim_channels = TRUE
                                            ),
+                                           cores = 1,
                                            n.channels = 3))
   vdiffr::expect_doppelganger("expansion",
                               plot_DetPlot(object,
@@ -250,5 +213,11 @@ test_that("graphical snapshot tests", {
                                                dose_rate_source = 4.07
                                            ),
                                            n.channels = 4))
+  vdiffr::expect_doppelganger("no shine-down curve",
+                              plot_DetPlot(object,
+                                           signal_integral = 1:2,
+                                           background_integral = 800:1000,
+                                           show_ShineDownCurve = FALSE,
+                                           n.channels = 3))
   })
 })

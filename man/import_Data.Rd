@@ -19,7 +19,8 @@ during import or a \link{list} of such objects}
 terminal.}
 }
 \value{
-Always returns a \link{list}; empty or filled with \link[=RLum.Analysis-class]{RLum.Analysis} objects
+Always returns a \link{list}, either empty or containing
+\link[=RLum.Analysis-class]{RLum.Analysis} objects.
 }
 \description{
 Convenience wrapper function to provide a quicker and more standardised way of
@@ -31,7 +32,6 @@ functions starting with \code{read_}. Import data types can be mixed.
 }
 
 \examples{
-
 ## import BINX/BIN
 file <- system.file("extdata/BINfile_V8.binx", package = "Luminescence")
 temp <- import_Data(file)
@@ -42,14 +42,14 @@ temp <- import_Data(file)
 
 }
 \seealso{
-\link{read_BIN2R}, \link{read_BINXLOG2R}, \link{read_Daybreak2R}, \link{read_HeliosOSL2R}, \link{read_PSL2R}, \link{read_RF2R}, \link{read_SPE2R}, \link{read_TIFF2R}, \link{read_XSYG2R}
+\link{read_BIN2R}, \link{read_BINXLOG2R}, \link{read_Daybreak2R}, \link{read_HeliosOSL2R}, \link{read_PSL2R}, \link{read_RF2R}, \link{read_SPE2R}, \link{read_TIFF2R}, \link{read_XLUM2R}, \link{read_XSYG2R}
 }
 \author{
-Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 , RLum Developer Team} 
 
 \section{How to cite}{
-Kreutzer, S., 2026. import_Data(): Import Luminescence Data into R. Function version 0.1.6. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., 2026. import_Data(): Import Luminescence Data into R. Function version 0.1.6. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \keyword{datagen}

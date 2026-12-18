@@ -38,22 +38,21 @@
 #' wavelength has the lowest energy value and the shortest wavelength the
 #' highest. While this is correct, some R functions expect increasing x-values.
 #'
-#' @return The same object class as provided as input is returned.
+#' @return
+#' The same object class as provided as input is returned.
 #'
-#' @note This conversion works solely for emission spectra. In case of absorption spectra only
-#' the x-axis has to be converted.
+#' @note
+#' This conversion works solely for emission spectra. In case of absorption
+#' spectra, only the x-axis has to be converted.
 #'
-#' @section Function version: 0.1.1
+#' @section Function version: 0.1.2
 #'
 #' @author
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
 #'
 #' @seealso [Luminescence::RLum.Data.Spectrum-class], [Luminescence::plot_RLum]
 #'
-#' @keywords IO
-#'
 #' @references
-#'
 #' Blasse, G., Grabmaier, B.C., 1994. Luminescent Materials. Springer.
 #'
 #' Mooney, J., Kambhampati, P., 2013. Get the Basics Right: Jacobian Conversion of Wavelength and
@@ -73,9 +72,9 @@
 #' Wang, Y., Townsend, P.D., 2013. Potential problems in collection and data processing of
 #' luminescence signals. Journal of Luminescence 142, 202–211. \doi{10.1016/j.jlumin.2013.03.052}
 #'
-#' @examples
+#' @keywords IO
 #'
-#' ##=====================##
+#' @examples
 #' ##(1) Literature example after Mooney et al. (2013)
 #' ##(1.1) create matrix
 #' m <- matrix(
@@ -100,9 +99,9 @@
 #'##=====================##
 #'##(2) Another example using density curves
 #' ##create dataset
-#' xy <- density(
-#'  c(rnorm(n = 100, mean = 500, sd = 20),
-#'  rnorm(n = 100, mean = 800, sd = 20)))
+#' xy <- stats::density(
+#'  c(stats::rnorm(100, mean = 500, sd = 20),
+#'    stats::rnorm(100, mean = 800, sd = 20)))
 #' xy <- data.frame(xy$x, xy$y)
 #'
 #' ##plot
@@ -164,10 +163,6 @@ convert_Wavelength2Energy <- function(
   .validate_logical_scalar(order)
 
   if(inherits(object, "RLum.Data.Spectrum")){
-    if (length(object@data) < 2) {
-      .throw_error("'object' contains no data")
-    }
-
      ##check whether the object might have this scale already
     ##this only works on RLum.Data.Spectrum objects and is sugar for using RLum-objects
     if(any("curveDescripter" %in% names(object@info))){
@@ -202,11 +197,9 @@ convert_Wavelength2Energy <- function(
     if (ncol(object) < 2) {
       .throw_error("'object' should have at least two columns")
     }
+    .validate_numeric_columns(object)
 
     temp <- as.matrix(object[, 2:ncol(object), drop = FALSE])
-    if (!is.numeric(temp)) {
-      .throw_error("'object' should have only numeric fields")
-    }
 
     ##set rownames
     rownames(temp) <- object[,1]

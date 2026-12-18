@@ -122,10 +122,7 @@ will internally recalculate values to an identical \code{tc} value.
 }
 
 \examples{
-
 ##load data
-##ExampleData.BINfileData contains two BINfileData objects
-##CWOSL.SAR.Data and TL.SAR.Data
 data(ExampleData.BINfileData, envir = environment())
 
 ##transform the values from the first position in a RLum.Analysis object
@@ -150,11 +147,10 @@ results_corr <- calc_Lamothe2003(
   plot = TRUE,
   fit.method = "SSE")
 
-
 } 
 
 \section{How to cite}{
-Kreutzer, S., Mercier, N., 2026. calc_Lamothe2003(): Apply fading correction after Lamothe et al., 2003. Function version 0.1.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., Mercier, N., 2026. calc_Lamothe2003(): Apply fading correction after Lamothe et al., 2003. Function version 0.1.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{

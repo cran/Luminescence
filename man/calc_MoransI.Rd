@@ -86,21 +86,24 @@ The expected Moran's I for the null hypothesis of no spatial correlation
 corresponds to \code{-1 / (n - 1)}, with \code{n} being the number of non-missing
 observations.
 }
-\examples{
+\section{Function version}{
+ 0.1
+}
 
+\examples{
 ## Test a fictional sample with spatial correlation
 calc_MoransI(object = c(1:100))
 
 ## Test some fictional samples without spatial correlation;
 ## note the randomness with each repetition
-calc_MoransI(object = rnorm(n = 100))
-calc_MoransI(object = rnorm(n = 100))
-calc_MoransI(object = rnorm(n = 100))
+calc_MoransI(object = stats::rnorm(n = 100))
+calc_MoransI(object = stats::rnorm(n = 100))
+calc_MoransI(object = stats::rnorm(n = 100))
 
 } 
 
 \section{How to cite}{
-de Boer, A., Steinbuch, L., 2026. calc_MoransI(): Calculate Moran's I. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+de Boer, A., Steinbuch, L., 2026. calc_MoransI(): Calculate Moran's I. Function version 0.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{

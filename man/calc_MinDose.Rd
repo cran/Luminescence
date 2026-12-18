@@ -81,7 +81,7 @@ details for their usage.
 }}
 }
 \value{
-Returns a plot (\emph{optional}) and terminal output. In addition an
+Returns a plot (\emph{optional}) and terminal output. In addition, an
 \link[=RLum.Results-class]{RLum.Results} object is returned containing the
 following elements:
 
@@ -229,7 +229,6 @@ forwards all internal warning messages.
 }
 
 \examples{
-
 ## Load example data
 data(ExampleData.DeValues, envir = environment())
 
@@ -324,7 +323,7 @@ calc_MaxDose(ExampleData.DeValues$CA1, sigmab = 0.2, par = 3)
 } 
 
 \section{How to cite}{
-Burow, C., Colombo, M., 2026. calc_MinDose(): Apply the minimum (maximum) age model to a given De distribution. Function version 0.6.2. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Burow, C., Colombo, M., 2026. calc_MinDose(): Apply the minimum (maximum) age model to a given De distribution. Function version 0.6.2. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{

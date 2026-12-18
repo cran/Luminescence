@@ -20,13 +20,12 @@
 
 ##  INTRODUCED WITH 0.5.0 ##
 
-#' methods_RLum
-#'
 #' Methods for S3-generics implemented for the package 'Luminescence'.
+#'
 #' This document summarises all implemented S3-generics. The name of the function
 #' is given before the first dot, after the dot the name of the object that is
-#' supported by this method is given, e.g. `plot.RLum.Data.Curve` can be called
-#' by `plot(object, ...)`, where `object` is the `RLum.Data.Curve` object.
+#' supported by this method is given, e.g. `plot.RLum()` can be called
+#' by `plot(object, ...)`, where `object` is an `RLum` object.
 #'
 #' The term S3-generics sounds complicated, however, it just means that something
 #' has been implemented in the package to increase the usability for users new
@@ -36,9 +35,6 @@
 #' package `'Luminescence'`. For examples see the example section.
 #'
 #' @param x [Luminescence::RLum-class] or [Luminescence::Risoe.BINfileData-class] (**required**):
-#' input object
-#'
-#' @param object [Luminescence::RLum-class] (**required**):
 #' input object
 #'
 #' @param y [integer] (*optional*):
@@ -81,12 +77,12 @@
 #' `methods_RLum` are not really new functions, everything given here are mostly just
 #' surrogates for existing functions in the package.
 #'
-#' @examples
+#' @keywords internal
 #'
+#' @examples
 #' ##load example data
 #' data(ExampleData.RLum.Analysis, envir = environment())
 #'
-#' @keywords internal
 #' @name methods_RLum
 NULL
 
@@ -107,79 +103,17 @@ plot.list <- function(x, y, ...) {
 }
 
 #' @rdname methods_RLum
-#' @method plot RLum.Results
+#' @method plot RLum
 #' @export
-plot.RLum.Results <- function(x, y, ...) plot_RLum(object = x, ...)
-
-#' @rdname methods_RLum
-#' @method plot RLum.Analysis
-#' @export
-plot.RLum.Analysis <- function(x, y, ...) plot_RLum(object = x, ...)
-
-#' @rdname methods_RLum
-#' @method plot RLum.Data.Curve
-#' @export
-plot.RLum.Data.Curve <- function(x, y, ...) plot_RLum(object = x, ...)
-
-#' @rdname methods_RLum
-#' @method plot RLum.Data.Spectrum
-#' @export
-plot.RLum.Data.Spectrum <- function(x, y, ...) plot_RLum(object = x, ...)
-
-#' @rdname methods_RLum
-#' @method plot RLum.Data.Image
-#' @export
-plot.RLum.Data.Image <- function(x, y, ...) plot_RLum(object = x, ...)
+plot.RLum <- function(x, y, ...) plot_RLum(object = x, ...)
 
 #' @rdname methods_RLum
 #' @method plot Risoe.BINfileData
 #' @export
 plot.Risoe.BINfileData <- function(x, y, ...) plot_Risoe.BINfileData(data = x, ...)
 
-# hist() -----------------------------------------------------------------------
 
-#' @rdname methods_RLum
-#' @export
-hist.RLum.Results <- function(x, ...) plot_Histogram(data = x, ...)
-
-#' @rdname methods_RLum
-#' @export
-hist.RLum.Data.Image <- function(x, ...) hist(x = get_RLum(x), ...)
-
-#' @rdname methods_RLum
-#' @export
-hist.RLum.Data.Curve <- function(x, ...) hist(as(get_RLum(x),"matrix")[,2])
-
-#' @rdname methods_RLum
-#' @export
-hist.RLum.Analysis <- function(x, ...) lapply(1:length_RLum(x), function(z){
-  hist(as(get_RLum(x, record.id = z, ...),"matrix")[,2])})
-
-# summary() --------------------------------------------------------------------
-
-#' @rdname methods_RLum
-#' @method summary RLum.Results
-#' @export
-summary.RLum.Results <- function(object, ...) get_RLum(object = object, ...)
-
-#' @rdname methods_RLum
-#' @method summary RLum.Analysis
-#' @export
-summary.RLum.Analysis <- function(object, ...) lapply(object@records, function(x) summary(x@data))
-
-#' @rdname methods_RLum
-#' @method summary RLum.Data.Image
-#' @export
-summary.RLum.Data.Image <- function(object, ...) summary(object@data)
-
-# summary.RLum.Data.Spectrum <- function(object, ...)
-
-#' @rdname methods_RLum
-#' @method summary RLum.Data.Curve
-#' @export
-summary.RLum.Data.Curve <- function(object, ...) summary(object@data, ...)
-
-# subset() ---------------------------------------------------------------------
+## subset() -----------------------------------------------------------------
 
 #' @rdname methods_RLum
 #' @method subset Risoe.BINfileData
@@ -237,168 +171,67 @@ subset.RLum.Analysis <- function(x, subset = NULL, ...) {
                          env = parent.frame(), verbose = list(...)$verbose %||% TRUE))
 }
 
-# bin() ------------------------------------------------------------------------
-#' @rdname methods_RLum
-#' @export
-bin <- function(x, ...) {
-  UseMethod("bin")
-}
 
-#' @rdname methods_RLum
-#' @export
-bin.RLum.Data.Curve <- function(x, bin_size = 2, ...) bin_RLum.Data(x, bin_size = bin_size)
-
-#' @rdname methods_RLum
-#' @export
-bin.RLum.Data.Spectrum <- function(x, bin_size.row = 1, bin_size.col = 1, ...){
-  bin_RLum.Data(x, bin_size.row = bin_size.row, bin_size.col = bin_size.col)
-}
-
-# length() ---------------------------------------------------------------------
-
-#' @rdname methods_RLum
-#' @export
-length.RLum.Results <- function(x, ...) length_RLum(x)
-
-#' @rdname methods_RLum
-#' @export
-length.RLum.Analysis <- function(x, ...) length_RLum(x)
-
-#' @rdname methods_RLum
-#' @export
-length.RLum.Data.Curve <- function(x, ...) length_RLum(x)
-
-#' @rdname methods_RLum
-#' @export
-length.Risoe.BINfileData <- function(x, ...) length(x@METADATA$ID)
-
-# dim() ------------------------------------------------------------------------
-
-#' @rdname methods_RLum
-#' @export
-dim.RLum.Data.Curve <- function(x) dim(as(x, "matrix"))
-
-#' @rdname methods_RLum
-#' @export
-dim.RLum.Data.Spectrum <- function(x) dim(as(x, "matrix"))
-
-# rep() -------------------------------------------------------------------
+## rep() --------------------------------------------------------------------
 
 #' @rdname methods_RLum
 #' @export
 rep.RLum <- function(x, ...) replicate_RLum(x, ...)
 
 
-# names() -----------------------------------------------------------------
-
-#' @rdname methods_RLum
-#' @export
-names.RLum.Data.Curve <- function(x, ...) names_RLum(x)
-
-#' @rdname methods_RLum
-#' @export
-names.RLum.Data.Spectrum <- function(x, ...) names_RLum(x)
-
-#' @rdname methods_RLum
-#' @export
-names.RLum.Data.Image <- function(x, ...) names_RLum(x)
-
-#' @rdname methods_RLum
-#' @export
-names.RLum.Analysis <- function(x, ...) names_RLum(x)
-
-#' @rdname methods_RLum
-#' @export
-names.RLum.Results <- function(x, ...) names_RLum(x)
-
-#' @rdname methods_RLum
-#' @export
-names.Risoe.BINfileData <- function(x)  as.character(x@METADATA$LTYPE)
-
-
-# row.name() --------------------------------------------------------------
+## row.names() --------------------------------------------------------------
 
 #' @rdname methods_RLum
 #' @export
 row.names.RLum.Data.Spectrum <- function(x, ...) rownames(as(x, "matrix"))
 
 
-# as.data.frame() ---------------------------------------------------------
+## as.data.frame() ----------------------------------------------------------
 
 #' @rdname methods_RLum
 #' @export
-as.data.frame.RLum.Data.Curve <- function(x, row.names = NULL, optional = FALSE, ...) as(x, "data.frame")
-
-#' @rdname methods_RLum
-#' @export
-as.data.frame.RLum.Data.Spectrum <- function(x,  row.names = NULL, optional = FALSE, ...) as(x, "data.frame")
-# for RLum.Results ... makes no sense and may yield in unpredictable behaviour
+as.data.frame.RLum.Data <- function(x, row.names = NULL, optional = FALSE, ...) as(x, "data.frame")
 
 #' @rdname methods_RLum
 #' @export
 as.data.frame.Risoe.BINfileData <- function(x,  row.names = NULL, optional = FALSE, ...) {
+  num.curves <- length(x@DATA)
+  num.channels <- if (num.curves > 0) max(lengths(x@DATA)) else 0L
 
   ## set matrix
-  m <- matrix(NA, ncol = max(lengths(x@DATA)), nrow = length(x@DATA))
+  m <- matrix(NA, nrow = num.curves, ncol = num.channels)
+  for (i in seq_len(num.curves))
+    m[i, seq_along(x@DATA[[i]])] <- x@DATA[[i]]
 
-  ## rename columns
-  colnames(m) <- paste0("C",1:ncol(m))
+  if (num.channels > 0)
+    colnames(m) <- paste0("C", seq_len(num.channels))
 
-  ## fill matrix
-  for(i in 1:length(x@DATA)) m[i,1:length(x@DATA[[i]])] <- x@DATA[[i]]
-
-  ##convert to data.frame and bind
-  cbind(x@METADATA, as.data.frame(m))
+  cbind(x@METADATA, as.data.frame(m, optional = optional))
 }
 
 
-# as.list() ---------------------------------------------------------------
+## as.list() ----------------------------------------------------------------
 
 #' @rdname methods_RLum
 #' @export
-as.list.RLum.Results <- function(x, ...) as(x, "list")
+as.list.RLum <- function(x, ...) as(x, "list")
+
+
+## as.matrix() --------------------------------------------------------------
 
 #' @rdname methods_RLum
 #' @export
-as.list.RLum.Data.Curve <- function(x, ...) as(x, "list")
-
-#' @rdname methods_RLum
-#' @export
-as.list.RLum.Data.Image <- function(x, ...) as(x, "list")
-
-#' @rdname methods_RLum
-#' @export
-as.list.RLum.Data.Spectrum <- function(x, ...) as(x, "list")
-
-#' @rdname methods_RLum
-#' @export
-as.list.RLum.Analysis <- function(x, ...) as(x, "list")
+as.matrix.RLum.Data <- function(x, ...) as(x, "matrix")
 
 
-# as.matrix() -------------------------------------------------------------
-
-#' @rdname methods_RLum
-#' @export
-as.matrix.RLum.Data.Curve <- function(x, ...) as(x, "matrix")
-
-#' @rdname methods_RLum
-#' @export
-as.matrix.RLum.Data.Spectrum <- function(x, ...) as(x, "matrix")
-
-#' @rdname methods_RLum
-#' @export
-as.matrix.RLum.Data.Image <- function(x, ...) as(x, "matrix")
-# for RLum.Results ... makes no sense and may yield in unpredictable behaviour
-
-
-# merge() -----------------------------------------------------------------
+## merge() ------------------------------------------------------------------
 
 #' @rdname methods_RLum
 #' @export
 merge.RLum <- function(x, y, ...) merge_RLum(append(list(...), values = c(x, y)))
 
 
-# unlist() ----------------------------------------------------------------
+## unlist() -----------------------------------------------------------------
 
 #' @rdname methods_RLum
 #' @method unlist RLum.Analysis
@@ -413,13 +246,12 @@ unlist.RLum.Analysis <- function(x, recursive = TRUE, ...){
 }
 
 
-# `+` ---------------------------------------------------------------------
+## `+` ----------------------------------------------------------------------
 
 #' @rdname methods_RLum
 #'
 #' @examples
-#'
-#' ##combine curve is various ways
+#' ## combine curves in various ways
 #' curve1 <- IRSAR.RF.Data[[1]]
 #' curve2 <-  IRSAR.RF.Data[[1]]
 #' curve1 + curve2
@@ -428,59 +260,35 @@ unlist.RLum.Analysis <- function(x, recursive = TRUE, ...){
 #' curve1 * curve2
 #'
 #' @export
-`+.RLum.Data.Curve` <- function(x, y) merge_RLum(list(x, y), merge.method = "sum")
+`+.RLum.Data` <- function(x, y) merge_RLum(list(x, y), merge.method = "sum")
+
+
+## `-` ----------------------------------------------------------------------
 
 #' @rdname methods_RLum
 #' @export
-`+.RLum.Data.Spectrum` <- function(x, y) merge_RLum(list(x, y), merge.method = "sum")
+`-.RLum.Data` <- function(x, y) merge_RLum(list(x, y), merge.method = "-")
 
 
-# `-` ---------------------------------------------------------------------
-
-#' @rdname methods_RLum
-#' @export
-`-.RLum.Data.Curve` <- function(x, y) merge_RLum(list(x, y), merge.method = "-")
+## `*` ----------------------------------------------------------------------
 
 #' @rdname methods_RLum
 #' @export
-`-.RLum.Data.Spectrum` <- function(x, y) merge_RLum(list(x, y), merge.method = "-")
+`*.RLum.Data` <- function(x, y) merge_RLum(list(x, y), merge.method = "*")
 
 
-# `*` ---------------------------------------------------------------------
-
-#' @rdname methods_RLum
-#' @export
-`*.RLum.Data.Curve` <- function(x, y) merge_RLum(list(x, y), merge.method = "*")
+## `/` ----------------------------------------------------------------------
 
 #' @rdname methods_RLum
 #' @export
-`*.RLum.Data.Spectrum` <- function(x, y) merge_RLum(list(x, y), merge.method = "*")
+`/.RLum.Data` <- function(x, y) merge_RLum(list(x, y), merge.method = "/")
 
 
-# `/` ---------------------------------------------------------------------
-
-#' @rdname methods_RLum
-#' @export
-`/.RLum.Data.Curve` <- function(x, y) merge_RLum(list(x, y), merge.method = "/")
+## `[` ----------------------------------------------------------------------
 
 #' @rdname methods_RLum
 #' @export
-`/.RLum.Data.Spectrum` <- function(x, y) merge_RLum(list(x, y), merge.method = "/")
-
-
-# `[` ---------------------------------------------------------------------
-
-#' @rdname methods_RLum
-#' @export
-`[.RLum.Data.Curve` <- function(x,y,z, drop = TRUE) {as(x, "matrix")[y,z, drop = drop]}
-
-#' @rdname methods_RLum
-#' @export
-`[.RLum.Data.Spectrum` <- function(x,y,z, drop = TRUE) {as(x, "matrix")[y,z, drop = drop]}
-
-#' @rdname methods_RLum
-#' @export
-`[.RLum.Data.Image` <- function(x,y,z, drop = TRUE) {as(x, "matrix")[y,z, drop = drop]}
+`[.RLum.Data` <- function(x, y, z, drop = TRUE) as(x, "matrix")[y, z, drop = drop]
 
 #' @rdname methods_RLum
 #' @export
@@ -497,7 +305,7 @@ unlist.RLum.Analysis <- function(x, recursive = TRUE, ...){
 `[.RLum.Results` <- function(x, i, drop = TRUE) {get_RLum(x, data.object = i, drop = drop)}
 
 
-# `[<-` -------------------------------------------------------------------
+## `[<-` --------------------------------------------------------------------
 
 #' @rdname methods_RLum
 #' @export
@@ -507,7 +315,7 @@ unlist.RLum.Analysis <- function(x, recursive = TRUE, ...){
 }
 
 
-# `[[` --------------------------------------------------------------------
+## `[[` ---------------------------------------------------------------------
 
 #' @rdname methods_RLum
 #' @export
@@ -524,16 +332,15 @@ unlist.RLum.Analysis <- function(x, recursive = TRUE, ...){
 `[[.RLum.Results` <- function(x, i) {get_RLum(x, data.object = i)}
 
 
-# `$` ---------------------------------------------------------------------
+## `$` ----------------------------------------------------------------------
 
 #' @rdname methods_RLum
 #' @export
-`$.RLum.Data.Curve` <- function(x, i) {get_RLum(x, info.object = i)}
+`$.RLum.Data` <- function(x, i) get_RLum(x, info.object = i)
 
 #' @rdname methods_RLum
 #'
 #' @examples
-#'
 #' ##`$` access curves
 #' IRSAR.RF.Data$RF
 #'

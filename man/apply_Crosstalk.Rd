@@ -22,8 +22,8 @@ A vector of size 100, with the value at each grain hole location including
 simulated crosstalk.
 }
 \description{
-Add crosstalk, evenly spread in rook (top-right-bottom-left)
-directions, to all grain whole locations on one measurement discs
+Add crosstalk, evenly spread in rook (top-right-bottom-left) directions,
+to all grain whole locations on one measurement discs
 (=on position on a measurement wheel in a reader). An
 added crosstalk value of as example 0.2 means that 0.2 of the value of
 the central grain is added to each grain in the rook directions. This is an additive
@@ -50,7 +50,7 @@ hist(observations_with_simulated_crosstalk)
 } 
 
 \section{How to cite}{
-de Boer, A., Steinbuch, L., 2026. apply_Crosstalk(): Apply crosstalk. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+de Boer, A., Steinbuch, L., 2026. apply_Crosstalk(): Apply crosstalk. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{

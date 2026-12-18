@@ -1,9 +1,9 @@
 #'@title Remove Signal Background from `RLum.Data.Curve` Objects
 #'
-#'@description Convenient (background) of luminescence curves using [Luminescence::merge_RLum]
+#' @description
+#' Background removal from luminescence curves using [Luminescence::merge_RLum].
 #'
 #'@details
-#'
 #'The function aims to simplify a frequently encountered task: subtracting curves
 #'or backgrounds from luminescence curves, such as OSL, TL, or RF. The function
 #'presumes that if curves are presented in pairs, for instance, TL - TL,
@@ -13,24 +13,29 @@
 #'which are then utilised for the subtraction. In essence, the function
 #'utilises the [Luminescence::merge_RLum] function but simplifies the selection of pairs and curves.
 #'
-#'@param object [Luminescence::RLum.Analysis-class] (**required**): A non-empty [Luminescence::RLum.Analysis-class] object
-#'with, e.g., OSL/IRSL/TL curves or a [list] of such object. If a list is provided
-#'non-conform list elements are silently removed from the [list]
+#' @param object [Luminescence::RLum.Analysis-class] (**required**):
+#' A non-empty [Luminescence::RLum.Analysis-class] object with, e.g.,
+#' OSL/IRSL/TL curves or a [list] of such object. If a list is provided,
+#' non-conform elements are silently removed from the list.
 #'
-#'@param object_bg [Luminescence::RLum.Data.Curve-class], a [list] of such objects, a [matrix] or [numeric] (*optional*):
-#'Sets the background as a curve that is subtracted from the record types set with `recordType`.
+#' @param object_bg [Luminescence::RLum.Data.Curve-class], a [list] of such objects, a [matrix] or [numeric] (*optional*):
+#' Sets the background as a curve that is subtracted from the record types set with `recordType`.
 #'If you provide a [matrix] or [numeric] internally, everything is coerced to a [Luminescence::RLum.Data.Curve-class] object.
 #'If you desire full freedom, you can construct a [list] of [Luminescence::RLum.Data.Curve-class] objects.
 #'
-#'@param recordType [character] (*optional*): provide the `recordType` subject to the
-#'background subtraction. Subsequent curve selection uses [Luminescence::get_RLum].
-#'If set to `NULL` the record type of highest occurrence will be used. Example: `recordType = "TL (UVVIS)"`
+#' @param recordType [character] (*optional*):
+#' `recordType` subject to background subtraction. Subsequent curve selection
+#' uses [Luminescence::get_RLum]. If set to `NULL` the record type of highest
+#' occurrence will be used. Example: `recordType = "TL (UVVIS)"`.
 #'
-#'@param clean_up [logical] (*with default*): enable/disable background curve removal
-#'after background subtraction. If `object_bg` is set, nothing is removed from
-#'the input object as the background is already stored separately.
+#' @param clean_up [logical] (*with default*):
+#' enable/disable background curve removal after background subtraction.
+#' If `object_bg` is set, nothing is removed from the input object as the
+#' background is already stored separately.
 #'
-#'@returns Returns an [Luminescence::RLum.Analysis-class] object or a [list] of such objects.
+#' @return
+#' Returns an [Luminescence::RLum.Analysis-class] object or a [list] of such
+#' objects.
 #'
 #'@section Function version: 0.1.0
 #'
@@ -43,7 +48,6 @@
 #'@keywords datagen
 #'
 #'@examples
-#'
 #'## load example dataset
 #'xsyg <- read_XSYG2R(
 #'system.file("extdata/XSYG_file.xsyg", package = "Luminescence"),
@@ -107,7 +111,7 @@ remove_SignalBackground <- function(
   ## if nothing is set, we do quick and dirty recordType guess based on the
   ## occurrence
   if(is.null(recordType))
-    recordType <- names_RLum(object)|> table() |> which.max() |> names() |> unique()
+    recordType <- names(object) |> table() |> which.max() |> names() |> unique()
 
   ## get index of relevant curves; these are the only record types of concern
   id_pairs <- suppressWarnings(
@@ -167,7 +171,7 @@ remove_SignalBackground <- function(
   ## now we perform the background subtraction element by element using our
   ## merge function, this makes things a lot easier
   object@records[id_signal] <- lapply(seq_along(id_signal), function(x) {
-    merge_RLum.Data.Curve(
+    merge_RLum(
       object = list(object@records[id_signal[x]][[1]],object_bg[id_bg[x]][[1]]),
       merge.method = "-")
   })

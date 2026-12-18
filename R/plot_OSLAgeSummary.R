@@ -4,14 +4,15 @@
 #' The function produces a graphical summary of the statistical inference of
 #' an OSL age.
 #'
-#' @details The function is called automatically by [Luminescence::combine_De_Dr].
+#' @details
+#' The function is called automatically by [Luminescence::combine_De_Dr].
 #'
 #' @param object [Luminescence::RLum.Results-class], [numeric] (**required**):
 #' an object produced by [Luminescence::combine_De_Dr]. Alternatively, a [numeric] vector of
 #' a parameter from an MCMC process.
 #'
 #' @param level [numeric] (*with default*):
-#' probability of shown credible interval.
+#' probability of shown credible interval, a value between 0 and 1.
 #'
 #' @param digits [integer] (*with default*):
 #' number of digits considered for the calculation.
@@ -23,16 +24,17 @@
 #' `xlab`, `ylab`, `main`, `lwd`, `lty`, `col`, `rug`, `polygon_col`,
 #' `polygon_density`.
 #'
-#'@return A posterior distribution plot and an [Luminescence::RLum.Results-class]
+#' @return
+#' A posterior distribution plot and an [Luminescence::RLum.Results-class]
 #' object with the credible interval.
+#'
+#' @section Function version: 0.1.1
 #'
 #' @author
 #' Anne Philippe, Université de Nantes (France)\cr
 #' Jean-Michel Galharret, Université de Nantes (France)\cr
 #' Norbert Mercier, IRAMAT-CRP2A, Université Bordeaux Montaigne (France)\cr
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
-#'
-#'@section Function version: 0.1.0
 #'
 #'@seealso [Luminescence::combine_De_Dr], [plot.default], [rjags::rjags]
 #'
@@ -41,7 +43,7 @@
 #'@examples
 #'##generate random data
 #'set.seed(1234)
-#'object <- rnorm(1000, 100, 10)
+#'object <- stats::rnorm(1000, 100, 10)
 #'plot_OSLAgeSummary(object)
 #'
 #'@export
@@ -58,7 +60,10 @@ plot_OSLAgeSummary <- function(
   ## Integrity checks -------------------------------------------------------
   .validate_class(object, c("RLum.Results", "numeric"))
   .validate_positive_scalar(level)
+  if (level > 1)
+    .throw_error("'level' should be a value between 0 and 1")
   .validate_positive_scalar(digits, int = TRUE)
+  .validate_logical_scalar(verbose)
 
   if (inherits(object, "RLum.Results")) {
     if (.check_originator(object, c(".calc_BayesianCentralAgeModel",
@@ -73,10 +78,7 @@ plot_OSLAgeSummary <- function(
     object <- get_RLum(object, data.object = data.object)
   }
 
-  if (any(is.infinite(object))) {
-    .throw_warning("Inf values found in 'object', removed")
-    object <- object[!is.infinite(object)]
-  }
+  object <- .rm_inf_rows(data.frame(object))[[1L]]
 
   ## A should be a matrix
   A <- as.matrix(object, ncol = 1)
@@ -87,18 +89,18 @@ plot_OSLAgeSummary <- function(
                  error = function(e) {
                    .throw_error(gsub("'x'", "'object'", e$message))
                  })
-  Bayes_est_mean <- round(mean(A), digits = digits)
-  Bayes_est_sd <- round(sd(A), digits = digits)
+  Bayes_mean <- round(mean(A), digits = digits)
+  Bayes_sd <- round(sd(A), digits = digits)
 
 # Terminal output ---------------------------------------------------------
   if(verbose){
-    cat("\n[plot_OSLAgeSummary()]\n")
-    cat(paste0(" Credible Interval (", level * 100 ),"%): ",paste(CI[1,], collapse = " : "), "\n")
-    cat(paste0(" Bayes estimate (posterior mean \u00b1 sd): ", Bayes_est_mean[1], " \u00b1 ", Bayes_est_sd[1]),"\n")
+    cat("\n[plot_OSLAgeSummary()]")
+    cat("\n Credible Interval (", level * 100, " %): ", paste(CI[1, ], collapse = " : "), sep = "")
+    cat("\n Bayes estimate (posterior mean \u00b1 sd):", Bayes_mean[1], "\u00b1", Bayes_sd[1], "\n")
   }
 
 # Plot output -------------------------------------------------------------
-  density_A <- density(A)
+  density_A <- stats::density(A)
 
   plot_settings <- modifyList(x = list(
     xlim = range(A),
@@ -170,7 +172,7 @@ plot_OSLAgeSummary <- function(
 # Return ------------------------------------------------------------------
   set_RLum("RLum.Results",
     data = list(
-      Estimate = Bayes_est_mean,
+      Estimate = Bayes_mean,
       Credible_Interval = CI,
       level = level),
     info = list(call = sys.call()))

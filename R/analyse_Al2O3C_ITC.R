@@ -1,9 +1,11 @@
 #' @title Al2O3 Irradiation Time Correction Analysis
 #'
-#' @description The function provides a very particular analysis to correct the irradiation
+#' @description
+#' The function provides a very particular analysis to correct the irradiation
 #' time while irradiating Al2O3:C chips in a luminescence reader.
 #'
-#' @details Background: Due to their high dose sensitivity Al2O3:C chips are usually
+#' @details
+#' Background: Due to their high dose sensitivity Al2O3:C chips are usually
 #' irradiated for only a very short duration or under the closed beta-source
 #' within a luminescence reader. However, due to its high dose sensitivity, during
 #' the movement towards the beta-source, the pellet already receives and non-negligible
@@ -90,24 +92,23 @@
 #'
 #' @section Function version: 0.1.3
 #'
-#' @author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 #'
 #' @seealso [Luminescence::fit_DoseResponseCurve]
 #'
 #' @references
-#'
 #' Kreutzer, S., Martin, L., Guérin, G., Tribolo, C., Selva, P., Mercier, N., 2018. Environmental Dose Rate
 #' Determination Using a Passive Dosimeter: Techniques and Workflow for alpha-Al2O3:C Chips.
-#' Geochronometria 45, 56-67. doi: 10.1515/geochr-2015-0086
+#' Geochronometria 45, 56-67. \doi{10.1515/geochr-2015-0086}
 #'
 #' @keywords datagen
 #'
 #' @examples
-#'
-#' ##load data
+#' ## load data
 #' data(ExampleData.Al2O3C, envir = environment())
 #'
-#' ##run analysis
+#' ## run analysis
 #' analyse_Al2O3C_ITC(data_ITC)
 #'
 #' @export
@@ -253,8 +254,8 @@ analyse_Al2O3C_ITC <- function(
   ##output
   if(verbose){
     cat("\n[analyse_Al2O3C_ITC()]\n")
-    cat("\n Used fit method:\t\t", method_control_settings$fit.method)
-    cat("\n Time correction value:\t", round(GC$De$De, 3), "\u00B1", round(GC$De$De.Error, 3))
+    .cat_result("Used fit method:", method_control_settings$fit.method)
+    .cat_result("Time correction value:", GC$De$De, GC$De$De.Error, 3)
     cat("\n\n")
   }
 
@@ -323,10 +324,11 @@ analyse_Al2O3C_ITC <- function(
       cex = 0.8)
 
     ##add 2nd x-axis
+    ticks <- graphics::axTicks(side = 1)
     axis(
       side = 1,
-      at = axTicks(side = 1),
-      labels = paste0("(",(axTicks(side = 1) + round(as.numeric(GC$De[1]),2)), ")"),
+      at = ticks,
+      labels = paste0("(", ticks + round(as.numeric(GC$De[1]), 2), ")"),
       line = 1,
       col.axis = "red",
       lwd.ticks = 0,

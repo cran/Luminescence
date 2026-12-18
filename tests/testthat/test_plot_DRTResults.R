@@ -25,6 +25,8 @@ test_that("input validation", {
                "'given.dose' cannot contain NA values")
   expect_error(plot_DRTResults(df, given.dose = c(2800, 3000)),
                "'given.dose' should have length equal to the number of input")
+  expect_error(plot_DRTResults(df, error.range = iris),
+               "'error.range' should be a single non-negative value")
   expect_error(plot_DRTResults(df, preheat = iris),
                "'preheat' should be of class 'numeric', 'integer' or NULL")
   expect_warning(plot_DRTResults(df, boxplot = TRUE),
@@ -103,7 +105,7 @@ test_that("check functionality", {
   expect_silent(plot_DRTResults(df.na, preheat = c(200, 200, 200, 240, 240)))
 
   ## deprecated argument
-  expect_warning(plot_DRTResults(values = df, preheat = c(200, 200, 200, 240, 240)))
+  expect_error(plot_DRTResults(values = df, preheat = c(200, 200, 200, 240, 240)))
 })
 
 test_that("graphical snapshot tests", {
@@ -113,6 +115,10 @@ test_that("graphical snapshot tests", {
   SW({
   vdiffr::expect_doppelganger("defaults",
                               plot_DRTResults(df))
+  vdiffr::expect_doppelganger("given.dose",
+                              plot_DRTResults(df, given.dose = 2800))
+  vdiffr::expect_doppelganger("error.range",
+                              plot_DRTResults(df, given.dose = 2800, error.range = 10))
   vdiffr::expect_doppelganger("cex col",
                               plot_DRTResults(df, cex = 2, col = 1:5))
   vdiffr::expect_doppelganger("summary sub",
@@ -140,6 +146,12 @@ test_that("graphical snapshot tests", {
                               plot_DRTResults(data.frame(1:5, NA)))
   vdiffr::expect_doppelganger("infinities",
                               plot_DRTResults(data.frame(c(1, Inf, 2, 3), Inf)))
+  vdiffr::expect_doppelganger("issue 1804",
+                              plot_DRTResults(df, preheat = c(10, 1, 1, 2, 2),
+                                              boxplot = TRUE))
+  vdiffr::expect_doppelganger("issue 1806",
+                              plot_DRTResults(df, preheat = c(1, 1, 2, 2, 2),
+                                              summary = "mean"))
   })
 })
 
@@ -159,4 +171,9 @@ test_that("regression tests", {
   expect_silent(plot_DRTResults(list(data.frame(5, 1), data.frame(2, 3))))
   expect_silent(plot_DRTResults(list(data.frame(de = 5, err = 1),
                                      data.frame(de = 2, err = 3, other = 4))))
+
+  ## issue 1869
+  expect_silent(plot_DRTResults(df, mtext = NA_character_))
+  expect_silent(plot_DRTResults(df, summary = "mean", summary.pos = "sub",
+                                mtext = NA_character_))
 })

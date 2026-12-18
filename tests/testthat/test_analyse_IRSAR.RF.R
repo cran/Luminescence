@@ -20,8 +20,6 @@ test_that("input validation", {
                "'method' should be one of 'FIT', 'SLIDE', 'VSLIDE' or 'NONE'")
   expect_error(analyse_IRSAR.RF(IRSAR.RF.Data, method_control = 3),
                "'method_control' should be of class 'list'")
-  expect_warning(expect_null(analyse_IRSAR.RF(list())),
-                 "Nothing was merged as the object list was found to be empty")
 
   ## sequence_structure
   expect_error(analyse_IRSAR.RF(IRSAR.RF.Data, sequence_structure = FALSE),
@@ -98,13 +96,18 @@ test_that("input validation", {
   expect_error(analyse_IRSAR.RF(IRSAR.RF.Data, method = "VSLIDE",
                                 method_control = list(vslide_range = FALSE)),
                  "'vslide_range' in 'method_control' should be of class")
-
+  expect_error(analyse_IRSAR.RF(IRSAR.RF.Data, method = "VSLIDE",
+                                method_control = list(vslide_range = integer(0))),
+               "'vslide_range' in 'method_control' should be of class")
+  expect_error(analyse_IRSAR.RF(IRSAR.RF.Data, method = "VSLIDE",
+                                method_control = list(vslide_range = 1:4)),
+               "'vslide_range' in 'method_control' should be of class")
+  expect_error(analyse_IRSAR.RF(IRSAR.RF.Data, method = "VSLIDE",
+                                method_control = list(vslide_range = NA_real_)),
+               "'vslide_range' in 'method_control' cannot contain NA values")
   expect_error(analyse_IRSAR.RF(IRSAR.RF.Data, method = "VSLIDE",
                                 method_control = list(vslide_range = "error")),
                  "'vslide_range' in 'method_control' should be either 'auto'")
-  expect_warning(analyse_IRSAR.RF(IRSAR.RF.Data, method = "VSLIDE",
-                                  method_control = list(vslide_range = 1:4)),
-                 "'vslide_range' in 'method_control' has more than 2 elements")
   expect_error(analyse_IRSAR.RF(IRSAR.RF.Data, method = "SLIDE",
                                 method_control = list(vslide_range = c(0, 1e7))),
                "[:::src_analyse_IRSAR_SRS()] 'vslide_range' exceeded maximum size (1e+07)",
@@ -118,6 +121,10 @@ test_that("input validation", {
                                   method_control = list(num_slide_windows = 20)),
                  "should be between 1 and 10, reset to 10")
   })
+
+  ## test parameters
+  expect_error(analyse_IRSAR.RF(IRSAR.RF.Data, test_parameters = 4),
+               "'test_parameters' should be of class 'list'")
 })
 
 test_that("snapshot tests", {
@@ -182,6 +189,10 @@ test_that("graphical snapshot tests", {
                                                pt.cex = 1.5,
                                                n.MC = 10,
                                                txtProgressBar = FALSE))
+  vdiffr::expect_doppelganger("show fit",
+                              analyse_IRSAR.RF(IRSAR.RF.Data,
+                                               method_control = list(show_fit = TRUE),
+                                               n.MC = 10))
   })
 })
 
@@ -206,6 +217,9 @@ test_that("test support for IR-RF data", {
 test_that("test edge cases", {
   testthat::skip_on_cran()
 
+  expect_message(expect_null(analyse_IRSAR.RF(list())),
+                 "Nothing was merged as the object list was found to be empty")
+
   data(ExampleData.RLum.Analysis, envir = environment())
   RF_nat <- RF_reg <- IRSAR.RF.Data[[2]]
   RF_reg@data[,2] <- runif(length(RF_reg@data[,2]), 0.007557956, 0.05377426 )
@@ -215,14 +229,6 @@ test_that("test edge cases", {
   object <- set_RLum("RLum.Analysis", records = list(RF_nat, RF_reg))
 
   SW({
-  expect_warning(analyse_IRSAR.RF(
-    IRSAR.RF.Data,
-    method = "FIT",
-    plot = TRUE,
-    RF_reg = c(1, 400),
-    txtProgressBar = FALSE),
-    "Threshold exceeded for: 'curves_bounds', see manual for details")
-
   ## issue 1715
   expect_warning(analyse_IRSAR.RF(object, method = "FIT"),
                  "Threshold exceeded for: 'curves_ratio', see manual for")
@@ -338,4 +344,19 @@ test_that("regression tests", {
                                                 txtProgressBar = FALSE,
                                                 plot = FALSE),
                                "Using 1 core ...", fixed = TRUE))
+
+  ## issue 1796
+  expect_silent(analyse_IRSAR.RF(list(IRSAR.RF.Data), method = "SLIDE",
+                                 test_parameters = list(residuals_slope = 1),
+                                 plot = FALSE, verbose = FALSE))
+  expect_silent(analyse_IRSAR.RF(list(IRSAR.RF.Data), method = "SLIDE",
+                                 test_parameters = list(4),
+                                 plot = FALSE, verbose = FALSE))
+
+  ## issue 1802
+  expect_warning(res <- analyse_IRSAR.RF(IRSAR.RF.Data, method = "FIT",
+                                         RF_reg = c(1, 400), plot = TRUE),
+                 "Threshold exceeded for: 'curves_bounds', see manual for")
+  expect_equal(res$data$DE.STATUS,
+               "FAILED")
 })

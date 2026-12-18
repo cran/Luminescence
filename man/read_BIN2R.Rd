@@ -11,7 +11,7 @@ read_BIN2R(
   n.records = NULL,
   zero_data.rm = TRUE,
   duplicated.rm = FALSE,
-  fastForward = FALSE,
+  fastForward = TRUE,
   show.record.number = FALSE,
   txtProgressBar = TRUE,
   forced.VersionNumber = NULL,
@@ -53,10 +53,9 @@ produced BIN/BINX-file. This option compares only predecessor and successor.
 Can be provided as \code{list} if \code{file} is a \code{list}.}
 
 \item{fastForward}{\link{logical} (\emph{with default}):
-if \code{TRUE} for a more efficient data processing only a list of
-\link[=RLum.Analysis-class]{RLum.Analysis}
-objects is returned instead of a \link[=Risoe.BINfileData-class]{Risoe.BINfileData} object.
-Can be provided as \code{list} if \code{file} is a \code{list}.}
+whether a list of \link[=RLum.Analysis-class]{RLum.Analysis} objects is returned
+for a more efficient data processing (\code{TRUE} by default). If \code{FALSE}, a
+\link[=Risoe.BINfileData-class]{Risoe.BINfileData} object is returned.}
 
 \item{show.record.number}{\link{logical} (\emph{with default}):
 shows record number of the imported record, for debugging usage only.
@@ -86,20 +85,24 @@ files to read (used only when \code{file} specifies a path).}
 \item{verbose}{\link{logical} (\emph{with default}):
 enable/disable output to the terminal.}
 
-\item{...}{further arguments that will be passed to the function
-\link{Risoe.BINfileData2RLum.Analysis}. Please note that any matching argument
-automatically sets \code{fastForward = TRUE}}
+\item{...}{further arguments that will be passed to
+\link{Risoe.BINfileData2RLum.Analysis}. \strong{Note:} Any matching
+argument automatically sets \code{fastForward = TRUE}.}
 }
 \value{
-Returns an S4 \link[=Risoe.BINfileData-class]{Risoe.BINfileData} object containing two
-slots:
+If \code{fastForward = TRUE}, a \link{list} of \link[=RLum.Analysis-class]{RLum.Analysis}
+objects is returned (coerced by \link{Risoe.BINfileData2RLum.Analysis}).
+
+If \code{fastForward = FALSE}, a \link[=Risoe.BINfileData-class]{Risoe.BINfileData} object
+containing two slots is returned:
 
 \item{METADATA}{A \link{data.frame} containing all variables stored in the BIN-file.}
 \item{DATA}{A \link{list} containing a numeric \link{vector} of the measured data.
 The ID corresponds to the record ID in METADATA.}
 
-If \code{fastForward = TRUE} an \link[=RLum.Analysis-class]{RLum.Analysis} object is
-returned (coerced by \link{Risoe.BINfileData2RLum.Analysis}).
+\code{NULL} is returned if no records were imported, or if all records were
+removed during import and \code{keep.empty = FALSE}. Otherwise, if no records
+remain, an empty object of the class described above is returned instead.
 
 Results are returned as a list when multiple files are processed or \code{file}
 is a list.
@@ -113,31 +116,38 @@ The binary data file is parsed byte by byte following the data structure
 published in the Appendices of the Analyst manual p. 42.
 
 For the general BIN/BINX-file structure, the reader is referred to the
-Risø website: \url{https://www.fysik.dtu.dk}
+Risø website: \url{https://luminescence.dk/}.
 }
 \note{
 The function works for BIN/BINX-format versions 03, 04, 05, 06, 07 and 08. The
 version number depends on the used Sequence Editor.
+
+TL records in BIN/BINX files produced by a Lexsyg reader may not conform to
+the Risø specification, in that they always set the \code{TOLON}, \code{TOLOFF} and
+\code{TOLDELAY} fields to 0. When this occurs, the following message is emitted:
+"BIN/BINX-file non-conform. TL curve may be wrong". In such cases, results
+should be reviewed carefully, as they may be unreliable. Ideally, analyses
+should be performed with the corresponding XSYG files, which are unaffected
+by this issue.
 }
 \section{Function version}{
- 0.19
+ 0.21
 }
 
 \examples{
-
 file <- system.file("extdata/BINfile_V8.binx", package = "Luminescence")
-temp <- read_BIN2R(file)
+temp <- read_BIN2R(file, fastForward = FALSE)
 temp
 
 } 
 
 \section{How to cite}{
-Kreutzer, S., Fuchs, M.C., Colombo, M., 2026. read_BIN2R(): Import Risø BIN/BINX-files into R. Function version 0.19. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., Fuchs, M.C., Colombo, M., 2026. read_BIN2R(): Import Risø BIN/BINX-files into R. Function version 0.21. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{
 DTU Nutech, 2016. The Sequence Editor, Users Manual, February, 2016.
-\url{https://www.fysik.dtu.dk}
+\url{https://luminescence.dk/docs/SequenceEditor.pdf}
 }
 \seealso{
 \link{write_R2BIN}, \link[=Risoe.BINfileData-class]{Risoe.BINfileData},

@@ -35,13 +35,15 @@ test_that("input validation", {
                "'object' cannot be an empty data.frame")
   expect_error(analyse_FadingMeasurement(object = iris[, 0]),
                "'object' cannot be an empty data.frame")
+  expect_error(analyse_FadingMeasurement(object = iris[, 4:5]),
+               "'object' should only contain numerical values")
   expect_warning(expect_error(
       analyse_FadingMeasurement(list(fading_data, "test")),
       "No valid records in 'object' left"),
       "2 unsupported records removed")
   expect_error(analyse_FadingMeasurement(cbind(fading_data, fading_data[, 1])),
                "When 'object' is a data.frame, the number of columns must be")
-  expect_error(analyse_FadingMeasurement(data.frame(NA, 1:5, 1:5)),
+  expect_error(analyse_FadingMeasurement(data.frame(NA_real_, 1:5, 1:5)),
                "After NA removal, nothing is left from the data set")
   expect_error(analyse_FadingMeasurement(data.frame(1:3, 1:3, -1:1 + 0.1)),
                "'object' cannot contain negative irradiation times")
@@ -54,6 +56,12 @@ test_that("input validation", {
                                          structure = c("Lx", "Tx")),
                "The number of Lx curves (3) differs from the number of Tx curves (2)",
                fixed = TRUE)
+  expect_error(analyse_FadingMeasurement(object, signal_integral = 1:2,
+                                         background_integral = 10:30,
+                                         structure = c("Lx", "Tx", "lx")),
+               "'structure' should be of class 'character' and have length 1 or 2")
+  expect_error(analyse_FadingMeasurement(object, verbose = NA),
+               "'verbose' should be a single logical value")
 
   ## check various for t_star
   ## stop t_star
@@ -107,21 +115,12 @@ test_that("check functionality", {
     n.MC = 10), class = "RLum.Results")
 
   ## deprecated arguments
-  expect_warning(analyse_FadingMeasurement(
+  expect_error(analyse_FadingMeasurement(
       object,
       signal.integral = 1:2,
       background.integral = 10:40,
       verbose = FALSE,
       n.MC = 10),
-      "deprecated in v1.2.0, use 'signal_integral' and 'background_integral'")
-  expect_warning(expect_error(analyse_FadingMeasurement(
-      object,
-      signal.integral = 1:2,
-      background.integral = 10:40,
-      integral_input = "measurement",
-      verbose = FALSE,
-      n.MC = 10),
-      "'integral_input' is not supported with old argument names"),
       "deprecated in v1.2.0, use 'signal_integral' and 'background_integral'")
 })
 
@@ -203,8 +202,16 @@ test_that("test BIN file while fading data", {
   expect_message(expect_null(
       analyse_FadingMeasurement(d2, signal_integral = 1:2,
                                 background_integral = 10:30,
-                                structure = c("Lx", "Tx", "Lx"))),
+                                structure = c("Lx", "error"))),
       "Error: 'structure' can only be 'Lx' or c('Lx', 'Tx'), NULL returned",
+      fixed = TRUE)
+  expect_message(expect_null(
+      analyse_FadingMeasurement(object, structure = NA_character_)),
+      "'structure' can only be 'Lx' or c('Lx', 'Tx'), NULL returned",
+      fixed = TRUE)
+  expect_message(expect_null(
+      analyse_FadingMeasurement(object, structure = rep(NA_character_, 2))),
+      "'structure' can only be 'Lx' or c('Lx', 'Tx'), NULL returned",
       fixed = TRUE)
 
   ## integral_input
@@ -297,6 +304,16 @@ test_that("regression tests", {
   expect_warning(expect_error(analyse_FadingMeasurement(input),
                               "No valid records in 'object' left"),
                  "53 unsupported records removed")
+
+  ## issue 1894
+  df <- data.frame(LxTx = c(1.0, 0.8, 0.4),
+                   LxTxError = c(0.01, 0.01, 0.01),
+                   timeSinceIrr = c(0, 1000, 5000))
+  expect_s4_class(res <- analyse_FadingMeasurement(df, n.MC = 10, plot = FALSE,
+                                                   verbose = FALSE),
+                  "RLum.Results")
+  res@data$fading_results$UID <- NULL
+  expect_true(all(is.na(res$fading_results)))
 })
 
 test_that("graphical snapshot tests", {

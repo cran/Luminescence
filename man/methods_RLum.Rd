@@ -3,188 +3,68 @@
 \name{methods_RLum}
 \alias{methods_RLum}
 \alias{plot.list}
-\alias{plot.RLum.Results}
-\alias{plot.RLum.Analysis}
-\alias{plot.RLum.Data.Curve}
-\alias{plot.RLum.Data.Spectrum}
-\alias{plot.RLum.Data.Image}
+\alias{plot.RLum}
 \alias{plot.Risoe.BINfileData}
-\alias{hist.RLum.Results}
-\alias{hist.RLum.Data.Image}
-\alias{hist.RLum.Data.Curve}
-\alias{hist.RLum.Analysis}
-\alias{summary.RLum.Results}
-\alias{summary.RLum.Analysis}
-\alias{summary.RLum.Data.Image}
-\alias{summary.RLum.Data.Curve}
 \alias{subset.Risoe.BINfileData}
 \alias{subset.RLum.Analysis}
-\alias{bin}
-\alias{bin.RLum.Data.Curve}
-\alias{bin.RLum.Data.Spectrum}
-\alias{length.RLum.Results}
-\alias{length.RLum.Analysis}
-\alias{length.RLum.Data.Curve}
-\alias{length.Risoe.BINfileData}
-\alias{dim.RLum.Data.Curve}
-\alias{dim.RLum.Data.Spectrum}
 \alias{rep.RLum}
-\alias{names.RLum.Data.Curve}
-\alias{names.RLum.Data.Spectrum}
-\alias{names.RLum.Data.Image}
-\alias{names.RLum.Analysis}
-\alias{names.RLum.Results}
-\alias{names.Risoe.BINfileData}
 \alias{row.names.RLum.Data.Spectrum}
-\alias{as.data.frame.RLum.Data.Curve}
-\alias{as.data.frame.RLum.Data.Spectrum}
+\alias{as.data.frame.RLum.Data}
 \alias{as.data.frame.Risoe.BINfileData}
-\alias{as.list.RLum.Results}
-\alias{as.list.RLum.Data.Curve}
-\alias{as.list.RLum.Data.Image}
-\alias{as.list.RLum.Data.Spectrum}
-\alias{as.list.RLum.Analysis}
-\alias{as.matrix.RLum.Data.Curve}
-\alias{as.matrix.RLum.Data.Spectrum}
-\alias{as.matrix.RLum.Data.Image}
+\alias{as.list.RLum}
+\alias{as.matrix.RLum.Data}
 \alias{merge.RLum}
 \alias{unlist.RLum.Analysis}
-\alias{+.RLum.Data.Curve}
-\alias{+.RLum.Data.Spectrum}
-\alias{-.RLum.Data.Curve}
-\alias{-.RLum.Data.Spectrum}
-\alias{*.RLum.Data.Curve}
-\alias{*.RLum.Data.Spectrum}
-\alias{/.RLum.Data.Curve}
-\alias{/.RLum.Data.Spectrum}
-\alias{[.RLum.Data.Curve}
-\alias{[.RLum.Data.Spectrum}
-\alias{[.RLum.Data.Image}
+\alias{+.RLum.Data}
+\alias{-.RLum.Data}
+\alias{*.RLum.Data}
+\alias{/.RLum.Data}
+\alias{[.RLum.Data}
 \alias{[.RLum.Analysis}
 \alias{[.RLum.Results}
 \alias{[<-.RLum.Data.Curve}
 \alias{[[.RLum.Analysis}
 \alias{[[.RLum.Results}
-\alias{$.RLum.Data.Curve}
+\alias{$.RLum.Data}
 \alias{$.RLum.Analysis}
 \alias{$.RLum.Results}
-\title{methods_RLum}
+\title{Methods for S3-generics implemented for the package 'Luminescence'.}
 \usage{
 \method{plot}{list}(x, y, ...)
 
-\method{plot}{RLum.Results}(x, y, ...)
-
-\method{plot}{RLum.Analysis}(x, y, ...)
-
-\method{plot}{RLum.Data.Curve}(x, y, ...)
-
-\method{plot}{RLum.Data.Spectrum}(x, y, ...)
-
-\method{plot}{RLum.Data.Image}(x, y, ...)
+\method{plot}{RLum}(x, y, ...)
 
 \method{plot}{Risoe.BINfileData}(x, y, ...)
-
-\method{hist}{RLum.Results}(x, ...)
-
-\method{hist}{RLum.Data.Image}(x, ...)
-
-\method{hist}{RLum.Data.Curve}(x, ...)
-
-\method{hist}{RLum.Analysis}(x, ...)
-
-\method{summary}{RLum.Results}(object, ...)
-
-\method{summary}{RLum.Analysis}(object, ...)
-
-\method{summary}{RLum.Data.Image}(object, ...)
-
-\method{summary}{RLum.Data.Curve}(object, ...)
 
 \method{subset}{Risoe.BINfileData}(x, subset, records.rm = TRUE, ...)
 
 \method{subset}{RLum.Analysis}(x, subset = NULL, ...)
 
-bin(x, ...)
-
-\method{bin}{RLum.Data.Curve}(x, bin_size = 2, ...)
-
-\method{bin}{RLum.Data.Spectrum}(x, bin_size.row = 1, bin_size.col = 1, ...)
-
-\method{length}{RLum.Results}(x, ...)
-
-\method{length}{RLum.Analysis}(x, ...)
-
-\method{length}{RLum.Data.Curve}(x, ...)
-
-\method{length}{Risoe.BINfileData}(x, ...)
-
-\method{dim}{RLum.Data.Curve}(x)
-
-\method{dim}{RLum.Data.Spectrum}(x)
-
 \method{rep}{RLum}(x, ...)
-
-\method{names}{RLum.Data.Curve}(x, ...)
-
-\method{names}{RLum.Data.Spectrum}(x, ...)
-
-\method{names}{RLum.Data.Image}(x, ...)
-
-\method{names}{RLum.Analysis}(x, ...)
-
-\method{names}{RLum.Results}(x, ...)
-
-\method{names}{Risoe.BINfileData}(x)
 
 \method{row.names}{RLum.Data.Spectrum}(x, ...)
 
-\method{as.data.frame}{RLum.Data.Curve}(x, row.names = NULL, optional = FALSE, ...)
-
-\method{as.data.frame}{RLum.Data.Spectrum}(x, row.names = NULL, optional = FALSE, ...)
+\method{as.data.frame}{RLum.Data}(x, row.names = NULL, optional = FALSE, ...)
 
 \method{as.data.frame}{Risoe.BINfileData}(x, row.names = NULL, optional = FALSE, ...)
 
-\method{as.list}{RLum.Results}(x, ...)
+\method{as.list}{RLum}(x, ...)
 
-\method{as.list}{RLum.Data.Curve}(x, ...)
-
-\method{as.list}{RLum.Data.Image}(x, ...)
-
-\method{as.list}{RLum.Data.Spectrum}(x, ...)
-
-\method{as.list}{RLum.Analysis}(x, ...)
-
-\method{as.matrix}{RLum.Data.Curve}(x, ...)
-
-\method{as.matrix}{RLum.Data.Spectrum}(x, ...)
-
-\method{as.matrix}{RLum.Data.Image}(x, ...)
+\method{as.matrix}{RLum.Data}(x, ...)
 
 \method{merge}{RLum}(x, y, ...)
 
 \method{unlist}{RLum.Analysis}(x, recursive = TRUE, ...)
 
-\method{+}{RLum.Data.Curve}(x, y)
+\method{+}{RLum.Data}(x, y)
 
-\method{+}{RLum.Data.Spectrum}(x, y)
+\method{-}{RLum.Data}(x, y)
 
-\method{-}{RLum.Data.Curve}(x, y)
+\method{*}{RLum.Data}(x, y)
 
-\method{-}{RLum.Data.Spectrum}(x, y)
+\method{/}{RLum.Data}(x, y)
 
-\method{*}{RLum.Data.Curve}(x, y)
-
-\method{*}{RLum.Data.Spectrum}(x, y)
-
-\method{/}{RLum.Data.Curve}(x, y)
-
-\method{/}{RLum.Data.Spectrum}(x, y)
-
-\method{[}{RLum.Data.Curve}(x, y, z, drop = TRUE)
-
-\method{[}{RLum.Data.Spectrum}(x, y, z, drop = TRUE)
-
-\method{[}{RLum.Data.Image}(x, y, z, drop = TRUE)
+\method{[}{RLum.Data}(x, y, z, drop = TRUE)
 
 \method{[}{RLum.Analysis}(x, i, drop = FALSE)
 
@@ -196,7 +76,7 @@ bin(x, ...)
 
 \method{[[}{RLum.Results}(x, i)
 
-\method{$}{RLum.Data.Curve}(x, i)
+\method{$}{RLum.Data}(x, i)
 
 \method{$}{RLum.Analysis}(x, i)
 
@@ -210,9 +90,6 @@ input object}
 the row index of the matrix, data.frame}
 
 \item{...}{further arguments that can be passed to the method}
-
-\item{object}{\link[=RLum-class]{RLum} (\strong{required}):
-input object}
 
 \item{subset}{\verb{[subset]} \link{expression} (\strong{required}):
 logical expression indicating elements or rows to keep, this function works
@@ -250,11 +127,10 @@ column of the data matrix in the \link[=RLum.Data.Curve-class]{RLum.Data.Curve} 
 numeric value which replace the value in the \link[=RLum.Data.Curve-class]{RLum.Data.Curve} object}
 }
 \description{
-Methods for S3-generics implemented for the package 'Luminescence'.
 This document summarises all implemented S3-generics. The name of the function
 is given before the first dot, after the dot the name of the object that is
-supported by this method is given, e.g. \code{plot.RLum.Data.Curve} can be called
-by \code{plot(object, ...)}, where \code{object} is the \code{RLum.Data.Curve} object.
+supported by this method is given, e.g. \code{plot.RLum()} can be called
+by \code{plot(object, ...)}, where \code{object} is an \code{RLum} object.
 }
 \details{
 The term S3-generics sounds complicated, however, it just means that something
@@ -269,19 +145,16 @@ package \code{'Luminescence'}. For examples see the example section.
 surrogates for existing functions in the package.
 }
 \examples{
-
 ##load example data
 data(ExampleData.RLum.Analysis, envir = environment())
 
-
-##combine curve is various ways
+## combine curves in various ways
 curve1 <- IRSAR.RF.Data[[1]]
 curve2 <-  IRSAR.RF.Data[[1]]
 curve1 + curve2
 curve1 - curve2
 curve1 / curve2
 curve1 * curve2
-
 
 ##`$` access curves
 IRSAR.RF.Data$RF

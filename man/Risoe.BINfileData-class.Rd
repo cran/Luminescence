@@ -22,14 +22,14 @@ for each curve.}
 values for internal use only.}
 }
 \description{
-S4 class object for luminescence data in R. The object is produced as output
-of the function \link{read_BIN2R}.
+S4 class object for luminescence data in R. The object is produced as
+output of \link{read_BIN2R} (with argument \code{fastForward = FALSE}).
 }
 \section{Methods (by generic)}{
 \itemize{
-\item \code{set_Risoe.BINfileData(ANY)}: A \link[=Risoe.BINfileData-class]{Risoe.BINfileData} object is normally produced as output of the
-function \link{read_BIN2R}. This construction method is intended for internal
-usage only.
+\item \code{set_Risoe.BINfileData(ANY)}: A \link[=Risoe.BINfileData-class]{Risoe.BINfileData} object is normally produced as
+output of the function \link{read_BIN2R} (with argument
+\code{fastForward = FALSE}). This constructor is intended for internal use only.
 
 }}
 \section{Slots}{
@@ -237,13 +237,12 @@ The representation in R is a nested \link{list}.
 }
 
 \examples{
-
 showClass("Risoe.BINfileData")
 
 } 
 
 \section{How to cite}{
-Kreutzer, S., 2026. Risoe.BINfileData-class(): Class 'Risoe.BINfileData'. Function version 0.4.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., 2026. Risoe.BINfileData-class(): Class 'Risoe.BINfileData'. Function version 0.4.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{

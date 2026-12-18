@@ -79,7 +79,6 @@
 #' object is of type [Luminescence::RLum.Analysis-class] this arguments can be provided as a [list].
 #'
 #' @return
-#'
 #' -----------------------------------\cr
 #' `[ NUMERICAL OUTPUT ]`\cr
 #' -----------------------------------\cr
@@ -123,7 +122,6 @@
 #'
 #' You should be suspicious if D differs largely from 2.
 #'
-#'
 #' ------------------------\cr
 #' `[ PLOT OUTPUT ]`\cr
 #' ------------------------\cr
@@ -144,7 +142,7 @@
 #' Radiation Measurements 41, 886-891. \doi{10.1016/j.radmeas.2006.05.016}\cr
 #'
 #' Durbin, J., Watson, G.S., 1950. Testing for Serial Correlation in Least Squares Regression: I.
-#' Biometrika 37, 409-21. doi:10.2307/2332391
+#' Biometrika 37, 409-21. \doi{10.2307/2332391}
 #'
 #' **Further reading**
 #'
@@ -155,7 +153,6 @@
 #' Journal of Global Optimization 11, 341–359.
 #'
 #'@examples
-#'
 #'##load example data
 #'data(ExampleData.TR_OSL, envir = environment())
 #'
@@ -278,10 +275,11 @@ fit_OSLLifeTimes <- function(
     .throw_error("'object' should have at least two columns")
   }
   df <- object[, 1:2]
+  .validate_numeric_columns(df, name = "'object'")
 
   ##remove NA values, whatever it is worth for
   if (anyNA(df)) {
-    df <- na.exclude(df)
+    df <- stats::na.exclude(df)
     .throw_warning("NA values detected and removed from dataset")
   }
 
@@ -502,7 +500,7 @@ fit_OSLLifeTimes <- function(
         }
 
         start_parameters <- start$optim$bestmem
-        break()
+        break
       }
 
       ##update objects
@@ -612,7 +610,9 @@ if(verbose){
   if (!inherits(fit, 'try-error')) {
     cat("(2) Fitting results (sorted by ascending tau)\n")
     cat("-------------------------------------------------------------------------\n")
-    print(summary_matrix)
+    summary_matrix_rounded <- cbind(round(summary_matrix[, 1:2], 3),
+                                    signif(summary_matrix[, 3:4], 4))
+    print(summary_matrix_rounded)
     cat("-------------------------------------------------------------------------\n")
 
   }else{

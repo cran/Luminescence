@@ -26,7 +26,7 @@ test_that("input validation", {
 
   df[[8]] <- "error"
   expect_error(convert_Concentration2DoseRate(df),
-               "Each element of 'object' other than the first should be of class")
+               "All columns of 'object' other than the first should only contain")
   df[[8]] <- 9999
   expect_error(convert_Concentration2DoseRate(df),
                "No attenuation data available for the grain size provided")
@@ -36,13 +36,9 @@ test_that("input validation", {
   colnames(df)[8] <- "error"
   expect_error(convert_Concentration2DoseRate(df),
                "'object' should contain a 'GrainSize' column")
-})
-
-test_that("deprecated argument", {
-  testthat::skip_on_cran()
 
   ## deprecated argument
-  expect_warning(convert_Concentration2DoseRate(input = df),
+  expect_error(convert_Concentration2DoseRate(input = df),
                  "'input' was deprecated in v1.2.0, use 'object' instead")
 })
 

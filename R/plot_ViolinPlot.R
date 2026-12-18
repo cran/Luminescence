@@ -57,6 +57,8 @@
 #' @author
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
 #'
+#' @seealso [stats::density], [plot], [boxplot], [rug], [Luminescence::calc_Statistics]
+#'
 #' @references
 #' Daniel Adler (2025). vioplot: violin plot.
 #' R package version 0.5.1 http://CRAN.R-project.org/package=vioplot
@@ -66,10 +68,7 @@
 #'
 #' Wickham. H (2009). ggplot2: elegant graphics for data analysis. Springer New York.
 #'
-#' @seealso [stats::density], [plot], [boxplot], [rug], [Luminescence::calc_Statistics]
-#'
 #' @examples
-#'
 #' ## read example data set
 #' data(ExampleData.DeValues, envir = environment())
 #' ExampleData.DeValues <- convert_Second2Gray(ExampleData.DeValues$BT998,
@@ -108,7 +107,7 @@ plot_ViolinPlot <- function(
   .validate_class(data, "numeric", name = "All elements of 'data'")
 
   ## remove NA values
-  data <- na.exclude(data)
+  data <- stats::na.exclude(data)
   if (length(attr(data, "na.action")) > 0) {
     .throw_warning(length(attr(data, "na.action")), " NA values removed")
   }
@@ -125,7 +124,7 @@ plot_ViolinPlot <- function(
   ##density for the violin
   if(length(data)>1){
     density <-
-      density(x = data,
+      stats::density(data,
               bw = list(...)$bw %||% "nrd0")
   }else{
     density <- NULL
@@ -161,7 +160,7 @@ plot_ViolinPlot <- function(
     mtext = ifelse(is.sub, stat.text, ""),
     cex = 1
   ), val = list(...))
-
+  .validate_class(plot.settings$mtext, "character", length = 1, name = "'mtext'")
 
   # Plot ----------------------------------------------------------------------------------------
 

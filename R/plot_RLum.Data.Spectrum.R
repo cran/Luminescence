@@ -1,4 +1,4 @@
-#' @title Plot function for an RLum.Data.Spectrum S4 class object
+#' @title Plot function for an `RLum.Data.Spectrum` S4 class object
 #'
 #' @description
 #' The function provides a standardised plot output for spectrum data of an
@@ -7,21 +7,23 @@
 #' access to all plot parameters. If this is wanted, standard R plot
 #' functionality should be used instead.
 #'
-#' **Matrix structure** \cr (cf. [Luminescence::RLum.Data.Spectrum-class])
+#' @section Matrix structure:
+#'
+#' See also [Luminescence::RLum.Data.Spectrum-class]:
 #'
 #' - `rows` (x-values): wavelengths/channels (`xlim`, `xlab`)
 #' - `columns` (y-values): time/temperature (`ylim`, `ylab`)
 #' - `cells` (z-values): count values (`zlim`, `zlab`)
 #'
-#' *Note: This nomenclature is valid for all plot types of this function!*
+#' **Note:** This nomenclature is valid for all plot types of this function.
 #'
-#' **Nomenclature for value limiting**
+#' @section Nomenclature for value limiting:
 #'
 #' - `xlim`: Limits values along the wavelength axis
 #' - `ylim`: Limits values along the time/temperature axis
 #' - `zlim`: Limits values along the count value axis
 #'
-#' **Details on the plot functions**
+#' @section Details on the plot functions:
 #'
 #' Spectrum is visualised as 3D or 2D plot. Both plot types are based on
 #' internal R plot functions.
@@ -87,18 +89,11 @@
 #' `box`, `pch`, `type` (`"single"`, `"multiple.lines"`, `"interactive"`),
 #' `col`, `border`, `lwd`, `bty`, `showscale` (`"interactive"`, `"image"`)
 #' `contour`, `contour.col` (`"image"`), `labcex` (`"image"`, `"contour"`),
-#' `n_breaks` (`"image"`), `legend` (`TRUE`/`FALSE`), `legend.text` (`"multiple.lines"`), 
+#' `n_breaks` (`"image"`), `legend` (`TRUE`/`FALSE`), `legend.text` (`"multiple.lines"`),
 #' `legend.pos` (`"image"`), `legend.horiz` (`TRUE`/`FALSE` | `"image"`)
 #'
-#' @param object [Luminescence::RLum.Data.Spectrum-class] or [matrix] (**required**):
-#' S4 object of class [Luminescence::RLum.Data.Spectrum-class] or a `matrix` containing count
-#' values of the spectrum.\cr
-#' Please note that in case of a matrix row names and col names are set
-#' automatically if not provided.
-#'
-#' @param par.local [logical] (*with default*):
-#' use local graphical parameters for plotting, e.g. the plot is shown in one
-#' column and one row. If `par.local = FALSE` global parameters are inherited.
+#' @param object [Luminescence::RLum.Data.Spectrum-class] (**required**):
+#' S4 object of class [Luminescence::RLum.Data.Spectrum-class].
 #'
 #' @param plot.type [character] (*with default*):
 #' for a 3D-plot use `"persp"` or `"interactive"`; for a 2D-plot you can use
@@ -123,7 +118,7 @@
 #' channels used for background subtraction. If the number of channels is
 #' identical between the signal and background spectra, a channel-wise
 #' subtraction is performed; otherwise this number is used to select channels
-#' for calculating the *arithmetic mean*  If a spectrum is provided via
+#' for calculating the *arithmetic mean*. If a spectrum is provided via
 #' `bg.spectrum`, this argument only works on the background spectrum.
 #'
 #' **Note:** Background subtraction is applied prior to channel binning!
@@ -138,9 +133,9 @@
 #' e.g. `bin.cols = 2` two channels are summed up.
 #' Binning is applied after the background subtraction.
 #'
-#' @param norm [logical], [character] (*optional*):
+#' @param norm [logical] or [character] (*optional*):
 #' if logical, whether curve normalisation should occur (`FALSE` by default);
-#' alternatively, one of the values detailed in [Luminescence::plot_RLum.Data.Curve].
+#' alternatively, one of the values detailed in [Luminescence::plot_RLum,RLum.Data.Curve-method].
 #' The normalisation is applied after binning.
 #'
 #' @param rug [logical] (*with default*):
@@ -157,13 +152,18 @@
 #' is used to perform the conversion.
 #'
 #' **Note:** Besides being used in setting the axis, with this option the
-#' the spectrum is recalculated in terms of intensity, see details.
+#' spectrum is recalculated in terms of intensity, see details.
 #'
 #' @param plot [logical] (*with default*): enable/disable the plot output. If
 #' the plot output is disabled, the [matrix] used for the plotting and the
 #' calculated colour values (as attributes) are returned. This way, the
 #' (binned, transformed etc.) output can be used in other functions and
 #' packages, such as plotting with the package `'plot3D'`.
+#'
+#' @param par.local [logical] (*with default*):
+#' whether local graphical parameters should be used for plotting. If `TRUE`
+#' (default), the plot is shown in one column and one row; otherwise, global
+#' parameters set via `par()` are inherited.
 #'
 #' @param ... further arguments and graphical parameters that will be passed
 #' to the `plot` function.
@@ -173,9 +173,10 @@
 #' useful attributes such as `colour` and `pmat` (the transpose matrix from
 #' [graphics::persp]).
 #'
-#' @note Not all additional arguments (`...`) will be passed similarly!
+#' @note
+#' Not all additional arguments (`...`) will be forwarded in the same way.
 #'
-#' @section Function version: 0.6.18
+#' @section Function version: 0.7.0
 #'
 #' @author
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
@@ -187,72 +188,64 @@
 #' @keywords aplot
 #'
 #' @examples
-#'
-#' ##load example data
+#' ## load example data
 #' data(ExampleData.XSYG, envir = environment())
 #'
-#' ##(1)plot simple spectrum (2D) - image
-#' plot_RLum.Data.Spectrum(
+#' ## (1)plot simple spectrum (2D) - image
+#' plot_RLum(
 #'  TL.Spectrum,
-#'  plot.type="image",
-#'  xlim = c(310,750),
-#'  ylim = c(0,300),
-#'  bin.rows=10,
+#'  plot.type = "image",
+#'  xlim = c(310, 750),
+#'  ylim = c(0, 300),
+#'  bin.rows = 10,
 #'  bin.cols = 1)
 #'
-#' ##(2) plot spectrum (3D)
-#' plot_RLum.Data.Spectrum(
+#' ## (2) plot spectrum (3D)
+#' plot_RLum(
 #'   TL.Spectrum,
-#'   plot.type="persp",
-#'   xlim = c(310,750),
-#'   ylim = c(0,100),
-#'   bin.rows=10,
+#'   plot.type = "persp",
+#'   xlim = c(310, 750),
+#'   ylim = c(0, 100),
+#'   bin.rows = 10,
 #'   bin.cols = 1)
 #'
-#'##(3) plot spectrum on energy axis
-#'##please note the background subtraction
-#'plot_RLum.Data.Spectrum(TL.Spectrum,
-#' plot.type="persp",
-#' ylim = c(0,200),
-#' bin.rows=10,
-#' bg.channels = 10,
-#' bin.cols = 1,
-#' xaxis.energy = TRUE)
+#' ## (3) plot spectrum on energy axis
+#' ## please note the background subtraction
+#' plot_RLum(TL.Spectrum,
+#'   plot.type = "persp",
+#'   ylim = c(0, 200),
+#'   bin.rows = 10,
+#'   bg.channels = 10,
+#'   bin.cols = 1,
+#'   xaxis.energy = TRUE)
 #'
-#' ##(4) plot multiple lines (2D) - multiple.lines (with ylim)
-#' plot_RLum.Data.Spectrum(
+#' ## (4) plot multiple lines (2D) - multiple.lines (with ylim)
+#' plot_RLum(
 #'  TL.Spectrum,
-#'  plot.type="multiple.lines",
-#'  xlim = c(310,750),
-#'  ylim = c(0,100),
-#'  bin.rows=10,
+#'  plot.type = "multiple.lines",
+#'  xlim = c(310, 750),
+#'  ylim = c(0, 100),
+#'  bin.rows = 10,
 #'  bin.cols = 1)
 #'
 #' \dontrun{
-#'  ##(4) interactive plot using the package plotly ("surface")
-#'  plot_RLum.Data.Spectrum(TL.Spectrum, plot.type="interactive",
-#'  xlim = c(310,750), ylim = c(0,300), bin.rows=10,
-#'  bin.cols = 1)
+#' ## (5) interactive plot using the package plotly ("surface")
+#' plot_RLum(TL.Spectrum, plot.type = "interactive",
+#'   xlim = c(310, 750), ylim = c(0, 300), bin.rows = 10, bin.cols = 1)
 #'
-#'  ##(5) interactive plot using the package plotly ("contour")
-#'  plot_RLum.Data.Spectrum(TL.Spectrum, plot.type="interactive",
-#'  xlim = c(310,750), ylim = c(0,300), bin.rows=10,
-#'  bin.cols = 1,
-#'  type = "contour",
-#'  showscale = TRUE)
+#' ## (6) interactive plot using the package plotly ("contour")
+#' plot_RLum(TL.Spectrum, plot.type = "interactive",
+#'   xlim = c(310, 750), ylim = c(0, 300), bin.rows = 10, bin.cols = 1,
+#'   type = "contour", showscale = TRUE)
 #'
-#'  ##(6) interactive plot using the package plotly ("heatmap")
-#'  plot_RLum.Data.Spectrum(TL.Spectrum, plot.type="interactive",
-#'  xlim = c(310,750), ylim = c(0,300), bin.rows=10,
-#'  bin.cols = 1,
-#'  type = "heatmap",
-#'  showscale = TRUE)
+#' ## (7) interactive plot using the package plotly ("heatmap")
+#' plot_RLum(TL.Spectrum, plot.type = "interactive",
+#'   xlim = c(310, 750), ylim = c(0, 300), bin.rows = 10, bin.cols = 1,
+#'   type = "heatmap", showscale = TRUE)
 #' }
 #'
-#' @export
-plot_RLum.Data.Spectrum <- function(
+setMethod("plot_RLum", signature = "RLum.Data.Spectrum", function(
   object,
-  par.local = TRUE,
   plot.type = c("contour", "persp", "single", "multiple.lines",
                 "image", "transect", "interactive"),
   optical.wavelength.colours = TRUE,
@@ -265,27 +258,13 @@ plot_RLum.Data.Spectrum <- function(
   limit_counts = NULL,
   xaxis.energy = FALSE,
   plot = TRUE,
+  par.local = TRUE,
   ...
 ) {
   .set_function_name("plot_RLum.Data.Spectrum")
   on.exit(.unset_function_name(), add = TRUE)
 
   ## Integrity checks -------------------------------------------------------
-  .validate_class(object, c("RLum.Data.Spectrum", "matrix"))
-
-  if (inherits(object, "matrix")) {
-    if (is.null(colnames(object))) {
-      colnames(object) <- seq_len(ncol(object))
-    }
-    if (is.null(rownames(object))) {
-      rownames(object) <- seq_len(nrow(object))
-    }
-
-    object <- set_RLum(class = "RLum.Data.Spectrum", data = object)
-    .throw_message("Input has been converted to an 'RLum.Data.Spectrum' ",
-                   "object using set_RLum()", error = FALSE)
-  }
-
   if (length(object@data) < 2) {
     .throw_error("'object' contains no data")
   }
@@ -559,7 +538,7 @@ plot_RLum.Data.Spectrum <- function(
 
   ##check for zlim
   zlim <- extraArgs$zlim %||% range(temp.xyz, na.rm = TRUE)
-  .validate_class(zlim, "numeric", length = 2)
+  .validate_class(zlim, c("numeric", "integer"), length = 2)
 
   # set colour values --------------------------------------------------------
   if (is.null(extraArgs$col) || plot.type %in% c("single", "multiple.lines")) {
@@ -667,10 +646,10 @@ plot_RLum.Data.Spectrum <- function(
 
     ## recover the matrix matrixStats returns a vector
     temp.xyz <- matrix(
-      data = temp.xyz, 
-      nrow = 1, 
+      data = temp.xyz,
+      nrow = 1,
       dimnames = list(
-        paste(range(xlim), collapse = ":"), 
+        paste(range(xlim), collapse = ":"),
         names(temp.xyz)))
   }
 
@@ -747,7 +726,7 @@ if(plot){
       m <- (tick_start$y[2] - tick_start$y[1]) / (tick_start$x[2]  - tick_start$x[1])
       m <- atan(m) * 360 / (2 * pi)
 
-      segments(tick_start$x, tick_start$y, tick_end$x, tick_end$y)
+      graphics::segments(tick_start$x, tick_start$y, tick_end$x, tick_end$y)
       text(
         tick_end$x,
         tick_end$y,
@@ -773,7 +752,7 @@ if(plot){
       tick_start <- grDevices::trans3d(min(x_axis), py_axis, min(z_axis), pmat)
       tick_end <- grDevices::trans3d(
         min(x_axis) - max(x_axis) * 0.025, py_axis, min(z_axis), pmat)
-      segments(tick_start$x, tick_start$y, tick_end$x, tick_end$y)
+      graphics::segments(tick_start$x, tick_start$y, tick_end$x, tick_end$y)
 
       ## calculate slope angle for xlab and ticks
       m <- (tick_start$y[2] - tick_start$y[1]) / (tick_start$x[2]  - tick_start$x[1])
@@ -804,7 +783,7 @@ if(plot){
       tick_start <- grDevices::trans3d(min(x_axis), max(y_axis), pz_axis, pmat)
       tick_end <- grDevices::trans3d(
         min(x_axis) - max(x_axis) * 0.015, max(y_axis), pz_axis, pmat)
-      segments(tick_start$x, tick_start$y, tick_end$x, tick_end$y)
+      graphics::segments(tick_start$x, tick_start$y, tick_end$x, tick_end$y)
 
       ## calculate slope angle for xlab and ticks
       m <- (tick_start$y[2] - tick_start$y[1]) / (tick_start$x[2]  - tick_start$x[1])
@@ -1114,7 +1093,7 @@ if(plot){
       ## plot lines or plots
       if(add[1]) {
         lines(
-          x = y, 
+          x = y,
           y = temp.xyz,
           col = col,
           type = type,
@@ -1151,4 +1130,4 @@ attr(temp.xyz, "pmat") <- pmat
   if (plot)
     return(invisible(temp.xyz))
   return(temp.xyz)
-}
+})

@@ -81,9 +81,9 @@ optional position coordinates or keyword (e.g. \code{"topright"}) for the
 legend to be plotted.}
 
 \item{par.local}{\link{logical} (\emph{with default}):
-use local graphical parameters for plotting, e.g. the plot is shown in one
-column and one row. If \code{par.local = FALSE}, global parameters are inherited,
-i.e. parameters provided via \code{par()} work.}
+whether local graphical parameters should be used for plotting. If \code{TRUE}
+(default), the plot is shown in one column and one row; otherwise, global
+parameters set via \code{par()} are inherited.}
 
 \item{na.rm}{\link{logical} (\emph{with default}):
 whether \code{NA} values should be removed from the input data before plotting.}
@@ -93,7 +93,7 @@ output (see \link{plot}). Supported are: \code{xlab}, \code{ylab}, \code{xlim}, 
 \code{cex}, \code{pt.cex} (point size), \code{las}, and \code{pch}.}
 }
 \value{
-A plot is returned.
+A plot is produced.
 }
 \description{
 The function provides a standardised plot output for dose recovery test
@@ -117,7 +117,6 @@ commands.
 }
 
 \examples{
-
 ## read example data set and misapply them for this plot type
 data(ExampleData.DeValues, envir = environment())
 
@@ -135,7 +134,7 @@ plot_DRTResults(
 
 ## create and plot two subsets with randomised values
 x.1 <- ExampleData.DeValues$BT998[7:11,]
-x.2 <- ExampleData.DeValues$BT998[7:11,] * c(runif(5, 0.9, 1.1), 1)
+x.2 <- ExampleData.DeValues$BT998[7:11,] * c(stats::runif(5, 0.9, 1.1), 1)
 
 plot_DRTResults(
   list(x.1, x.2),
@@ -195,7 +194,7 @@ plot_DRTResults(
 } 
 
 \section{How to cite}{
-Kreutzer, S., Dietze, M., 2026. plot_DRTResults(): Visualise dose recovery test results. Function version 0.1.18. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., Dietze, M., 2026. plot_DRTResults(): Visualise dose recovery test results. Function version 0.1.18. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{

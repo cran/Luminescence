@@ -27,20 +27,20 @@
 #' The header may contain `key = "value"` pairs, which will be stored in the
 #' `info` slot; incomplete pairs are silently dropped.
 #'
-#' @seealso [Luminescence::RLum.Analysis-class], [Luminescence::RLum.Data.Curve-class],
-#' [Luminescence::analyse_IRSAR.RF]
+#' @section Function version: 0.1.4
 #'
 #' @author
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 #' Marco Colombo, Institute of Geography, Heidelberg University (Germany)\cr
 #'
-#' @section Function version: 0.1.4
-#'
-#' @keywords IO
+#' @seealso [Luminescence::RLum.Analysis-class], [Luminescence::RLum.Data.Curve-class],
+#' [Luminescence::analyse_IRSAR.RF]
 #'
 #' @references
 #' Mittelstraß, D., Kreutzer, S., 2021. Spatially resolved infrared radiofluorescence:
 #' single-grain K-feldspar dating using CCD imaging. Geochronology 3, 299–319. \doi{10.5194/gchron-3-299-2021}
+#'
+#' @keywords IO
 #'
 #' @examples
 #' file <- system.file("extdata", "RF_file.rf", package = "Luminescence")
@@ -90,12 +90,8 @@ read_RF2R <- function(
 
   ## Import -----------------------------------------------------------------
 
-  if (verbose) {
-    cat("\n[read_RF2R()] Importing ...")
-    cat("\n path: ", dirname(file))
-    cat("\n file: ", .shorten_filename(basename(file)))
-    cat("\n")
-  }
+  ## start the import
+  .output_import_message(file, verbose)
 
   ##import the entire file
   temp <- readLines(file, warn = FALSE)

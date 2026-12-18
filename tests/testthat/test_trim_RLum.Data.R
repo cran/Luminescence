@@ -124,6 +124,14 @@ test_that("RLum.Data.Image", {
 
   empty <- set_RLum("RLum.Data.Image")
   expect_equal(empty, trim_RLum.Data(empty))
+
+  ## RLum.Analysis object with RLum.Data.Image record with 10 layers
+  img10 <- ExampleData.RLum.Data.Image
+  dim(img10@data) <- c(134, 101, 10)
+  obj <- set_RLum("RLum.Analysis", records = list(img10))
+  t <- expect_s4_class(trim_RLum.Data(obj, trim_range = 5),
+                       "RLum.Analysis")
+  expect_equal(dim(t@records[[1]]@data)[3], 5)
 })
 
 test_that("RLum.Analysis", {
@@ -160,4 +168,21 @@ test_that("RLum.Analysis", {
    object = t@records[[4]]@data[,1], n = 11)
  testthat::expect_length(
    object = t@records[[1]]@data[,1], n = 250)
+})
+
+test_that("list input", {
+  testthat::skip_on_cran()
+
+  curves <- list(temp@records[[1]], temp@records[[2]])
+
+  ## trim_range provided as a vector
+  trimmed <- expect_type(trim_RLum.Data(curves, trim_range = c(20, 50)),
+                   "list")
+  expect_length(trimmed[[1]]@data[, 1], 31)
+  expect_length(trimmed[[2]]@data[, 1], 31)
+
+  ## trim_range provided as a list
+  trimmed <- trim_RLum.Data(curves, trim_range = list(c(10, 20), NULL))
+  expect_length(trimmed[[1]]@data[, 1], 11)
+  expect_length(trimmed[[2]]@data[, 1], 1000)
 })

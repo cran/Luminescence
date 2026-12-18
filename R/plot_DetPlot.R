@@ -7,7 +7,6 @@
 #' Example: `legend.pos` for legend position, `legend` for legend text.
 #'
 #' @details
-#'
 #' The original method presented by Bailey et al. (2003) shifts the signal
 #' integrals and slightly extends them to account for changes in counting
 #' statistics, producing sequences such as `c(1:3, 3:5, 5:7)`.
@@ -116,17 +115,17 @@
 #'
 #' @section Function version: 0.1.12
 #'
-#' @author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
+#'
+#' @seealso [plot], [Luminescence::analyse_SAR.CWOSL], [Luminescence::analyse_pIRIRSequence]
 #'
 #' @references
 #' Bailey, R.M., Singarayer, J.S., Ward, S., Stokes, S., 2003. Identification of partial resetting
 #' using De as a function of illumination time. Radiation Measurements 37, 511-518.
-#' doi:10.1016/S1350-4487(03)00063-5
-#'
-#' @seealso [plot], [Luminescence::analyse_SAR.CWOSL], [Luminescence::analyse_pIRIRSequence]
+#' \doi{10.1016/S1350-4487(03)00063-5}
 #'
 #' @examples
-#'
 #' \dontrun{
 #' ##load data
 #' ##ExampleData.BINfileData contains two BINfileData objects
@@ -217,25 +216,10 @@ plot_DetPlot <- function(
 
   ## deprecated arguments
   if (any(grepl("[signal|background]\\.integral\\.[min|max]", ...names()))) {
-    extraArgs <- list(...)
     .deprecated(old = c("signal.integral.min", "signal.integral.max",
                         "background.integral.min", "background.integral.max"),
                 new = c("signal_integral", "background_integral"),
-                since = "1.2.0")
-
-    if (integral_input != "channel") {
-      .throw_error("'integral_input' is not supported with old argument names")
-    }
-    signal.integral.min <- extraArgs$signal.integral.min
-    signal.integral.max <- extraArgs$signal.integral.max
-    background.integral.min <- extraArgs$background.integral.min
-    background.integral.max <- extraArgs$background.integral.max
-    .validate_class(signal.integral.min, c("integer", "numeric"))
-    .validate_class(signal.integral.max, c("integer", "numeric"))
-    .validate_class(background.integral.min, c("integer", "numeric"))
-    .validate_class(background.integral.max, c("integer", "numeric"))
-    signal_integral <- signal.integral.min:signal.integral.max
-    background_integral <- background.integral.min:background.integral.max
+                since = "1.2.0", throw.error = TRUE)
   }
 
   if (integral_input == "measurement") {
@@ -411,7 +395,7 @@ plot_DetPlot <- function(
         ##ToDo:color failed points red
         ##plot points and error bars
         points(df_final[, c("df_x", "De")], pch = plot.settings$pch)
-        segments(
+        graphics::segments(
           x0 = df_final$df_x,
           y0 = df_final$De + df_final$De.Error,
           x1 = df_final$df_x,

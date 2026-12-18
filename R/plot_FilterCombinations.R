@@ -96,7 +96,8 @@
 #' Supported are `main`, `xlab`, `ylab`, `xlim`, `ylim`, `type`, `lty`, `lwd`.
 #' For non-common plotting parameters, see the details section.
 #'
-#' @return Returns an S4 object of type [Luminescence::RLum.Results-class].
+#' @return
+#' Returns an S4 object of type [Luminescence::RLum.Results-class].
 #'
 #' **@data**
 #'
@@ -116,18 +117,18 @@
 #'
 #' @section Function version: 0.3.3
 #'
-#' @author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 #'
 #' @seealso [Luminescence::RLum.Results-class], [approx]
 #'
 #' @keywords datagen aplot
 #'
 #' @examples
-#'
 #' ## (For legal reasons no real filter data are provided)
 #'
 #' ## Create filter sets
-#' filter1 <- density(rnorm(100, mean = 450, sd = 20))
+#' filter1 <- stats::density(stats::rnorm(100, mean = 450, sd = 20))
 #' filter1 <- matrix(c(filter1$x, filter1$y/max(filter1$y)), ncol = 2)
 #' filter2 <- matrix(c(200:799,rep(c(0,0.8,0),each = 200)), ncol = 2)
 #'
@@ -212,7 +213,7 @@ plot_FilterCombinations <- function(
 
   ##combine everything in a matrix using approx for interpolation
   filter_matrix <- vapply(filters, function(x) {
-    approx(x = x[, 1], y = x[, 2], xout = wavelength_range)$y
+    stats::approx(x = x[, 1], y = x[, 2], xout = wavelength_range)$y
   }, FUN.VALUE = numeric(length(wavelength_range)))
 
   ##calculate transmission window
@@ -319,7 +320,7 @@ plot_FilterCombinations <- function(
 
       ## use hidden option for shiny to make it
       ## work in the filter app
-      if(is.null(list(...)$.shiny_server))
+      if (is.null(list(...)$.shiny))
         print(p)
 
       on.exit(return(p), add = TRUE)

@@ -1,9 +1,11 @@
 #' @title Analyse SAR TL measurements
 #'
-#' @description The function performs a SAR TL analysis on a
-#' [Luminescence::RLum.Analysis-class] object including growth curve fitting.
+#' @description
+#' The function performs a SAR TL analysis on a [Luminescence::RLum.Analysis-class]
+#' object including growth curve fitting.
 #'
-#' @details This function performs a SAR TL analysis on a set of curves. The SAR
+#' @details
+#' This function performs a SAR TL analysis on a set of curves. The SAR
 #' procedure in general is given by Murray and Wintle (2000). For the
 #' calculation of the `Lx/Tx` value the function [Luminescence::calc_TLLxTxRatio] is
 #' used.
@@ -84,7 +86,6 @@
 #' @keywords datagen plot
 #'
 #' @examples
-#'
 #' ##load data
 #' data(ExampleData.BINfileData, envir = environment())
 #'
@@ -117,16 +118,14 @@ analyse_SAR.TL <- function(
   if (any(grepl("signal.integral", ...names(), fixed = TRUE))) {
     .deprecated(old = "signal.integral",
                 new = "signal_integral",
-                since = "1.2.0")
-    signal_integral <- list(...)$signal.integral
+                since = "1.2.0", throw.error = TRUE)
   }
   integral_input <- .validate_args(integral_input, c("channel", "temperature",
                                                      "measurement"))
   if (integral_input == "temperature") {
     .deprecated(old = "integral_input = \"temperature\"",
                 new = "integral_input = \"measurement\"",
-                since = "1.2.0")
-    integral_input <- "measurement"
+                since = "1.2.0", throw.error = TRUE)
   }
 
   # Self-call -----------------------------------------------------------------------------------

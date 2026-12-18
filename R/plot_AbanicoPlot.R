@@ -202,12 +202,18 @@
 #' To omit the bar set `"bar = FALSE"`.
 #'
 #' @param bar.col [character] or [numeric] (*with default*):
-#' colour of the dispersion bar. Default is `"grey60"`.
+#' colour of the dispersion bar (`"grey60"` by default).
 #'
 #' @param polygon.col [character] or [numeric] (*with default*):
-#' colour of the polygon showing the data scatter. Sometimes this
-#' polygon may be omitted for clarity. To disable it use `FALSE` or
-#' `polygon = FALSE`. Default is `"grey80"`.
+#' colour of the polygon showing the data scatter (`"grey80"` by default).
+#' Sometimes this polygon may be omitted for clarity, which can be achieved
+#' by setting it to `NA`.
+#'
+#' @param grid.col [character] or [numeric] (*with default*):
+#' colour of the grid lines (originating at `[0,0]` and stretching to the
+#' z-scale) (`"grey80"` by default). A vector of length 2 can be used to
+#' specify different colours for the major and minor grid lines. To disable
+#' grid lines, set it to `NA`.
 #'
 #' @param line [numeric] or [Luminescence::RLum.Results-class]:
 #' numeric values of the additional lines to be added. This can be set to `NA`
@@ -221,10 +227,6 @@
 #'
 #' @param line.label [character]:
 #' labels for the additional lines.
-#'
-#' @param grid.col [character] or [numeric] (*with default*):
-#' colour of the grid lines (originating at `[0,0]` and stretching to
-#' the z-scale). To disable grid lines use `FALSE`. Default is `"grey"`.
 #'
 #' @param frame [numeric] (*with default*):
 #' the plot frame type, one of the following:
@@ -248,7 +250,7 @@
 #' @return
 #' Returns a plot object and, optionally, a list with plot calculus data.
 #'
-#' @section Function version: 0.1.25
+#' @section Function version: 0.1.27
 #'
 #' @author
 #' Michael Dietze, GFZ Potsdam (Germany)\cr
@@ -267,10 +269,9 @@
 #'
 #' Dietze, M., Kreutzer, S., Burow, C., Fuchs, M.C., Fischer, M., Schmidt, C., 2015.
 #' The abanico plot: visualising chronometric data with individual standard errors.
-#' Quaternary Geochronology. doi:10.1016/j.quageo.2015.09.003
+#' Quaternary Geochronology. \doi{10.1016/j.quageo.2015.09.003}
 #'
 #' @examples
-#'
 #' ## load example data and recalculate to Gray
 #' data(ExampleData.DeValues, envir = environment())
 #' ExampleData.DeValues <- ExampleData.DeValues$CA1
@@ -351,7 +352,7 @@
 #' ## now without 2-sigma bar, polygon, grid lines and central value line
 #' plot_AbanicoPlot(data = ExampleData.DeValues,
 #'                  bar.col = FALSE,
-#'                  polygon.col = FALSE,
+#'                  polygon.col = NA,
 #'                  grid.col = FALSE,
 #'                  y.axis = FALSE,
 #'                  lwd = 0)
@@ -470,11 +471,11 @@ plot_AbanicoPlot <- function(
   bar = NULL,
   bar.col = NULL,
   polygon.col = NULL,
+  grid.col = NULL,
   line = NULL,
   line.col = NULL,
   line.lty = NULL,
   line.label = NULL,
-  grid.col = NULL,
   frame = 1,
   interactive = FALSE,
   ...
@@ -495,17 +496,19 @@ plot_AbanicoPlot <- function(
 
   ## Check input data
   for (i in seq_along(data)) {
-    .validate_class(data[[i]], c("data.frame", "RLum.Results"),
+    data_i <- data[[i]]
+    .validate_class(data_i, c("data.frame", "RLum.Results"),
                     name = "All elements of 'data'")
-    if (inherits(data[[i]], "RLum.Results")) {
+
+    if (inherits(data_i, "RLum.Results")) {
       if (line.is.null &&
-          .check_originator(data[[i]], c("calc_AverageDose", "calc_CentralDose",
-                                         "calc_MaxDose", "calc_MinDose",
-                                         "calc_FiniteMixture"))) {
+          .check_originator(data_i, c("calc_AverageDose", "calc_CentralDose",
+                                      "calc_MaxDose", "calc_MinDose",
+                                      "calc_FiniteMixture"))) {
         ## set lines automatically based on originator
-        de <- data[[i]]$summary$de
-        de.pm.err <- sprintf("%.2f \u00b1 %.2f", de, data[[i]]$summary$de_err)
-        lab <- switch(data[[i]]@originator,
+        de <- data_i$summary$de
+        de.pm.err <- sprintf("%.2f \u00b1 %.2f", de, data_i$summary$de_err)
+        lab <- switch(data_i@originator,
                       "calc_AverageDose" = "ADM",
                       "calc_CentralDose" = "CDM",
                       "calc_MaxDose" = "MDM",
@@ -513,46 +516,46 @@ plot_AbanicoPlot <- function(
                       "calc_FiniteMixture" = de.pm.err)
         line <- c(line, de)
         line.label <- c(line.label, lab)
-        if (data[[i]]@originator == "calc_FiniteMixture")
+        if (data_i@originator == "calc_FiniteMixture")
           line.mtext <- c(line.mtext, paste("FMM:", length(de), "components"))
         else
           line.mtext <- c(line.mtext, paste0(lab, ": ", de.pm.err))
       }
-      data[[i]] <- get_RLum(data[[i]], "data")
+      data_i <- get_RLum(data_i, "data")
     }
 
-    ## find the Inf values in each of the two columns and remove the
-    ## corresponding rows if needed
-    inf.idx <- unlist(lapply(data[[i]], function(x) which(is.infinite(x))))
-    if (length(inf.idx) > 0) {
-      inf.row <- sort(unique(inf.idx))
-      .throw_warning("Inf values found in data set ", i, ", removed")
-      data[[i]] <- data[[i]][-inf.row, ]
+    if (ncol(data_i) < 2) {
+      .throw_error("Data set ", i, " has fewer than 2 columns: data ",
+                   "without errors cannot be displayed")
     }
 
-      if (ncol(data[[i]]) < 2) {
-        .throw_error("Data set ", i, " has fewer than 2 columns: data ",
-                     "without errors cannot be displayed")
-      }
+    if (ncol(data_i) > 2) {
+      ## keep only the first two columns
+      data_i <- data_i[, 1:2]
+    }
+    .validate_numeric_columns(data_i, name = paste("Data set", i))
 
-      data[[i]] <- data[[i]][, 1:2]
+    ## remove rows with infinite values
+    data_i <- .rm_inf_rows(data_i)
 
     ## remove NA-values
-    n.NA <- sum(!stats::complete.cases(data[[i]]))
+    n.NA <- sum(!stats::complete.cases(data_i))
     if (n.NA > 0) {
       .throw_message("Data set ", i, ": ", n.NA, " NA value",
                      ifelse(n.NA > 1, "s", ""), " excluded", error = FALSE)
-      data[[i]] <- na.exclude(data[[i]])
+      data_i <- stats::na.exclude(data_i)
     }
 
-    ## check for zero-error values
-    if (any(data[[i]][, 2] == 0)) {
-      data[[i]] <- data[[i]][data[[i]][, 2] > 0, ]
-      if (nrow(data[[i]]) < 1) {
+    ## check for zeros in the error column
+    if (any(data_i[, 2] == 0)) {
+      data_i <- data_i[data_i[, 2] > 0, ]
+      if (nrow(data_i) < 1) {
         .throw_error("Data set ", i, " contains only values with zero errors")
       }
       .throw_warning("Values with zero errors cannot be displayed and were removed")
     }
+
+    data[[i]] <- data_i
   }
 
   ##AFTER NA removal, we should check the data set carefully again ...
@@ -593,6 +596,13 @@ plot_AbanicoPlot <- function(
   .validate_logical_scalar(y.axis)
   .validate_logical_scalar(error.bars)
   .validate_logical_scalar(interactive)
+  .validate_class(mtext, "character", length = 1)
+  .validate_class(bar.col, c("character", "numeric", "integer", "logical"),
+                  length = unique(c(1, length(data))), null.ok = TRUE)
+  .validate_class(polygon.col, c("character", "numeric", "integer", "logical"),
+                  length = unique(c(1, length(data))), null.ok = TRUE)
+  .validate_class(grid.col, c("character", "numeric", "integer", "logical"),
+                  length = c(1, 2), null.ok = TRUE)
 
   if (is.numeric(z.0)) {
     .validate_positive_scalar(z.0)
@@ -665,7 +675,7 @@ plot_AbanicoPlot <- function(
   bw <- extraArgs$bw %||% "SJ"
   .validate_class(bw, c("numeric", "character"))
   if (length(De.global) > 1) {
-    bw.test <- try(density(x = De.global, bw = bw), silent = TRUE)
+    bw.test <- try(stats::density(x = De.global, bw = bw), silent = TRUE)
     if (inherits(bw.test, "try-error")) {
       bw <- "SJ"
       .throw_warning("Option for 'bw' not valid, reset to 'SJ'")
@@ -696,7 +706,7 @@ plot_AbanicoPlot <- function(
     De.global <- De.global + De.add
   }
 
-  if (!is.null(line.mtext) && mtext == "" && summary.pos != "sub")
+  if (!is.null(line.mtext) && identical(mtext, "") && summary.pos != "sub")
     mtext <- line.mtext
 
   ## calculate and append statistical measures --------------------------------
@@ -1023,7 +1033,7 @@ plot_AbanicoPlot <- function(
     }
 
     ## kdemax
-    De.densities[[i]] <- try(density(x = data[[i]][,1],
+    De.densities[[i]] <- try(stats::density(x = data[[i]][,1],
                               kernel = "gaussian",
                               bw = bw,
                               from = limits.z[1],
@@ -1114,8 +1124,7 @@ plot_AbanicoPlot <- function(
 
   ## append information about data in confidence interval
   for(i in 1:length(data)) {
-    data.in.2s <- rep(x = FALSE, times = nrow(data[[i]]))
-    data.in.2s[data[[i]][,8] > -2 & data[[i]][,8] < 2] <- TRUE
+    data.in.2s <- data[[i]][, 8] > -2 & data[[i]][, 8] < 2
     data[[i]] <- cbind(data[[i]], data.in.2s)
   }
 
@@ -1125,7 +1134,7 @@ plot_AbanicoPlot <- function(
 
   for(i in 1:length(data)) {
     z.vals <- data[[i]][, 3]
-    KDE.i <- tryCatch(density(x = z.vals,
+    KDE.i <- tryCatch(stats::density(x = z.vals,
                      kernel = "gaussian",
                      bw = bw,
                      from = ellipse.values[1],
@@ -1203,7 +1212,7 @@ plot_AbanicoPlot <- function(
           cex = cex * layout$abanico$font.size$ylab / 12)
 
     ## calculate upper x-axis label values
-    label.x.upper <- as.character(round(1 / axTicks(side = rotate.idx)[-1] *
+    label.x.upper <- as.character(round(1 / graphics::axTicks(side = rotate.idx)[-1] *
                                         if (log.z) 100 else 1, 1))
 
     ## optionally, plot 2-sigma-bar
@@ -1235,7 +1244,7 @@ plot_AbanicoPlot <- function(
             lty = 0)
 
     ## optionally, plot dispersion polygon
-    if (polygon.fill[1] != "none") {
+    if (!is.na(polygon.fill[1])) {
       for (i in 1:length(data)) {
         polygon.rot(x = polygons.x,
                     y = polygons.y[i, ],
@@ -1258,9 +1267,9 @@ plot_AbanicoPlot <- function(
               lwd = 1)
       }
     }
-    if (grid.minor != "none")
+    if (!is.na(grid.minor))
       .add.grid(tick.values.minor, grid.minor)
-    if (grid.major != "none")
+    if (!is.na(grid.major))
       .add.grid(tick.values.major, grid.major)
 
     ## optionally, plot lines for each bar
@@ -1377,7 +1386,7 @@ plot_AbanicoPlot <- function(
           line = (shift.lines + add.shift) * layout$abanico$dimension$main / 100)
 
     ## calculate lower x-axis (precision)
-    x.axis.ticks <- axTicks(side = rotate.idx)
+    x.axis.ticks <- graphics::axTicks(side = rotate.idx)
     x.axis.ticks <- x.axis.ticks[c(TRUE, x.axis.ticks <= limits.x[2])]
     x.axis.ticks <- x.axis.ticks[x.axis.ticks <= max.ellipse]
 
@@ -1851,7 +1860,7 @@ plot_AbanicoPlot <- function(
              family = layout$abanico$font.type$summary,
              font = .font_style(layout$abanico$font.deco$summary),
              cex = layout$abanico$font.size$summary / 12)
-    } else if (mtext == "") {
+    } else if (identical(mtext, "")) {
           mtext(side = 3,
                 line = (shift.lines - 1 + add.shift - i) *
                   layout$abanico$dimension$summary / 100 ,
@@ -2046,7 +2055,7 @@ plot_AbanicoPlot <- function(
 
     ### set layout -----------------
     ## fall back to character
-    zlab.text <- if (is.expression(zlab)) "D" else as.character(zlab)
+    zlab.text <- if (is.expression(zlab)) "D" else as.character(zlab) # nocov
 
     ## subtitle content, one line per data set (as in the base "sub" summary)
     summary.text <- paste(unlist(label.text), collapse = " | ")
@@ -2054,7 +2063,7 @@ plot_AbanicoPlot <- function(
     IAP <- plotly::layout(
       IAP,
       title = list(
-        text = if (is.expression(main)) "D" else as.character(main)),
+        text = if (is.expression(main)) "D" else as.character(main)), # nocov
       hovermode = "closest",
       dragmode = "zoom",
       showlegend = FALSE,

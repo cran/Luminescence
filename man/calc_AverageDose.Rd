@@ -95,11 +95,10 @@ will be that over and above \code{sigma_m} (and individual uncertainties \code{s
 This function has beta status!
 }
 \section{Function version}{
- 0.1.7
+ 0.1.8
 }
 
 \examples{
-
 ## load example data
 data(ExampleData.DeValues, envir = environment())
 
@@ -112,14 +111,14 @@ plot_AbanicoPlot(AD, z.0 = AD$summary$de)
 } 
 
 \section{How to cite}{
-Christophe, C., Philippe, A., Guérin, G., Kreutzer, S., 2026. calc_AverageDose(): Calculate the Average Dose and the dose rate dispersion. Function version 0.1.7. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Christophe, C., Philippe, A., Guérin, G., Kreutzer, S., 2026. calc_AverageDose(): Calculate the Average Dose and the dose rate dispersion. Function version 0.1.8. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{
 Guérin, G., Christophe, C., Philippe, A., Murray, A.S., Thomsen, K.J., Tribolo, C., Urbanova, P.,
 Jain, M., Guibert, P., Mercier, N., Kreutzer, S., Lahaye, C., 2017. Absorbed dose, equivalent dose,
 measured dose rates, and implications for OSL age estimates: Introducing the Average Dose Model.
-Quaternary Geochronology 1-32. doi:10.1016/j.quageo.2017.04.002
+Quaternary Geochronology 1-32. \doi{10.1016/j.quageo.2017.04.002}
 
 \strong{Further reading}\cr
 

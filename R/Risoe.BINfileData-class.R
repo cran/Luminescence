@@ -1,7 +1,7 @@
 #' Class `"Risoe.BINfileData"`
 #'
-#' S4 class object for luminescence data in R. The object is produced as output
-#' of the function [Luminescence::read_BIN2R].
+#' S4 class object for luminescence data in R. The object is produced as
+#' output of [Luminescence::read_BIN2R] (with argument `fastForward = FALSE`).
 #'
 #' @name Risoe.BINfileData-class
 #'
@@ -14,7 +14,6 @@
 #' @slot .RESERVED Object of class "list" containing list of undocumented raw values for internal use only.
 #'
 #' @note
-#'
 #' **Internal METADATA - object structure**
 #'
 #' This structure is compatible with BIN/BINX-files version 03-08, however, it does not follow (in its
@@ -202,7 +201,8 @@
 #'
 #' @section Function version: 0.4.1
 #'
-#' @author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 #' based on information provided by Torben Lapp and Karsten Bracht Nielsen (Risø DTU, Denmark)
 #'
 #' @seealso [Luminescence::plot_Risoe.BINfileData], [Luminescence::read_BIN2R],
@@ -219,7 +219,6 @@
 #' @keywords classes
 #'
 #' @examples
-#'
 #' showClass("Risoe.BINfileData")
 #'
 #' @export
@@ -393,9 +392,9 @@ setMethod(f = "show",
 
 ## set method for object class ----------------------------------------------
 #' @describeIn Risoe.BINfileData
-#' A [Luminescence::Risoe.BINfileData-class] object is normally produced as output of the
-#' function [Luminescence::read_BIN2R]. This construction method is intended for internal
-#' usage only.
+#' A [Luminescence::Risoe.BINfileData-class] object is normally produced as
+#' output of the function [Luminescence::read_BIN2R] (with argument
+#' `fastForward = FALSE`). This constructor is intended for internal use only.
 #'
 #' @param METADATA Object of class "data.frame" containing the meta information
 #' for each curve.
@@ -426,6 +425,26 @@ setMethod(f = "set_Risoe.BINfileData",
               )
             }
           })
+
+
+## length() -----------------------------------------------------------------
+#' @rdname length
+#' @return
+#' - [Luminescence::Risoe.BINfileData-class]: the number of curves stored in
+#' the object.
+setMethod("length",
+          "Risoe.BINfileData",
+          function(x) nrow(x@METADATA))
+
+
+## names() ------------------------------------------------------------------
+#' @rdname names
+#' @return
+#' - [Luminescence::Risoe.BINfileData-class]: the `LTYPE` field of the curves
+#' stored in the object
+setMethod("names",
+          "Risoe.BINfileData",
+          function(x) as.character(x@METADATA$LTYPE))
 
 
 ## add_metadata() -----------------------------------------------------------

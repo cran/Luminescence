@@ -32,11 +32,10 @@ A simple homogeneity test for De estimates.
 For details see Galbraith (2003).
 }
 \section{Function version}{
- 0.3.0
+ 0.3.1
 }
 
 \examples{
-
 ## load example data
 data(ExampleData.DeValues, envir = environment())
 
@@ -51,11 +50,10 @@ df <-
 
 calc_HomogeneityTest(df)
 
-
 } 
 
 \section{How to cite}{
-Burow, C., Kreutzer, S., 2026. calc_HomogeneityTest(): Apply a simple homogeneity test after Galbraith (2003). Function version 0.3.0. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Burow, C., Kreutzer, S., 2026. calc_HomogeneityTest(): Apply a simple homogeneity test after Galbraith (2003). Function version 0.3.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{

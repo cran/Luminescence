@@ -17,14 +17,15 @@
 #' User-specific layout definitions must be provided as a list object of
 #' predefined structure, see details.
 #'
-#' @return A list object with layout definitions for plot functions.
+#' @return
+#' A list object with layout definitions for plot functions.
 #'
 #' @section Function version: 0.1
 #'
-#' @author Michael Dietze, GFZ Potsdam (Germany)
+#' @author
+#' Michael Dietze, GFZ Potsdam (Germany)
 #'
 #' @examples
-#'
 #' ## read example data set
 #' data(ExampleData.DeValues, envir = environment())
 #'
@@ -342,7 +343,7 @@ get_Layout <- function(
             kde.line   = 1,
             kde.fill   = NA,
             grid.major = "grey80",
-            grid.minor = "none",
+            grid.minor = NA,
             border     = 1,
             background = NA),
 
@@ -537,7 +538,7 @@ get_Layout <- function(
             kde.line   = 1,
             kde.fill   = NA,
             grid.major = "grey80",
-            grid.minor = "none",
+            grid.minor = NA,
             border     = 1,
             background = NA),
 

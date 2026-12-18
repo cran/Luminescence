@@ -24,7 +24,7 @@
 #'
 #' @param ... Further arguments to [Luminescence::fit_DoseResponseCurve]
 #' (`fit.force_through_origin`, `fit_weights`, `fit.includingRepeatedRegPoints`,
-#' `fit.NumberRegPoints`, `fit.NumberRegPointsReal`, `fit_bounds`, `txtProgressBar`)
+#' `fit.IndexRegPoints`, `fit_bounds`, `txtProgressBar`)
 #' and to [Luminescence::plot_DoseResponseCurve] (`xlim`, `ylim`, `main`,
 #' `mtext`, `xlab`, `ylab`, `log`, `legend` (`TRUE/FALSE`), `legend.pos`,
 #' `reg_points_pch`, `density_polygon` (`TRUE/FALSE`), `density_polygon_col`,
@@ -42,6 +42,8 @@
 #' Michael Dietze, GFZ Potsdam (Germany) \cr
 #' Marco Colombo, Institute of Geography, Heidelberg University (Germany)
 #'
+#' @seealso [Luminescence::fit_DoseResponseCurve], [Luminescence::plot_DoseResponseCurve]
+#'
 #' @references
 #' Berger, G.W., Huntley, D.J., 1989. Test data for exponential fits. Ancient TL 7, 43-46.
 #'
@@ -52,10 +54,7 @@
 #' Pagonis, V., Kitis, G., Chen, R., 2020. A new analytical equation for the dose response of dosimetric materials,
 #' based on the Lambert W function. Journal of Luminescence 225, 117333. \doi{10.1016/j.jlumin.2020.117333}
 #'
-#' @seealso [Luminescence::fit_DoseResponseCurve], [Luminescence::plot_DoseResponseCurve]
-#'
 #' @examples
-#'
 #' ##(1) plot growth curve for a dummy dataset
 #' data(ExampleData.LxTxData, envir = environment())
 #' plot_GrowthCurve(LxTxData)
@@ -106,10 +105,8 @@ plot_GrowthCurve <- function(
   on.exit(.unset_function_name(), add = TRUE)
 
   ## deprecated argument
-  extraArgs <- list(...)
-  if ("sample" %in% names(extraArgs)) {
-    object <- extraArgs$sample
-    .deprecated(old = "sample", new = "object", since = "1.2.0")
+  if ("sample" %in% ...names()) {
+    .deprecated(old = "sample", new = "object", since = "1.2.0", throw.error = TRUE)
   }
 
   ## input validation

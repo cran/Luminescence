@@ -10,13 +10,17 @@ test_that("input validation", {
                "'object' cannot be an empty data.frame")
   expect_error(fit_LMCurve(iris[, 1, drop = FALSE]),
                "'object' should have 2 columns")
+  expect_error(fit_LMCurve(iris[, 4:5]),
+               "'object' should only contain numerical values")
   expect_error(fit_LMCurve(set_RLum("RLum.Data.Curve")),
-               "recordType should be 'RBR' or 'LM-OSL'")
-  expect_error(fit_LMCurve(set_RLum("RLum.Data.Curve", recordType = "OSL")),
+               "'object' cannot be an empty RLum.Data.Curve")
+  expect_error(fit_LMCurve(set_RLum("RLum.Data.Curve", data = as.matrix(values.curve),
+                                    recordType = "OSL")),
                "recordType should be 'RBR' or 'LM-OSL'")
   expect_error(fit_LMCurve(values.curve, object.bg = "error"),
                "'object.bg' should be of class 'data.frame' or 'RLum.Data.Curve'")
-  expect_error(fit_LMCurve(set_RLum("RLum.Data.Curve", recordType = "LM-OSL"),
+  expect_error(fit_LMCurve(set_RLum("RLum.Data.Curve", data = as.matrix(values.curve[1:3, ]),
+                                    recordType = "LM-OSL"),
                            object.bg = values.curveBG),
                "'object' and 'object.bg' have different lengths")
   expect_error(fit_LMCurve(values.curve, object.bg = values.curveBG[, 1, drop = FALSE]),
@@ -34,6 +38,8 @@ test_that("input validation", {
     verbose = FALSE),
                "'recordType' for 'object.bg' should be 'RBR'")
   expect_error(fit_LMCurve(data.frame(NA, 1:5)),
+               "'object' should only contain numerical values")
+  expect_error(fit_LMCurve(data.frame(1:5, NA)),
                "After NA removal, nothing is left from the data set")
   expect_error(fit_LMCurve(values.curve[1:5, ]),
                "At least 6 data points are required to fit 3 components")
@@ -46,9 +52,9 @@ test_that("input validation", {
 
   ## deprecated argument
   SW({
-  expect_warning(fit_LMCurve(values = values.curve, fit.calcError = TRUE),
+  expect_error(fit_LMCurve(values = values.curve, fit.calcError = TRUE),
                  "'values' was deprecated in v1.2.0, use 'object' instead")
-  expect_warning(fit_LMCurve(values.curve, values.bg = values.curveBG),
+  expect_error(fit_LMCurve(values.curve, values.bg = values.curveBG),
                  "'values.bg' was deprecated in v1.2.0, use 'object.bg' instead")
   })
 })
@@ -142,6 +148,10 @@ test_that("graphical snapshot tests", {
                               fit_LMCurve(values.curve, log = "y",
                                           legend.pos = "topleft",
                                           plot.contribution = FALSE))
+  vdiffr::expect_doppelganger("plot.bg",
+                              fit_LMCurve(values.curve,
+                                          plot.BG = TRUE,
+                                          object.bg = values.curveBG))
   })
 })
 

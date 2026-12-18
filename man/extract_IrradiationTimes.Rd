@@ -6,7 +6,7 @@
 \usage{
 extract_IrradiationTimes(
   object,
-  file.BINX,
+  file.BINX = NULL,
   recordType = c("irradiation (NA)", "IRSL (UVVIS)", "OSL (UVVIS)", "TL (UVVIS)"),
   return_same_as_input = FALSE,
   compatibility.mode = TRUE,
@@ -20,12 +20,13 @@ produced by the function \link{read_XSYG2R};
 alternatively, a \code{list} of \link[=RLum.Analysis-class]{RLum.Analysis} can be provided.
 
 \strong{Note:} If an \link[=RLum.Analysis-class]{RLum.Analysis} is used, any input for
-the arguments \code{file.BINX} and \code{recordType} will be ignored!}
+the arguments \code{file.BINX} and \code{recordType} will be ignored.}
 
 \item{file.BINX}{\link{character} (\emph{optional}):
 path and file name of an existing BINX-file. If a file name is provided the
 file will be updated with the information from the XSYG file in the same
-folder as the original BINX-file.
+folder as the original BINX-file. It is ignored if `object is an
+\link[=RLum.Analysis-class]{RLum.Analysis}.
 
 \strong{Note:} The XSYG and the BINX-file must originate from the
 same measurement!}
@@ -146,7 +147,7 @@ If that information is missing, the x-values are presumed time values,
 which might still be wrong.
 }
 \section{Function version}{
- 0.4.0
+ 0.4.2
 }
 
 \examples{
@@ -165,7 +166,7 @@ irr_times$irr.times
 file.XSYG <- file.choose()
 file.BINX <- file.choose()
 
-extract_IrradiationTimes(file.XSYG = file.XSYG, file.BINX = file.BINX)
+extract_IrradiationTimes(object = file.XSYG, file.BINX = file.BINX)
 
 # export results additionally to a CSV-file in the same directory as the XSYG-file
 write.table(x = get_RLum(output),
@@ -177,7 +178,7 @@ write.table(x = get_RLum(output),
 } 
 
 \section{How to cite}{
-Kreutzer, S., 2026. extract_IrradiationTimes(): Extract Irradiation Times from an XSYG-file or RLum.Analysis object. Function version 0.4.0. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., 2026. extract_IrradiationTimes(): Extract Irradiation Times from an XSYG-file or RLum.Analysis object. Function version 0.4.2. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{

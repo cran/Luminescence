@@ -72,7 +72,6 @@
 #' @keywords IO manip
 #'
 #' @examples
-#'
 #' ##merge two objects
 #' data(ExampleData.BINfileData, envir = environment())
 #'
@@ -95,8 +94,7 @@ merge_Risoe.BINfileData <- function(
 
   ## deprecated argument
   if ("input.objects" %in% ...names()) {
-    object <- list(...)$input.objects
-    .deprecated(old = "input.objects", new = "object", since = "1.2.0")
+    .deprecated(old = "input.objects", new = "object", since = "1.2.0", throw.error = TRUE)
   }
   if ("objects" %in% ...names()) {
     object <- list(...)$objects
@@ -119,7 +117,7 @@ merge_Risoe.BINfileData <- function(
       .validate_file(object[[i]], ext = c("bin", "binx"),
                      scan.dir = FALSE, verbose = verbose)
     }
-    temp <- lapply(object, read_BIN2R, verbose = verbose)
+    temp <- lapply(object, read_BIN2R, fastForward = FALSE, verbose = verbose)
 
   }else{
     for (i in 1:length(object)) {

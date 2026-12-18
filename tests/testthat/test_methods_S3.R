@@ -5,8 +5,9 @@ test_that("test RLum.Analysis S3 methods", {
   analysis <- IRSAR.RF.Data
 
   expect_silent(plot(analysis))
-  expect_silent(hist(analysis))
+  expect_invisible(expect_silent(hist(analysis)))
   expect_type(summary(analysis), "list")
+  expect_snapshot_output(summary(analysis))
   expect_s4_class(subset(analysis), "RLum.Analysis")
   expect_message(subset(analysis, curveType == "error"),
                  "The following fields and values are available")
@@ -39,6 +40,7 @@ test_that("test RLum.Results S3 methods", {
   expect_silent(plot(list(result, result)))
   expect_silent(hist(result))
   expect_s3_class(summary(result), "data.frame")
+  expect_snapshot_output(summary(result))
   expect_equal(length(result), 3)
   expect_length(rep(result, 2), 2)
   expect_equal(names(result), c("dose.rate", "parameters", "call"))
@@ -66,9 +68,9 @@ test_that("test RLum.Data.Curve S3 methods", {
   expect_silent(plot(list(curve, curve)))
   expect_silent(hist(curve))
   expect_s3_class(summary(curve), "table")
+  expect_snapshot_output(summary(curve))
   expect_equal(length(curve), 40)
   expect_equal(dim(curve), c(1000, 2))
-  expect_s4_class(bin(curve), "RLum.Data.Curve")
   expect_length(rep(curve, 2), 2)
   expect_equal(names(curve), "a")
   expect_s3_class(as.data.frame(curve), "data.frame")
@@ -89,6 +91,7 @@ test_that("test RLum.Data.Curve S3 methods", {
 test_that("test RLum.Data.Image S3 methods", {
   testthat::skip_on_cran()
 
+  set.seed(1)
   data(ExampleData.RLum.Data.Image, envir = environment())
   image <- ExampleData.RLum.Data.Image
   image3 <- set_RLum("RLum.Data.Image",
@@ -100,8 +103,16 @@ test_that("test RLum.Data.Image S3 methods", {
   expect_silent(plot(image3))
   expect_silent(hist(image))
   expect_silent(hist(image3))
+  expect_equal(length(image), 1)
+  expect_equal(length(image3), 3)
   expect_s3_class(summary(image), "table")
+  expect_snapshot_output(summary(image))
   expect_s3_class(summary(image3), "table")
+  expect_snapshot_output(summary(image3))
+  expect_equal(dim(image),
+               c(1340, 101, 1))
+  expect_equal(dim(image3),
+               c(10, 10, 3))
   expect_length(rep(image, 2), 2)
   expect_equal(names(image)[1:3],
                c("ControllerVersion", "LogicOutput", "AmpHiCapLowNoise"))
@@ -114,10 +125,14 @@ test_that("test RLum.Data.Image S3 methods", {
                "No viable coercion to matrix, object contains multiple frames")
   expect_equal(is(image), c("RLum.Data.Image", "RLum.Data", "RLum"))
   expect_error(merge(image, image),
-               "Merging of 'RLum.Data.Image' objects is currently not supported")
+               "Merging of 'RLum.Data.Image' objects is not supported")
+  expect_error(image + image,
+               "Merging of 'RLum.Data.Image' objects is not supported")
   expect_vector(image[1])
   expect_error(image3[1],
                "No viable coercion to matrix, object contains multiple frames")
+  expect_equal(ExampleData.RLum.Data.Image$Date,
+               c(Date = "15Jul2013"))
 })
 
 test_that("test RLum.Data.Spectrum S3 methods", {
@@ -128,7 +143,10 @@ test_that("test RLum.Data.Spectrum S3 methods", {
 
   expect_silent(plot(spectrum))
   expect_silent(plot(list(spectrum, spectrum)))
-  expect_s4_class(bin(spectrum), "RLum.Data.Spectrum")
+  expect_silent(hist(spectrum))
+  expect_equal(length(spectrum), 460.007)
+  expect_s3_class(summary(spectrum), "table")
+  expect_snapshot_output(summary(spectrum))
   expect_equal(dim(spectrum), c(1024, 24))
   expect_length(rep(spectrum, 2), 2)
   expect_equal(names(spectrum)[1:3], c("state", "parentID", "startDate"))
@@ -144,6 +162,8 @@ test_that("test RLum.Data.Spectrum S3 methods", {
   expect_visible(spectrum * spectrum)
   expect_visible(spectrum / spectrum)
   expect_vector(spectrum[1])
+  expect_equal(spectrum$detector,
+               c(detector = "Spectrometer"))
 })
 
 test_that("test Risoe.BINfileData S3 methods", {
@@ -167,6 +187,7 @@ test_that("test Risoe.BINfileData S3 methods", {
   expect_equal(sel@METADATA$SEL, c(TRUE, rep(FALSE, 719)))
   sel <- subset(read_BIN2R(system.file("extdata/BINfile_V8.binx",
                                        package = "Luminescence"),
+                           fastForward = FALSE,
                            verbose = FALSE),
                 POSITION == 1)
   expect_equal(nrow(sel@METADATA), length(sel@.RESERVED))
@@ -174,4 +195,13 @@ test_that("test Risoe.BINfileData S3 methods", {
   expect_equal(length(risoe), 720)
   expect_equal(names(risoe)[1:40], c(rep("TL", 24), rep("OSL", 16)))
   expect_s3_class(as.data.frame(risoe), "data.frame")
+  expect_equal(dim(as.data.frame(risoe)), c(720, 1044))
+  expect_equal(tail(names(as.data.frame(risoe)), 2), c("C999", "C1000"))
+  expect_equal(dim(as.data.frame(risoe, optional = TRUE)), c(720, 1044))
+
+  ## issue 1789
+  expect_equal(dim(as.data.frame(set_Risoe.BINfileData())),
+               c(0, 80))
+  expect_equal(dim(as.data.frame(set_Risoe.BINfileData(data.frame(ID = numeric(0))))),
+               c(0, 1))
 })

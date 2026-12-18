@@ -5,7 +5,6 @@
 #' T (in deg. C.) parameters. The function can be used in two operational modes:
 #'
 #' @details
-#'
 #' **Mode 1 `(profiling = FALSE)`**
 #'
 #' An arbitrary set of input parameters (E, s, T) can be provided and the
@@ -103,13 +102,11 @@
 #' @seealso [graphics::matplot], [stats::rnorm][stats::Normal], [Luminescence::get_RLum]
 #'
 #' @references
-#'
 #' Furetta, C., 2010. Handbook of Thermoluminescence, Second Edition. World Scientific.
 #'
 #' @keywords datagen
 #'
 #' @examples
-#'
 #' ##EXAMPLE 1
 #' ##calculation for two trap-depths with similar frequency factor for different temperatures
 #' E <- c(1.66, 1.70)
@@ -157,14 +154,15 @@ calc_ThermalLifetime <- function(
   on.exit(.unset_function_name(), add = TRUE)
 
   ## Integrity checks -------------------------------------------------------
-
   .validate_class(E, "numeric")
   .validate_not_empty(E)
   .validate_class(s, "numeric")
   .validate_not_empty(s)
   .validate_class(T, c("numeric", "integer"))
   .validate_not_empty(T)
+  .validate_class(output_unit, "character", length = 1)
   .validate_logical_scalar(profiling)
+  .validate_class(profiling_config, "list")
   .validate_logical_scalar(verbose)
   .validate_logical_scalar(plot)
 
@@ -209,7 +207,7 @@ calc_ThermalLifetime <- function(
     ##E
     profiling_matrix[, 1] <-
       if( profiling_settings$E.distribution == "norm"){
-        rnorm(profiling_settings$n, mean = E[1], sd = E[2])
+        stats::rnorm(profiling_settings$n, mean = E[1], sd = E[2])
 
       }else{
         .throw_error("Unknown distribution setting for E profiling")
@@ -218,7 +216,7 @@ calc_ThermalLifetime <- function(
     ##s
     profiling_matrix[, 2] <-
       if (profiling_settings$s.distribution == "norm") {
-        rnorm(profiling_settings$n, mean = s[1], sd = s[2])
+        stats::rnorm(profiling_settings$n, mean = s[1], sd = s[2])
 
       } else{
         .throw_error("Unknown distribution setting for s profiling")
@@ -343,7 +341,7 @@ calc_ThermalLifetime <- function(
     lifetimes_density <-
       lapply(1:(length(id_seq) - 1),
              function(x) {
-               density(lifetimes[id_seq[x]:id_seq[x+1]])
+               stats::density(lifetimes[id_seq[x]:id_seq[x + 1]])
              })
 
     ##get x values

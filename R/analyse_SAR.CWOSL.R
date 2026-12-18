@@ -167,7 +167,7 @@
 #'
 #' Example: `rejection.criteria = list(recycling.ratio = 10)`.
 #'
-#' All numerical criteria can be set to `NA`, in which case values are
+#' All numerical criteria can be set to `NA` or `NULL`, in which case values are
 #' calculated, but they are not considered, and their corresponding RC.Status
 #' is always `"OK"`. In the "Checks" plot, they are shown with a grey circle
 #' and only their value is reported (without showing `<= NA` or `>= NA`).
@@ -255,7 +255,7 @@
 #'
 #' **The function currently supports only 'OSL', 'IRSL' and 'POSL' data!**
 #'
-#' @section Function version: 1.0.1
+#' @section Function version: 1.0.3
 #'
 #' @author
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany) \cr
@@ -279,18 +279,17 @@
 #' Thomsen, K.J., Murray, A.S., Jain, M., Boetter-Jensen, L., 2008. Laboratory
 #' fading rates of various luminescence signals from feldspar-rich sediment
 #' extracts. Radiation Measurements 43, 1474-1486.
-#' doi:10.1016/j.radmeas.2008.06.002
+#' \doi{10.1016/j.radmeas.2008.06.002}
 #'
 #' Bluszcz, A., Adamiec, G., Herr, A., 2015. Estimation of equivalent dose and
 #' its uncertainty in the OSL SAR protocol when count numbers do not follow a
 #' Poisson distribution. Radiation Measurements 81, 46-54.
-#' doi:10.1016/j.radmeas.2015.01.004
+#' \doi{10.1016/j.radmeas.2015.01.004}
 #'
 #' @keywords datagen plot
 #'
 #' @examples
-#'
-#' ##load data
+#' ## load data
 #' ##ExampleData.BINfileData contains two BINfileData objects
 #' ##CWOSL.SAR.Data and TL.SAR.Data
 #' data(ExampleData.BINfileData, envir = environment())
@@ -351,7 +350,7 @@ analyse_SAR.CWOSL<- function(
   trim_channels = FALSE,
   mtext.outer = "",
   plot = TRUE,
-  plot_onePage = FALSE,
+  plot_onePage = TRUE,
   plot_singlePanels = FALSE,
   onlyLxTxTable = FALSE,
   method_control = list(),
@@ -361,45 +360,39 @@ analyse_SAR.CWOSL<- function(
   on.exit(.unset_function_name(), add = TRUE)
 
   ## deprecated arguments
-  extraArgs <- list(...)
-  has_deprecated_args <- any(grepl("[signal|background]\\.integral\\.[min|max]",
-                                   names(extraArgs)))
-  has_deprecated_values <- !is.null(c(extraArgs$signal.integral.min,
-                                      extraArgs$signal.integral.max,
-                                      extraArgs$background.integral.min,
-                                      extraArgs$background.integral.max))
-
-  if (has_deprecated_args && has_deprecated_values &&
-      (!(is.null(signal_integral) || anyNA(signal_integral)) ||
-       !(is.null(background_integral) || anyNA(background_integral)))) {
-    .throw_error("Convert all integral arguments to the new names, ",
-                 "'signal_integral' and 'background_integral'")
+  deprecated.args <- c("signal.integral.min", "signal.integral.max",
+                       "background.integral.min", "background.integral.max")
+  if (any(deprecated.args %in% ...names())) {
+    .deprecated(old = deprecated.args,
+                new = c("signal_integral", "background_integral"),
+                since = "1.2.0", throw.error = TRUE)
   }
 
   ## Self-call --------------------------------------------------------------
   if (inherits(object, "list")) {
-  ##clean object input and expand parameters
-  object <- .rm_nonRLum(object)
-  parm <- .expand_parameters(length(object))
+    ## clean object input and expand parameters
+    object <- .rm_nonRLum(object)
+    rep.length <- length(object)
+    parm_names <- c("signal_integral", "background_integral", "integral_input",
+                    "OSL.component", "rejection.criteria", "dose.points",
+                    "dose.points.test", "dose_rate_source", "trim_channels",
+                    "mtext.outer", "plot", "plot_onePage", "plot_singlePanels",
+                    "onlyLxTxTable")
+    parm <- lapply(mget(parm_names, envir = environment()), .listify,
+                   length = rep.length)
 
-  ##handle main separately
-  if ("main" %in% ...names()) {
-    main <- .listify(list(...)$main, length = length(object))
-  }else{
-    main <- as.list(paste0("ALQ #",1:length(object)))
-  }
+    ## the rejection criteria list is repeated as a whole
+    if (is.list(rejection.criteria) && !is.null(names(rejection.criteria)))
+      parm$rejection.criteria <- rep(list(rejection.criteria), rep.length)
 
-    ## deprecated arguments
-    if (has_deprecated_args) {
-      for (name in c("signal.integral.min", "signal.integral.max",
-                     "background.integral.min", "background.integral.max"))
-        extraArgs[[name]] <- .listify(extraArgs[[name]], length(object))
-    }
+    parm$rejection.criteria <- lapply(parm$rejection.criteria,
+                                      .rm_unnamed_elements)
 
-    ## remove unnamed rejection criteria
-    if (!is.null(parm$rejection.criteria)) {
-      parm$rejection.criteria <- lapply(parm$rejection.criteria,
-                                        .rm_unnamed_elements)
+    ## handle main separately
+    if ("main" %in% ...names()) {
+      main <- .listify(list(...)$main, rep.length)
+    } else {
+      main <- as.list(paste0("ALQ #", seq_along(object)))
     }
 
   results <- .warningCatcher(merge_RLum(lapply(seq_along(object), function(x){
@@ -421,12 +414,6 @@ analyse_SAR.CWOSL<- function(
       onlyLxTxTable = parm$onlyLxTxTable[[x]],
       main = main[[x]],
       method_control = method_control,
-
-      ## deprecated arguments
-      signal.integral.min = extraArgs$signal.integral.min[[x]],
-      signal.integral.max = extraArgs$signal.integral.max[[x]],
-      background.integral.min = extraArgs$background.integral.min[[x]],
-      background.integral.max = extraArgs$background.integral.max[[x]],
 
       ## internal information
       .aliquot_number = sprintf("ALQ: #%d | ", x),
@@ -566,33 +553,6 @@ analyse_SAR.CWOSL<- function(
 
   ## Integrals checks -------------------------------------------------------
 
-  ## deprecated arguments
-  if (has_deprecated_args && has_deprecated_values) {
-    .deprecated(old = c("signal.integral.min", "signal.integral.max",
-                        "background.integral.min", "background.integral.max"),
-                new = c("signal_integral", "background_integral"),
-                since = "1.2.0")
-    if (integral_input != "channel") {
-      .throw_error("'integral_input' is not supported with old argument names")
-    }
-    signal.integral.min <- extraArgs$signal.integral.min %||% NA
-    signal.integral.max <- extraArgs$signal.integral.max %||% NA
-    background.integral.min <- extraArgs$background.integral.min %||% NA
-    background.integral.max <- extraArgs$background.integral.max %||% NA
-    signal_integral_Tx <- background_integral_Tx <- NULL
-    if (anyNA(c(signal.integral.min, signal.integral.max,
-                 background.integral.min, background.integral.max))) {
-      signal_integral <- background_integral <- NA
-    } else {
-      signal_integral <- signal.integral.min[1]:signal.integral.max[1]
-      background_integral <- background.integral.min[1]:background.integral.max[1]
-      if (length(signal.integral.min) == 2 && length(signal.integral.max) == 2)
-        signal_integral_Tx <- signal.integral.min[2]:signal.integral.max[2]
-      if (length(background.integral.min) == 2 && length(background.integral.max) == 2)
-        background_integral_Tx <- background.integral.min[2]:background.integral.max[2]
-    }
-  }
-
   if (is.null(signal_integral) || identical(signal_integral, NA) ||
       is.null(background_integral)) {
     signal_integral <- background_integral <- NA
@@ -672,8 +632,8 @@ analyse_SAR.CWOSL<- function(
       sn_reference = "Natural",
       recuperation_reference = "Natural"
     ),
-    val = rejection.criteria %||% list(),
-    keep.null = TRUE)
+    ## don't allow a value set to NULL to remove a criterion (#1883)
+    lapply(rejection.criteria, function(x) x %||% NA))
 
   consider.uncertainties <- rejection.criteria$consider.uncertainties
   .validate_logical_scalar(consider.uncertainties,
@@ -686,6 +646,8 @@ analyse_SAR.CWOSL<- function(
                   name = "'sn_reference' in 'rejection.criteria'")
 
   ## Deal with extra arguments ----------------------------------------------
+
+  extraArgs <- list(...)
 
   verbose <- .validate_logical_scalar(extraArgs$verbose %||% TRUE, name = "'verbose'")
   main <- extraArgs$main %||% ""
@@ -1195,42 +1157,31 @@ analyse_SAR.CWOSL<- function(
       plot.single.sel <- plot_singlePanels
     }
 
-      ## (1) Plotting TL Curves previous LnLx ----------------------------------------
-      if (1 %in% plot.single.sel) {
+      ## (1-4) Plot the TL and OSL/IRSL curves --------------------------------------
+      curve.panels <- list(
+        list(id = 1, is.TL = TRUE, curve_ids = TL.Curves.ID$Lx, is.Lx = TRUE),
+        list(id = 2, is.TL = FALSE, curve_ids = OSL.Curves.ID$Lx, is.Lx = TRUE),
+        list(id = 3, is.TL = TRUE, curve_ids = TL.Curves.ID$Tx, is.Lx = FALSE),
+        list(id = 4, is.TL = FALSE, curve_ids = OSL.Curves.ID$Tx, is.Lx = FALSE))
+
+      for (panel in curve.panels) {
+        if (!(panel$id %in% plot.single.sel))
+          next
+
         do.call(.plot_Curves,
-                c(curve_args, list(is.TL = TRUE,
-                                   curve_ids = TL.Curves.ID$Lx, is.Lx = TRUE)))
+                c(curve_args, panel[c("is.TL", "curve_ids", "is.Lx")]))
+
+        ## mtext, implemented here, as a plot window has to be called first
+        if (panel$id == 2) {
+          mtext(
+            mtext.outer,
+            side = 4,
+            outer = TRUE,
+            line = -1.7,
+            cex = curve_args$cex,
+            col = "blue")
+        }
       }
-
-      ## (2) Plotting LnLx Curves ----------------------------------------------------
-      if (2 %in% plot.single.sel) {
-        do.call(.plot_Curves,
-                c(curve_args, list(is.TL = FALSE,
-                                   curve_ids = OSL.Curves.ID$Lx, is.Lx = TRUE)))
-
-        ##mtext, implemented here, as a plot window has to be called first
-        mtext(
-          mtext.outer,
-          side = 4,
-          outer = TRUE,
-          line = -1.7,
-          cex = curve_args$cex,
-          col = "blue")
-      }# plot.single.sel
-
-      ## (3) Plotting TL Curves previous TnTx ----------------------------------------
-      if (3 %in% plot.single.sel) {
-        do.call(.plot_Curves,
-                c(curve_args, list(is.TL = TRUE,
-                                   curve_ids = TL.Curves.ID$Tx, is.Lx = FALSE)))
-      }
-
-      ## (4) Plotting TnTx Curves ----------------------------------------------------
-      if (4 %in% plot.single.sel) {
-        do.call(.plot_Curves,
-                c(curve_args, list(is.TL = FALSE,
-                                   curve_ids = OSL.Curves.ID$Tx, is.Lx = FALSE)))
-      }# plot.single.sel
 
       ## (5) Plotting Legend ----------------------------------------
       if (5 %in% plot.single.sel) {
@@ -1313,7 +1264,7 @@ analyse_SAR.CWOSL<- function(
         } else {
           if (length(IRSL.idx) > 1)
             .throw_warning("Multiple IRSL curves detected (IRSL test), only the last one shown")
-          plot_RLum.Data.Curve(records[[tail(IRSL.idx, 1)]],
+          plot_RLum(records[[tail(IRSL.idx, 1)]],
                                par.local = FALSE, mgp = c(2, 0.7, 0), tcl = -0.4)
         }
       }

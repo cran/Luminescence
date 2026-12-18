@@ -19,7 +19,7 @@ analyse_SAR.CWOSL(
   trim_channels = FALSE,
   mtext.outer = "",
   plot = TRUE,
-  plot_onePage = FALSE,
+  plot_onePage = TRUE,
   plot_singlePanels = FALSE,
   onlyLxTxTable = FALSE,
   method_control = list(),
@@ -95,7 +95,7 @@ dose as reference)
 
 Example: \code{rejection.criteria = list(recycling.ratio = 10)}.
 
-All numerical criteria can be set to \code{NA}, in which case values are
+All numerical criteria can be set to \code{NA} or \code{NULL}, in which case values are
 calculated, but they are not considered, and their corresponding RC.Status
 is always \code{"OK"}. In the "Checks" plot, they are shown with a grey circle
 and only their value is reported (without showing \verb{<= NA} or \verb{>= NA}).
@@ -284,12 +284,11 @@ function does \strong{not} overwrite values preset in \code{IRR_TIME}.
 }
 }
 \section{Function version}{
- 1.0.1
+ 1.0.3
 }
 
 \examples{
-
-##load data
+## load data
 ##ExampleData.BINfileData contains two BINfileData objects
 ##CWOSL.SAR.Data and TL.SAR.Data
 data(ExampleData.BINfileData, envir = environment())
@@ -337,7 +336,7 @@ results <- analyse_SAR.CWOSL(
 } 
 
 \section{How to cite}{
-Kreutzer, S., Colombo, M., 2026. analyse_SAR.CWOSL(): Analyse SAR CW-OSL Measurements. Function version 1.0.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., Colombo, M., 2026. analyse_SAR.CWOSL(): Analyse SAR CW-OSL Measurements. Function version 1.0.3. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{
@@ -354,12 +353,12 @@ improved single-aliquot regenerative-dose protocol. Radiation Measurements
 Thomsen, K.J., Murray, A.S., Jain, M., Boetter-Jensen, L., 2008. Laboratory
 fading rates of various luminescence signals from feldspar-rich sediment
 extracts. Radiation Measurements 43, 1474-1486.
-doi:10.1016/j.radmeas.2008.06.002
+\doi{10.1016/j.radmeas.2008.06.002}
 
 Bluszcz, A., Adamiec, G., Herr, A., 2015. Estimation of equivalent dose and
 its uncertainty in the OSL SAR protocol when count numbers do not follow a
 Poisson distribution. Radiation Measurements 81, 46-54.
-doi:10.1016/j.radmeas.2015.01.004
+\doi{10.1016/j.radmeas.2015.01.004}
 }
 \seealso{
 \link{calc_OSLLxTxRatio}, \link{fit_DoseResponseCurve},

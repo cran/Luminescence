@@ -6,13 +6,11 @@
 #' extrapolation to calculate the equivalent dose.
 #'
 #' @details
-#'
 #' ## Implemented fitting methods
 #'
 #' For all options (except for the `LIN`, `QDR` and the `SSE OR LIN`),
-#' the [minpack.lm::nlsLM] function with the `LM` (Levenberg-Marquardt algorithm)
-#' algorithm is used. Note: For historical reasons for the Monte Carlo
-#' simulations partly the function [nls] using the `port` algorithm.
+#' the [minpack.lm::nlsLM] function with the Levenberg-Marquardt algorithm is
+#' used.
 #'
 #' The solution is found by transforming the function or using [stats::uniroot].
 #'
@@ -26,19 +24,19 @@
 #' Fits a linear function with a quadratic term to the data using  [lm]:
 #' \deqn{y = a + bx + cx^2}
 #'
-#' **Keyword: `SSE` (formerly `EXP`)**
+#' **Keyword: `SSE`** (formerly `EXP`)
 #'
-#' Fits a single saturating exponential function of the form
+#' Fits a single saturating exponential function of the form:
 #' \deqn{y = N (1 - \exp(-\frac{x + D_i}{D_0}))}
 #'
 #' Parameters \eqn{D_0} and \eqn{D_i} are approximated by a linear fit using [lm].
 #'
-#' **Keyword: `SSE OR LIN` (formerly `EXP OR LIN`)**
+#' **Keyword: `SSE OR LIN`** (formerly `EXP OR LIN`)
 #'
 #' Works for some cases where an `SSE` fit fails. If the `SSE` fit fails,
 #' a `LIN` fit is done instead, which always works.
 #'
-#' **Keyword: `SSE+LIN` (formerly `EXP+LIN`)**
+#' **Keyword: `SSE+LIN`** (formerly `EXP+LIN`)
 #'
 #' Tries to fit an exponential plus linear function of the form:
 #'
@@ -48,9 +46,9 @@
 #' **Note:** In the context of luminescence dating, this function has no physical meaning.
 #' Therefore, no \eqn{D_0} value is returned.
 #'
-#' **Keyword: `DSE` (formerly `EXP+EXP`)**
+#' **Keyword: `DSE`** (formerly `EXP+EXP`)
 #'
-#' Tries to fit a double exponential function of the form
+#' Tries to fit a double exponential function of the form:
 #'
 #' \deqn{y = N_1 (1 - \exp(-\frac{x + D_i}{D0_1})) + N_2 (1 - \exp(-\frac{x + D_i}{D0_2}))}
 #'
@@ -59,7 +57,7 @@
 #' **Keyword: `GOK`**
 #'
 #' Tries to fit the general-order kinetics function following Guralnik et al. (2015)
-#' of the form
+#' of the form:
 #'
 #' \deqn{y = a (d - (1 + \frac{1}{D_0} x c)^{-1 / c})}
 #'
@@ -192,16 +190,11 @@
 #' to the number of data points to fit (usually the `LxTx` values). See details.
 #'
 #' @param fit.includingRepeatedRegPoints [logical] (*with default*):
-#' includes repeated points for fitting (`TRUE`/`FALSE`).
+#' includes repeated points for fitting (`TRUE` by default).
 #'
-#' @param fit.NumberRegPoints [integer] (*optional*):
-#' set number of regeneration points manually. By default the number of all (!)
-#' regeneration points is used automatically.
-#'
-#' @param fit.NumberRegPointsReal [integer] (*optional*):
-#' if the number of regeneration points is provided manually, the value of the
-#' real, regeneration points = all points (repeated points) including reg 0,
-#' has to be inserted.
+#' @param fit.IndexRegPoints [integer] (*optional):
+#' indices of the regeneration points to be used in fitting. If `NULL`
+#' (default), all regeneration points are used.
 #'
 #' @param fit.bounds [logical] (*with default*):
 #' set lower fit bounds for all fitting parameters to 0. Limited to use
@@ -280,15 +273,18 @@
 #' `.De.raw` \tab [numeric] \tab equivalent dose reported 'as is', that is, containing infinities and negative values if they could be calculated. Bear in mind that negative values are meaningless and may be arbitrary.\cr
 #' }
 #'
-#' @section Function version: 1.7
+#' @section Function version: 1.10
 #'
 #' @author
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 #' Michael Dietze, RWTH Aachen (Germany) \cr
 #' Marco Colombo, Institute of Geography, Heidelberg University (Germany)
 #'
-#' @references
+#' @seealso [Luminescence::plot_DoseResponseCurve], [nls],
+#' [Luminescence::RLum.Results-class], [Luminescence::get_RLum],
+#' [minpack.lm::nlsLM], [lm], [uniroot], [lamW::lambertW0]
 #'
+#' @references
 #' Berger, G.W., Huntley, D.J., 1989. Test data for exponential fits. Ancient TL 7, 43-46. \doi{10.26034/la.atl.1989.150}
 #'
 #' Guralnik, B., Li, B., Jain, M., Chen, R., Paris, R.B., Murray, A.S., Li, S.-H., Pagonis, P.,
@@ -300,12 +296,7 @@
 #' Pagonis, V., Kitis, G., Chen, R., 2020. A new analytical equation for the dose response of dosimetric materials,
 #' based on the Lambert W function. Journal of Luminescence 225, 117333. \doi{10.1016/j.jlumin.2020.117333}
 #'
-#' @seealso [Luminescence::plot_DoseResponseCurve], [nls],
-#' [Luminescence::RLum.Results-class], [Luminescence::get_RLum],
-#' [minpack.lm::nlsLM], [lm], [uniroot], [lamW::lambertW0]
-#'
 #' @examples
-#'
 #' ##(1) fit growth curve for a dummy data.set and show De value
 #' data(ExampleData.LxTxData, envir = environment())
 #' temp <- fit_DoseResponseCurve(LxTxData)
@@ -376,8 +367,7 @@ fit_DoseResponseCurve <- function(
   fit.force_through_origin = FALSE,
   fit.weights = c("inverse_var", "inverse_std", "norm_inverse_std"),
   fit.includingRepeatedRegPoints = TRUE,
-  fit.NumberRegPoints = NULL,
-  fit.NumberRegPointsReal = NULL,
+  fit.IndexRegPoints = NULL,
   fit.bounds = TRUE,
   n.MC = 100,
   txtProgressBar = TRUE,
@@ -387,12 +377,18 @@ fit_DoseResponseCurve <- function(
   .set_function_name("fit_DoseResponseCurve")
   on.exit(.unset_function_name(), add = TRUE)
 
-  ## deprecated argument
+  ## deprecated arguments
   if (is.logical(fit.weights)) {
     fit.weights <- if (isTRUE(fit.weights[1])) "inverse_var" else NULL
     .throw_warning("'fit.weight' no longer accepts a logical value, ",
                    "reset automatically to ", fit.weights %||% "NULL")
   }
+  depr.args <- c("fit.NumberRegPoints", "fit.NumberRegPointsReal")
+  depr.idx <- which(depr.args %in% ...names())
+  if (length(depr.idx) > 0) {
+    .deprecated(depr.args[depr.idx], "fit.IndexRegPoints", since = "1.4.0")
+  }
+
 
   ## Self-call --------------------------------------------------------------
   if (inherits(object, "list")) {
@@ -408,8 +404,7 @@ fit_DoseResponseCurve <- function(
           fit.force_through_origin = fit.force_through_origin,
           fit.weights = fit.weights,
           fit.includingRepeatedRegPoints = fit.includingRepeatedRegPoints,
-          fit.NumberRegPoints = fit.NumberRegPoints,
-          fit.NumberRegPointsReal = fit.NumberRegPointsReal,
+          fit.IndexRegPoints = fit.IndexRegPoints,
           fit.bounds = fit.bounds,
           n.MC = n.MC,
           txtProgressBar = txtProgressBar,
@@ -444,22 +439,31 @@ fit_DoseResponseCurve <- function(
   }
   if (fit.method == "DSE" && extrapolation)
     .throw_error("Mode 'extrapolation' for fitting method 'DSE' not supported")
+  if (fit.method == "OTORX" &&
+      (is.null(object$Test_Dose) || all(object$Test_Dose == -1))) {
+    .throw_error("Column 'Test_Dose' missing but mandatory for 'OTORX' fitting")
+  }
   .validate_logical_scalar(fit.force_through_origin)
   .validate_class(fit.weights, c("character", "numeric"), null.ok = TRUE)
   .validate_logical_scalar(fit.includingRepeatedRegPoints)
   .validate_logical_scalar(fit.bounds)
-  .validate_positive_scalar(fit.NumberRegPoints, int = TRUE, null.ok = TRUE)
-  .validate_positive_scalar(fit.NumberRegPointsReal, int = TRUE, null.ok = TRUE)
+  if (!is.null(fit.IndexRegPoints)) {
+    .validate_class(fit.IndexRegPoints, c("integer", "numeric"), null.ok = TRUE)
+    if (any(fit.IndexRegPoints < 1 | fit.IndexRegPoints > nrow(object)))
+      .throw_error("All elements of 'fit.IndexRegPoints' should be between 1 and ",
+                   nrow(object))
+
+    ## ensure that the natural is included and indices are sorted
+    fit.IndexRegPoints <- sort(unique(c(1, fit.IndexRegPoints)))
+    object <- object[fit.IndexRegPoints, ]
+  }
   .validate_positive_scalar(n.MC, int = TRUE)
   .validate_logical_scalar(txtProgressBar)
   .validate_logical_scalar(verbose)
 
   ## convert input to data.frame
-  switch(
-    class(object)[1],
-    data.frame = object,
-    matrix = object <- as.data.frame(object),
-  )
+  if (inherits(object, "matrix"))
+    object <- as.data.frame(object)
 
   ##2.1 check column numbers; we assume that in this particular case no error value
   ##was provided, e.g., set all errors to 0
@@ -486,6 +490,7 @@ fit_DoseResponseCurve <- function(
   match.idx <- stats::na.omit(match(default_cln, tolower(colnames(object))))
   if (length(match.idx) >= 3)
     object <- object[, match.idx]
+  .validate_numeric_columns(object)
 
   ## ensure consistent naming of the test dose column
   test_dose.idx <- grep("Test_Dose", colnames(object), ignore.case = TRUE)
@@ -509,7 +514,7 @@ fit_DoseResponseCurve <- function(
                    " NA values removed")
 
     ## exclude NA
-    object <- na.exclude(object)
+    object <- stats::na.exclude(object)
 
     ## Check if anything is left after removal
     if (nrow(object) == 0) {
@@ -535,20 +540,11 @@ fit_DoseResponseCurve <- function(
   }
 
   ##1. INPUT
-  #1.0.1 calculate number of reg points if not set
-  if(is.null(fit.NumberRegPoints))
-    fit.NumberRegPoints <- length(object[-1,1])
-
-  if(is.null(fit.NumberRegPointsReal)){
-    fit.RegPointsReal <- which(!duplicated(object[,1]) | object[,1] != 0)
-    fit.NumberRegPointsReal <- length(fit.RegPointsReal)
-  }
-
   ## 1.1 Produce data.frame from input values
 
   ## for interpolation the first point is considered as natural dose
   first.idx <- ifelse(interpolation, 2, 1)
-  last.idx <- fit.NumberRegPoints + 1
+  last.idx <- nrow(object)
 
   xy <- object[first.idx:last.idx, 1:2]
   colnames(xy) <- c("x", "y")
@@ -596,23 +592,14 @@ fit_DoseResponseCurve <- function(
   data.MC <- t(matrix(vapply(
       X = first.idx:last.idx,
       FUN = function(x) {
-        sample(rnorm(
-          n = 10000,
-          mean = object[[2]][x],
-          sd = abs(object[[3]][x])
-        ),
-        size = n.MC,
-        replace = TRUE)
+        stats::rnorm(n.MC, mean = object[[2]][x], sd = abs(object[[3]][x]))
       },
       FUN.VALUE = numeric(n.MC)
     ), nrow = n.MC))
 
   if (interpolation) {
     #1.3 Do the same for the natural signal
-    data.MC.De <-
-      sample(rnorm(10000, mean = object[1, 2], sd = abs(object[1, 3])),
-             n.MC,
-             replace = TRUE)
+    data.MC.De <- stats::rnorm(n.MC, mean = object[1, 2], sd = abs(object[1, 3]))
   } else if (extrapolation) {
     data.MC.De <- rep(0, n.MC)
   }
@@ -620,9 +607,13 @@ fit_DoseResponseCurve <- function(
   #1.3 set x.natural
   x.natural <- rep_len(NA_real_, n.MC)
 
+  ## target Lx/Tx for the De solution (natural signal for interpolation,
+  ## 0 for extrapolation)
+  LnTn <- if (interpolation) object[1, 2] else 0
+
   ##1.4 set initialise variables
   De <- De.Error <- D01 <- R <- R.LOWER <- R.UPPER <- Dc <- Dc.LOWER <- Dc.UPPER <- NA_real_
-  D63 <- D63.LOWER <- D63.UPPER <- D80 <- D80.LOWER <- D80.UPPER <- Di <- N <- TEST_DOSE <- NA_real_
+  D63 <- D63.LOWER <- D63.UPPER <- D80 <- D80.LOWER <- D80.UPPER <- Di <- N <- NA_real_
 
   ##1.5 create bindings (we generate this with an internal function klate)
   var.g <- d <- Di <- Q <- NA_real_
@@ -676,6 +667,7 @@ fit_DoseResponseCurve <- function(
                        "SSE OR LIN" = 3,
                        "DSE" = 5,
                        4)
+  control_settings <- minpack.lm::nls.lm.control(maxiter = 500)
 
   ## if the number of data points is smaller than the number of parameters
   ## to fit, the nls() function gets trapped in an infinite loop
@@ -704,6 +696,64 @@ fit_DoseResponseCurve <- function(
     fit_message <<- sprintf("Fit failed for %s (%s)", method, mode)
     if (verbose)
       writeLines(paste("[fit_DoseResponseCurve()]", fit_message))
+  }
+
+  ## helper to run a generic Monte Carlo fitting loop
+  .run_mc_fits <- function(formula, start, lower, upper = NULL) {
+    pb <- if (txtProgressBar) {
+            cat("\n\t Run Monte Carlo loops for error estimation\n")
+            on.exit(close(pb), add = TRUE)
+            txtProgressBar(min = 0, max = n.MC, char = "=", style = 3)
+          } else NULL
+
+    num.fitted <- 0
+    mc_ok <- list()
+    for (i in seq_len(n.MC)) {
+      try({
+        fit.MC_i <- minpack.lm::nlsLM(
+          formula = formula,
+          data = list(x = xy$x, y = data.MC[, i]),
+          start = start,
+          weights = fit.weights,
+          lower = if (is.function(lower)) lower() else lower,
+          upper = upper,
+          control = control_settings)
+        num.fitted <- num.fitted + 1
+        mc_ok[[num.fitted]] <- c(i = i, stats::coef(fit.MC_i))
+      }, silent = TRUE)
+
+      if (!is.null(pb)) setTxtProgressBar(pb, i)
+    }
+
+    if (num.fitted == 0)
+      return(NULL)
+    as.data.frame(do.call(rbind, mc_ok))
+  }
+
+  ## solve for De
+  ## when uniroot fails, 'none' returns NA, 'quiet'/'warn' use optimize()
+  .solve_De <- function(f, interval, params, method,
+                        fallback = c("none", "quiet", "warn"), ...) {
+    fallback <- match.arg(fallback)
+    args <- c(list(f = f, interval = interval, tol = 0.001), params, ...)
+    de <- try(suppressWarnings(do.call(stats::uniroot, args)$root),
+              silent = TRUE)
+
+    ## there are cases where the function cannot calculate the root
+    ## due to its shape, here we have to use the minimum
+    if (inherits(de, "try-error") && fallback != "none") {
+      if (fallback == "warn") {
+        .throw_warning(
+          "Standard root estimation using stats::uniroot() failed. ",
+          "Using stats::optimize() instead, which may lead, however, ",
+          "to unexpected and inconclusive results for fit.method = '", method, "'")
+      }
+      args <- c(list(f = f, interval = interval), params)
+      de <- try(suppressWarnings(do.call(stats::optimize, args)$minimum),
+                silent = TRUE)
+    }
+
+    if (inherits(de, "try-error")) NA else de
   }
 
   .compute_D80 <- function(D63, R) {
@@ -746,14 +796,14 @@ fit_DoseResponseCurve <- function(
 
   ## draw 50 start values from a normal distribution
   if (!fit.method %in% c("LIN", "QDR", "GOK")) {
-    a.MC <- suppressWarnings(rnorm(50, mean = a, sd = a / 100))
-    b.MC <- suppressWarnings(rnorm(50, mean = b, sd = b / 100))
+    a.MC <- suppressWarnings(stats::rnorm(50, mean = a, sd = a / 100))
+    b.MC <- suppressWarnings(stats::rnorm(50, mean = b, sd = b / 100))
 
     if(fit.force_through_origin)
       c.MC <- rep(0, 50)
     else
-      c.MC <- suppressWarnings(rnorm(50, mean = c, sd = c / 100))
-    g.MC <- suppressWarnings(rnorm(50, mean = g, sd = g / 1))
+      c.MC <- suppressWarnings(stats::rnorm(50, mean = c, sd = c / 100))
+    g.MC <- suppressWarnings(stats::rnorm(50, mean = g, sd = g / 1))
 
     ##set start vector (to avoid errors within the loop)
     N.start <- D0.start <- Di.start <- g.start <- NA
@@ -766,11 +816,6 @@ fit_DoseResponseCurve <- function(
       y ~ I(x) + I(x^2),
       stats::reformulate(".", intercept = !fit.force_through_origin))
 
-    if (interpolation) {
-      y <- object[1, 2]
-    } else if (extrapolation) {
-      y <- 0
-    }
     upper <- max(object[, 1]) * 1.5
 
     .fit_qdr_model <- function(model, data, y) {
@@ -808,7 +853,7 @@ fit_DoseResponseCurve <- function(
       return(list(fit = fit, De = De, success = success))
     }
 
-    res <- .fit_qdr_model(model.qdr, data, y)
+    res <- .fit_qdr_model(model.qdr, data, LnTn)
     fit <- res$fit
     De <- res$De
     if (res$success)
@@ -849,10 +894,7 @@ fit_DoseResponseCurve <- function(
 
       ## prepare what we can outside the loop
       N.start <- D0.start <- Di.start <- numeric(length(a.MC))
-
       lower_bounds <- c(N = 0, D0 = 1e-6, Di = 0)
-      control_settings <-  minpack.lm::nls.lm.control(
-        maxiter = 500)
 
       ## loop for better attempt
       for (i in seq_along(a.MC)) {
@@ -861,8 +903,6 @@ fit_DoseResponseCurve <- function(
           formula = y ~ fit_functionSSE_cpp(N, D0, Di, x),
           data = data,
           start = list(N = a.MC[i], D0 = b.MC[i], Di = c.MC[i]),
-          trace = FALSE,
-          algorithm = "LM",
           lower = lower_bounds,
           control = control_settings)
         , silent = TRUE))
@@ -891,11 +931,9 @@ fit_DoseResponseCurve <- function(
         data = data,
         start = list(N = N, D0 = D0, Di = 0),
         weights = fit.weights,
-        trace = FALSE,
-        algorithm = "LM",
         lower = lower,
         upper = upper,
-        control = minpack.lm::nls.lm.control(maxiter = 500)
+        control = control_settings
       ), silent = TRUE)
 
       if (inherits(fit, "try-error") && inherits(fit.initial, "try-error")) {
@@ -913,66 +951,38 @@ fit_DoseResponseCurve <- function(
         f <- function(x) .toFormula(fit.functionSSE, env = currn_env)
         fit$m$formula <- f
 
-        #get parameters out of it
+        ## put fitted coefficients in the environment
         .get_coef(fit)
 
         ## calculate D63 and D80 based on approximation in Mauz et al. (submitted)
         D80 <- 1.609 * D0
 
-        #calculate De
+        ## calculate De
         De <- NA
-        if (interpolation) {
-          De <- suppressWarnings(-Di - D0 * log(1 - object[1, 2] / N))
-        } else if (extrapolation) {
-          De <- suppressWarnings(-Di - D0 * log(1 - 0 / N))
+        if (interpolation || extrapolation) {
+          De <- suppressWarnings(-Di - D0 * log(1 - LnTn / N))
         }
 
         #print D01 value
         D01 <- D0
         .report_fit(De, sprintf(" | D01 = %.2f", D01))
 
-        ## SSE MC -----
-        ##Monte Carlo Simulation
-        #	--Fit many curves and calculate a new De +/- De_Error
-        #	--take De_Error
-
-        ## preallocate variable
-        var.D0 <- rep_len(NA_real_, n.MC)
-
-        #start loop
-        for (i in 1:n.MC) {
-          fit.MC <- try(minpack.lm::nlsLM(
+        ## SSE Monte Carlo error estimation
+        mc <- .run_mc_fits(
             formula = y ~ fit_functionSSE_cpp(N, D0, Di, x),
-            data = list(x = xy$x,y = data.MC[,i]),
             start = list(N = N, D0 = D0, Di = Di),
-            weights = fit.weights,
-            trace = FALSE,
-            algorithm = "LM",
             lower = lower,
-            upper = upper,
-            control = minpack.lm::nls.lm.control(maxiter = 500)
-          ), silent = TRUE)
+            upper = upper)
 
-          #get parameters out of it including error handling
-          if (!inherits(fit.MC, "try-error") && !alternate) {
-            #get parameters out
-            parameters <- coef(fit.MC)
-            var.N <- as.numeric(parameters["N"])
-            var.D0[i] <- as.numeric(parameters["D0"])
-            var.Di <- as.numeric(parameters["Di"])
+        if (!is.null(mc)) {
+          D01.ERROR <- sd(mc$D0, na.rm = TRUE)
 
-            #calculate x.natural for error calculation
-            x.natural[i] <- suppressWarnings(
-                -var.Di - var.D0[i] * log(1 - data.MC.De[i] / var.N))
+          if (!alternate) {
+            x.natural[mc$i] <- suppressWarnings(
+                -mc$Di - mc$D0 * log(1 - data.MC.De[mc$i] / mc$N))
           }
+        }
 
-        }#end for loop
-
-        ##write D01.ERROR
-        D01.ERROR <- sd(var.D0, na.rm = TRUE)
-
-        ##remove values
-        rm(var.D0)
       }#endif::try-error fit
     }#endif:fit.method!="LIN"
 
@@ -991,10 +1001,6 @@ fit_DoseResponseCurve <- function(
       else
         De.fs <- function(fit, y) (y - coef(fit)[1]) / coef(fit)[2]
 
-      y <- object[1, 2]
-      if (extrapolation)
-        y <- 0
-
       .fit_lin_model <- function(model, data, y) {
         fit <- stats::lm(model, data = data, weights = fit.weights)
 
@@ -1006,7 +1012,7 @@ fit_DoseResponseCurve <- function(
         return(list(fit = fit, De = unname(De)))
       }
 
-      res <- .fit_lin_model(model.lin, data, y)
+      res <- .fit_lin_model(model.lin, data, LnTn)
       fit.lm <- res$fit
       De <- res$De
       .report_fit(De)
@@ -1021,9 +1027,7 @@ fit_DoseResponseCurve <- function(
 
       #correct for fit.method
       fit.method <- "LIN"
-
-      ##set fit object
-      if(fit.method == "LIN") fit <- fit.lm
+      fit <- fit.lm
 
     } else {
       fit.method <- "SSE"
@@ -1050,8 +1054,6 @@ fit_DoseResponseCurve <- function(
         formula = y ~ fit_functionSSE_cpp(N, D0, Di, x),
         data = data,
         start = c(N = N, D0 = D0, Di = Di),
-        trace = FALSE,
-        algorithm = "LM",
         lower = c(N = 0, D0 = 10, Di = 0),
         control = minpack.lm::nls.lm.control(
           maxiter=100)
@@ -1059,7 +1061,7 @@ fit_DoseResponseCurve <- function(
       silent=TRUE)
 
       if (!inherits(fit.SSE, "try-error")) {
-        #get parameters out of it
+        ## put fitted coefficients in the environment
         .get_coef(fit.SSE)
       }
 
@@ -1068,11 +1070,8 @@ fit_DoseResponseCurve <- function(
           formula = y ~ fit_functionSSELIN_cpp(N, D0, Di, g, x),
           data = data,
           start = c(N = N, D0 = D0, Di = Di, g = g),
-          trace = FALSE,
-          algorithm = "LM",
           lower = lower,
-          control = minpack.lm::nls.lm.control(
-            maxiter = 500) #increase max. iterations
+          control = control_settings
           ))
         }, silent=TRUE)
 
@@ -1098,11 +1097,9 @@ fit_DoseResponseCurve <- function(
       data = data,
       start = list(N = N, D0 = D0, Di = Di, g = g),
       weights = fit.weights,
-      trace = FALSE,
-      algorithm = "LM",
       lower = lower,
       upper = upper,
-      control = minpack.lm::nls.lm.control(maxiter = 500)
+      control = control_settings
     )), silent = TRUE)
 
     #if try error stop calculation
@@ -1111,7 +1108,7 @@ fit_DoseResponseCurve <- function(
       f <- function(x) .toFormula(fit.functionSSELIN, env = currn_env)
       fit$m$formula <- f
 
-      #get parameters out of it
+      ## put fitted coefficients in the environment
       .get_coef(fit)
 
       #problem: analytically it is not easy to calculate x,
@@ -1120,90 +1117,36 @@ fit_DoseResponseCurve <- function(
         fit_functionSSELIN_cpp(N, D0, Di, g, x) - LnTn
       }
 
-      if (interpolation) {
-        LnTn <- object[1, 2]
-        min.val <- 0
-      } else if (extrapolation) {
-        LnTn <- 0
-        min.val <- -1e6
-      }
-
       De <- NA
       if (!alternate) {
-        temp.De <- try(stats::uniroot(
+        de.interval <- c(if (interpolation) 0 else -1e6, max(xy$x) * 1.5)
+        De <- .solve_De(
           f = f.unirootSSELIN,
-          interval = c(min.val, max(xy$x) * 1.5),
-          tol = 0.001,
-          N = N,
-          D0 = D0,
-          Di = Di,
-          g = g,
-          LnTn = LnTn,
-          extendInt = "yes",
-          maxiter = 3000
-        ),
-        silent = TRUE)
-
-        if (!inherits(temp.De, "try-error"))
-          De <- temp.De$root
+          interval = de.interval,
+          params = list(N = N, D0 = D0, Di = Di, g = g, LnTn = LnTn),
+          method = "SSE+LIN",
+          extendInt = "yes", maxiter = 3000)
 
         .report_fit(De)
-      }
 
-      ##Monte Carlo Simulation for error estimation
-      #	--Fit many curves and calculate a new De +/- De_Error
-      #	--take De_Error
+      ## SSE+LIN Monte Carlo error estimation
+      mc <- .run_mc_fits(
+        formula = y ~ fit_functionSSELIN_cpp(N, D0, Di, g, x),
+        start = list(N = N, D0 = D0, Di = Di, g = g),
+        lower = lower)
 
-      ##set progressbar
-      if(txtProgressBar){
-        cat("\n\t Run Monte Carlo loops for error estimation of the SSE+LIN fit\n")
-        pb <- txtProgressBar(min=0,max=n.MC, char="=", style=3)
-      }
-
-      ## start Monte Carlo loops
-      for(i in  1:n.MC){
-        ##perform MC fitting
-        fit.MC <- try(suppressWarnings(minpack.lm::nlsLM(
-          formula = y ~ fit_functionSSELIN_cpp(N, D0, Di, g, x),
-          data = list(x=xy$x,y=data.MC[,i]),
-          start = list(N = N, D0 = D0, Di = Di, g = g),
-          weights = fit.weights,
-          trace = FALSE,
-          algorithm = "LM",
-          lower = lower,
-          control = minpack.lm::nls.lm.control(maxiter = 500)
-        )), silent = TRUE)
-
-        #get parameters out of it including error handling
-        if (!inherits(fit.MC, "try-error")) {
-          .get_coef(fit.MC, pre = "var.")
-
-          #problem: analytically it is not easy to calculate x,
-          #use uniroot to solve this problem
-          temp.De.MC <- try(stats::uniroot(
-              f = f.unirootSSELIN,
-              interval = c(min.val, max(xy$x) * 1.5),
-              tol = 0.001,
-              N = var.N,
-              D0 = var.D0,
-              Di = var.Di,
-              g = var.g,
-              LnTn = data.MC.De[i]
-            ),
-            silent = TRUE)
-
-          if (!inherits(temp.De.MC, "try-error")) {
-            x.natural[i] <- temp.De.MC$root
+        if (!is.null(mc) && !alternate) {
+          ## analytically it is not easy to calculate x, use uniroot to find it
+          for (j in seq_len(nrow(mc))) {
+            x.natural[mc$i[j]] <- .solve_De(
+                f = f.unirootSSELIN,
+                interval = de.interval,
+                params = list(N = mc$N[j], D0 = mc$D0[j], Di = mc$Di[j],
+                              g = mc$g[j], LnTn = data.MC.De[mc$i[j]]),
+                method = "SSE+LIN")
           }
         }
-        ##update progress bar
-        if(txtProgressBar) setTxtProgressBar(pb, i)
-
-      }#end for loop
-
-      ##close
-      if(txtProgressBar) close(pb)
-
+      }
     }else{
       .report_fit_failure(fit.method, mode)
     } #end if "try-error" Fit Method
@@ -1219,21 +1162,15 @@ fit_DoseResponseCurve <- function(
 
     ## try to create some start parameters from the input values to make the fitting more stable
     for (i in seq_along(a.MC)) {
-      N1 <- a.MC[i]
-      N2 <- N1 / 2
-      D01 <- b.MC[i]
-      D02 <- D01 / 2
-      Di <- c.MC[i]
-
       fit.start <- try({
         minpack.lm::nlsLM(
         formula = y ~ fit_functionDSE_cpp(N1, N2, D01, D02, Di, x),
         data = data,
-        start = list(N1 = N1, N2 = N2, D01 = D01, D02 = D02, Di = Di),
-        trace = FALSE,
-        algorithm = "LM",
+        start = list(N1 = a.MC[i], N2 = a.MC[i] / 2,
+                     D01 = b.MC[i], D02 = b.MC[i] / 2,
+                     Di = c.MC[i]),
         lower = lower,
-        control = minpack.lm::nls.lm.control(maxiter = 500))
+        control = control_settings)
       }, silent = TRUE)
 
       if (!inherits(fit.start, "try-error")) {
@@ -1257,18 +1194,18 @@ fit_DoseResponseCurve <- function(
                    D02 = median(D02.start, na.rm = TRUE),
                    Di = median(Di.start, na.rm = TRUE)),
       weights = fit.weights,
-      trace = FALSE,
-      algorithm = "LM",
       lower = lower,
-      control = minpack.lm::nls.lm.control(maxiter = 500)
+      control = control_settings
     ), silent = TRUE)
 
     ##insert if for try-error
     if (!inherits(fit, "try-error")) {
-      #get parameters out of it
+      N1 <- N2 <- NULL # silence notes from R CMD check
+
+      ## put fitted coefficients in the environment
       .get_coef(fit)
 
-      #problem: analytically it is not easy to calculate x, use uniroot
+      ## analytically it is not easy to calculate x, use uniroot to find it
       De <- NA
       if (interpolation) {
         f.unirootDSE <-
@@ -1276,97 +1213,46 @@ fit_DoseResponseCurve <- function(
             fit_functionDSE_cpp(N1, N2, D01, D02, Di, x) - LnTn
           }
 
-        temp.De <- try(stats::uniroot(
+        de.interval <- c(0, max(xy$x) * 1.5)
+        De <- .solve_De(
           f = f.unirootDSE,
-          interval = c(0, max(xy$x) * 1.5),
-          tol = 0.001,
-          N1 = N1,
-          N2 = N2,
-          D01 = D01,
-          D02 = D02,
-          Di = Di,
-          LnTn = object[1, 2],
-          extendInt = "yes",
-          maxiter = 3000
-        ),
-        silent = TRUE)
-
-        if (!inherits(temp.De, "try-error")) {
-          De <- temp.De$root
-        }
-
-        ##remove object
-        rm(temp.De)
+          interval = de.interval,
+          params = list(N1 = N1, D01 = D01,
+                        N2 = N2, D02 = D02,
+                        Di = Di, LnTn = LnTn),
+          method = "DSE",
+          extendInt = "yes", maxiter = 3000)
       }
 
       #print D0 and De value values
       .report_fit(De, sprintf(" | D01 = %.2f | D02 = %.2f", D01, D02))
 
-      ##Monte Carlo Simulation for error estimation
-      #	--Fit many curves and calculate a new De +/- De_Error
-      #	--take De_Error from the simulation
-      # --comparison of De from the MC and original fitted De gives a value for quality
-
-      ##progress bar
-      if(txtProgressBar){
-        cat("\n\t Run Monte Carlo loops for error estimation of the DSE fit\n")
-        pb <- txtProgressBar(min=0,max=n.MC, initial=0, char="=", style=3)
-      }
-
-      #set variables
-      var.D01 <- var.D02 <- rep_len(NA_real_, n.MC)
-
-      ## start Monte Carlo loops
-      for (i in 1:n.MC) {
-        #update progress bar
-        if(txtProgressBar) setTxtProgressBar(pb,i)
-
-        ##perform final fitting
-        fit.MC <- try(minpack.lm::nlsLM(
-          formula = y ~ fit_functionDSE_cpp(N1, N2, D01, D02, Di, x),
-          data = list(x=xy$x,y=data.MC[,i]),
-          start = list(N1 = N1, N2 = N2, D01 = D01, D02 = D02, Di = Di),
-          weights = fit.weights,
-          trace = FALSE,
-          algorithm = "LM",
-          lower = lower,
-          control = minpack.lm::nls.lm.control(maxiter = 500)
-        ), silent = TRUE)
-
-        #get parameters out of it including error handling
-        if (!inherits(fit.MC, "try-error")) {
-          parameters <- coef(fit.MC)
-          var.D01[i] <- parameters["D01"]
-          var.D02[i] <- parameters["D02"]
-
-          #problem: analytically it is not easy to calculate x, here an simple approximation is made
-          temp.De.MC <- try(stats::uniroot(
-            f = f.unirootDSE,
-            interval = c(0,max(xy$x) * 1.5),
-            tol = 0.001,
-            N1 = parameters["N1"],
-            N2 = parameters["N2"],
-            D01 = var.D01[i],
-            D02 = var.D02[i],
-            Di = parameters["Di"],
-            LnTn = data.MC.De[i]
-          ), silent = TRUE)
-
-          if (!inherits(temp.De.MC, "try-error"))
-            x.natural[i] <- temp.De.MC$root
-
-        } #end if "try-error" MC simulation
-      } #end for loop
-
-      if (txtProgressBar) close(pb)
+      ## DSE Monte Carlo error estimation
+      mc <- .run_mc_fits(
+        formula = y ~ fit_functionDSE_cpp(N1, N2, D01, D02, Di, x),
+        start = list(N1 = N1, N2 = N2, D01 = D01, D02 = D02, Di = Di),
+        lower = lower)
 
       D01 <- round(D01, digits = 2)
       D02 <- round(D02, digits = 2)
-      D01.ERROR <- sd(var.D01, na.rm = TRUE)
-      D02.ERROR <- sd(var.D02, na.rm = TRUE)
 
-      ##remove values
-      rm(var.D01, var.D02)
+      if (!is.null(mc)) {
+        D01.ERROR <- sd(mc$D01, na.rm = TRUE)
+        D02.ERROR <- sd(mc$D02, na.rm = TRUE)
+
+        if (!alternate) {
+          ## analytically it is not easy to calculate x, use uniroot to find it
+          for (j in seq_len(nrow(mc))) {
+            x.natural[mc$i[j]] <- .solve_De(
+              f = f.unirootDSE,
+              interval = de.interval,
+              params = list(N1 = mc$N1[j], D01 = mc$D01[j],
+                            N2 = mc$N2[j], D02 = mc$D02[j],
+                            Di = mc$Di[j], LnTn = data.MC.De[mc$i[j]]),
+              method = "DSE")
+          }
+        }
+      }
 
     }else{
       .report_fit_failure(fit.method, mode)
@@ -1384,452 +1270,193 @@ fit_DoseResponseCurve <- function(
       data = data,
       start = list(a = a, D0 = b, c = 1, d = 1),
       weights = fit.weights,
-      trace = FALSE,
-      algorithm = "LM",
       lower = lower,
       upper = upper,
-      control = minpack.lm::nls.lm.control(maxiter = 500)
+      control = control_settings
     ), silent = TRUE)
 
     if (inherits(fit, "try-error")){
       .report_fit_failure(fit.method, mode)
 
     }else{
-      #get parameters out of it
+      ## put fitted coefficients in the environment
       .get_coef(fit)
 
-      #calculate De
-      y <- object[1, 2]
-      De <- switch(
-        mode,
-        interpolation = suppressWarnings(
-          -(D0 * (( (a * d - y) / a)^c - 1) * ((a * d - y)/a)^-c ) / c),
-        extrapolation = suppressWarnings(
-          -(D0 * (( (a * d - 0) / a)^c - 1) * ((a * d - 0)/a)^-c ) / c),
-        NA)
+      ## calculate De
+      De <- if (interpolation || extrapolation) {
+        -(D0 * (1 - (d - LnTn / a)^-c)) / c
+      } else NA
 
       #print D01 value
       D01 <- D0
       .report_fit(De, sprintf(" | D01 = %.2f | c = %.2f", D01, c))
 
-      ##Monte Carlo Simulation
-      #	--Fit many curves and calculate a new De +/- De_Error
-      #	--take De_Error
+      ## GOK Monte Carlo error estimation
+      mc <- .run_mc_fits(
+        formula = y ~ fit_functionGOK_cpp(a, D0, c, d, x),
+        start = list(a = a, D0 = D0, c = 1, d = 1),
+        lower = lower,
+        upper = upper)
 
-      ## preallocate variable
-      var.D0 <- rep_len(NA_real_, n.MC)
+      if (!is.null(mc)) {
+        D01.ERROR <- sd(mc$D0, na.rm = TRUE)
 
-      #start loop
-      for (i in 1:n.MC) {
-        ##set data set
-        fit.MC <- try({
-          minpack.lm::nlsLM(
-          formula = y ~ fit_functionGOK_cpp(a, D0, c, d, x),
-          data = list(x = xy$x,y = data.MC[,i]),
-          start = list(a = a, D0 = D0, c = 1, d = 1),
-          weights = fit.weights,
-          trace = FALSE,
-          algorithm = "LM",
-          lower = lower,
-          upper = upper,
-          control = minpack.lm::nls.lm.control(maxiter = 500)
-        )}, silent = TRUE)
-
-        # get parameters out of it including error handling
-        if (!inherits(fit.MC, "try-error") && !alternate) {
-          # get parameters out
-          parameters<-coef(fit.MC)
-          var.a <- as.numeric(parameters["a"]) #Imax
-          var.D0[i] <- as.numeric(parameters["D0"])
-          var.c <- as.numeric(parameters["c"]) #kinetic order modifier
-          var.d <- as.numeric(parameters["d"]) #origin
-
+        if (!alternate) {
           # calculate x.natural for error calculation
           ## note that data.MC.De contains only 0s for extrapolation
-          temp <- (var.a * var.d - data.MC.De[i]) / var.a
-          x.natural[i] <- suppressWarnings(-var.D0[i] * (1 - temp^-var.c) / var.c)
+          temp <- mc$d - data.MC.De[mc$i] / mc$a
+          x.natural[mc$i] <- -mc$D0 * (1 - temp^-mc$c) / mc$c
         }
-
-      }#end for loop
-
-      ##write D01.ERROR
-      D01.ERROR <- sd(var.D0, na.rm = TRUE)
-
-      ##remove values
-      rm(var.D0)
+      }
     }
   }
 
-  ## OTOR ---------------------------------------------------------------
-  else if (fit.method == "OTOR") {
-    Di_lower <- 0.01
-    if (extrapolation)
-      Di_lower <- 50 ##TODO - fragile ... however it is only used by a few
+  ## OTOR and OTORX ---------------------------------------------------------
+  else if (fit.method %in% c("OTOR", "OTORX")) {
+    if (fit.method == "OTOR") {
+      Di_lower <- 0.01
+      if (extrapolation)
+        Di_lower <- 50 ##TODO - fragile ... however it is only used by a few
 
-    ## set bounds
-    lower <- if (fit.bounds) c(0, 0, 0, Di_lower) else rep(-Inf, 4)
-    upper <- if (fit.force_through_origin) c(10, Inf, Inf, 0) else c(10, Inf, Inf, Inf)
+      ## set bounds
+      lower <- if (fit.bounds) c(0, 0, 0, Di_lower) else rep(-Inf, 4)
+      upper <- if (fit.force_through_origin) c(10, Inf, Inf, 0) else c(10, Inf, Inf, Inf)
 
-    fit <- try(minpack.lm::nlsLM(
-          formula = .toFormula(fit.functionOTOR, env = currn_env),
-          data = data,
-          start = list(R = 0, Dc = b, N = b, Di = 0.1),
-          weights = fit.weights,
-          trace = FALSE,
-          algorithm = "LM",
-          lower = lower,
-          upper = upper,
-          control = minpack.lm::nls.lm.control(
-            maxiter = 500)
-        ), silent = TRUE)
+      fit.function <- fit.functionOTOR
+      start <- list(R = 0, Dc = b, N = b, Di = 0.1)
+      mc.start <- list(R = 0, Dc = b, N = 0, Di = 0)
 
-    if (inherits(fit, "try-error")) {
-      .report_fit_failure(fit.method, mode)
+      ## the lower bound for Di is randomised around the fitted value, so that
+      ## the Monte-Carlo fits are not all trapped on the same boundary
+      mc.lower <- if (fit.bounds) function() c(0, 0, 0, Di * stats::runif(1, 0, 2))
+                  else rep(-Inf, 4)
 
-    } else {
-          #get parameters out of it
-         .get_coef(fit)
-
-          #calculate De
-          De <- NA
-          if (interpolation) {
-             De <- try(suppressWarnings(stats::uniroot(
-               f = function(x, R, Dc, N, Di, LnTn) {
-                 fit.functionOTOR(R, Dc, N, Di, x) - LnTn},
-               interval = c(0, max(object[[1]]) * 1.2),
-               R = R,
-               Dc = Dc,
-               N = N,
-               Di = Di,
-               LnTn = object[1, 2])$root), silent = TRUE)
-
-          } else if (extrapolation) {
-            De <- try(suppressWarnings(stats::uniroot(
-              f = function(x, R, Dc, N, Di) {
-                fit.functionOTOR(R, Dc, N, Di, x)},
-              interval = c(-max(object[[1]]), 0),
-              R = R,
-              Dc = Dc,
-              N = N,
-              Di = Di)$root), silent = TRUE)
-
-            ## there are cases where the function cannot calculate the root
-            ## due to its shape, here we have to use the minimum
-            if(inherits(De, "try-error")){
-              .throw_warning(
-                  "Standard root estimation using stats::uniroot() failed. ",
-                  "Using stats::optimize() instead, which may lead, however, ",
-                  "to unexpected and inconclusive results for fit.method = 'OTOR'")
-
-              De <- try(suppressWarnings(stats::optimize(
-                f = function(x, R, Dc, N, Di) {
-                  fit.functionOTOR(R, Dc, N, Di, x)},
-                interval = c(-max(object[[1]]), 0),
-                R = R,
-                Dc = Dc,
-                N = N,
-                Di = Di)$minimum), silent = TRUE)
-            }
-          }
-
-          if (inherits(De, "try-error")) De <- NA # nocov
-
-          ## return D63 based on formula in the appendix of Mauz et al. (submitted)
-          D63 <- (0.367 + 0.633 * R) * Dc
-          D80 <- .compute_D80(D63, R)
-
-          ## report terminal line
-          .report_fit(De, sprintf(" | R = %.2f | D63 = %.2f", R, D63))
-
-          #OTOR MC -----
-          ##Monte Carlo Simulation
-          #	--Fit many curves and calculate a new De +/- De_Error
-          #	--take De_Error
-          #set variables
-          var.Dc <- var.R <- rep_len(NA_real_, n.MC)
-
-          #start loop
-          for (i in 1:n.MC) {
-            ##set data set
-            fit.MC <- try(minpack.lm::nlsLM(
-              formula = .toFormula(fit.functionOTOR, env = currn_env),
-              data = list(x = xy$x,y = data.MC[,i]),
-              start = list(R = 0, Dc = b, N = 0, Di = 0),
-              weights = fit.weights,
-              trace = FALSE,
-              algorithm = "LM",
-              lower = if (fit.bounds) c(0, 0, 0, Di * runif(1,0,2)) else c(-Inf,-Inf,-Inf, -Inf),
-              upper = upper,
-              control = minpack.lm::nls.lm.control(maxiter = 500)
-            ), silent = TRUE)
-
-            # get parameters out of it including error handling
-            if (!inherits(fit.MC, "try-error")) {
-              # get parameters out
-              parameters <- coef(fit.MC)
-              var.R[i] <- as.numeric(parameters["R"])
-              var.Dc[i] <- as.numeric(parameters["Dc"])
-              var.N <- as.numeric(parameters["N"])
-              var.Di <- as.numeric(parameters["Di"])
-
-              # calculate x.natural for error calculation
-              if (interpolation) {
-                try <- try({
-                  suppressWarnings(stats::uniroot(
-                  f = function(x, R, Dc, N, Di, LnTn) {
-                    fit.functionOTOR(R, Dc, N, Di, x) - LnTn},
-                  interval = c(0, max(object[[1]]) * 1.2),
-                  R = var.R[i],
-                  Dc = var.Dc[i],
-                  N = var.N,
-                  Di = var.Di,
-                  LnTn = data.MC.De[i])$root)
-                }, silent = TRUE)
-
-              } else if (extrapolation) {
-                try <- try(
-                  suppressWarnings(stats::uniroot(
-                    f = function(x, R, Dc, N, Di) {
-                      fit.functionOTOR(R, Dc, N, Di, x)},
-                    interval = c(-max(object[[1]]), 0),
-                    R = var.R[i],
-                    Dc = var.Dc[i],
-                    N = var.N,
-                    Di = var.Di)$root),
-                  silent = TRUE)
-
-                if(inherits(try, "try-error")){
-                  try <- try(suppressWarnings(stats::optimize(
-                    f = function(x, R, Dc, N, Di) {
-                      fit.functionOTOR(R, Dc, N, Di, x)},
-                    interval = c(-max(object[[1]]), 0),
-                    R = var.R[i],
-                    Dc = var.Dc[i],
-                    N = var.N,
-                    Di = var.Di)$minimum),
-                    silent = TRUE)
-                }
-              }##endif extrapolation
-              if (!inherits(try, c("try-error", "function")))
-                x.natural[i] <- try
-            }
-
-          }#end for loop
-
-          ##write Dc.ERROR
-          Dc.ERROR <- quantile(var.Dc, na.rm = TRUE, probs = c(0.25,0.75))
-          R.ERROR <- quantile(var.R, na.rm = TRUE, probs = c(0.25,0.75))
-          Dc.LOWER <- Dc.ERROR[1]
-          Dc.UPPER <- Dc.ERROR[2]
-          R.LOWER <- R.ERROR[1]
-          R.UPPER <- R.ERROR[2]
-
-          ## calculate the D63 using the approximation in Mauz et al. (submitted)
-          D63.ERROR <- (0.367 + 0.633 * R.ERROR) * Dc.ERROR
-          D63.LOWER <- D63.ERROR[1]
-          D63.UPPER <- D63.ERROR[2]
-
-          ## calculate D80 the same way
-          D80.LOWER <- .compute_D80(D63.LOWER, R.LOWER)
-          D80.UPPER <- .compute_D80(D63.UPPER, R.UPPER)
-
-          ##remove values
-          rm(var.Dc)
-          rm(var.R)
-
-    }#endif::try-error fit
-
-  }  ## OTORX ---------------------------------------------------------------
-  else if (fit.method == "OTORX") {
-    if(is.null(object$Test_Dose) || all(object$Test_Dose == -1))
-      .throw_error("Column 'Test_Dose' missing but mandatory for 'OTORX' fitting!")
-
-    ## we need a test dose; the default value is -1 because an NA will cause
-    ## additional problems
-    TEST_DOSE <- object$Test_Dose[[1]]
+      ## extract the R coefficient
+      R.coef <- function(coefs) coefs[["R"]]
+    } else { # OTORX
+      ## we need a test dose; the default value is -1 because an NA will cause
+      ## additional problems
+      TEST_DOSE <- object$Test_Dose[[1]]
 
       ## here we replace TEST_DOSE by an evaluated value
-      ## in the function body; this makes things ALOT easier below
+      ## in the function body; this makes things a lot easier below
       body(fit.functionOTORX) <- do.call(
         substitute, list(body(fit.functionOTORX), list(TEST_DOSE = TEST_DOSE)))
 
-    ## set boundaries
-    lower <- if (fit.bounds) c(0, 0, 0, 0) else rep(-Inf, 4)
-    upper <- c(Inf, Inf, Inf, Inf)
+      ## set boundaries
+      lower <- if (fit.bounds) c(0, 0, 0, 0) else rep(-Inf, 4)
+      upper <- rep(Inf, 4)
 
       ## correct boundaries for origin forced through zero
       if (fit.force_through_origin && interpolation)
         lower[4] <- upper[4] <- 0
 
+      fit.function <- fit.functionOTORX
+      start <- list(Q = 1, D63 = b, c = 1, Di = 1)
+      mc.start <- start
+      mc.lower <- lower
+
+      ## R is not part of the fit but derived from Q, approximation
+      ## based on Mauz et al. (submitted)
+      R.coef <- function(coefs) 1 - coefs[["Q"]]
+    }
+
+    ## solve for De with the parameters passed as one named vector, so that
+    ## the same function serves the fitted and the Monte-Carlo parameters
+    de.f <- function(x, pars, LnTn)
+      do.call(fit.function, c(list(x = x), pars)) - LnTn
+
     fit <- try(minpack.lm::nlsLM(
-      formula = .toFormula(fit.functionOTORX, env = currn_env),
+      formula = .toFormula(fit.function, env = currn_env),
       data = data,
-      start = list(Q = 1, D63 = b, c = 1, Di = 1),
+      start = start,
       weights = fit.weights,
-      trace = FALSE,
-      algorithm = "LM",
       lower = lower,
       upper = upper,
-      control = minpack.lm::nls.lm.control(
-        maxiter = 500)
+      control = control_settings
     ), silent = TRUE)
 
     if (inherits(fit, "try-error")) {
       .report_fit_failure(fit.method, mode)
 
     } else {
-      #get parameters out of it
+      ## put fitted coefficients in the environment
       .get_coef(fit)
 
-      ## get also R, this is not part of the fit, approximation
-      ## based on Mauz et al. (submitted)
-      R <- 1 - Q
-      Dc <- D63 / (0.367 + 0.633 * R)
+      ## R, D63 and Dc are linked by the approximation given in Mauz et al. (submitted)
+      if (fit.method == "OTOR") {
+        D63 <- (0.367 + 0.633 * R) * Dc
+      } else {
+        R <- 1 - Q
+        Dc <- D63 / (0.367 + 0.633 * R)
+      }
+      D80 <- .compute_D80(D63, R)
 
-      ## calculate also D80
-      D80 <- D63 * (0.809 + 0.800 * R) / (0.368 + 0.632 * R)
-
-      #calculate De
+      ## calculate De
       De <- NA
-      if (interpolation) {
-        De <- try(suppressWarnings(stats::uniroot(
-          f = function(x, Q, D63, c, Di, LnTn) {
-            fit.functionOTORX(x, Q, D63, c, Di) - LnTn},
-          interval = c(0, max(object[[1]]) * 1.2),
-          Q = Q,
-          D63 = D63,
-          c = c,
-          Di = Di,
-          LnTn = object[1, 2])$root), silent = TRUE)
-
-      } else if (extrapolation) {
-        De <- try(suppressWarnings(stats::uniroot(
-          f = function(x, Q, D63, c, Di) {
-            fit.functionOTORX(x, Q, D63, c, Di)},
-          interval = c(-max(object[[1]]), 0),
-          Q = Q,
-          D63 = D63,
-          c = c,
-          Di = Di)$root), silent = TRUE)
-
-        ## there are cases where the function cannot calculate the root
-        ## due to its shape, here we have to use the minimum
-        if(inherits(De, "try-error")){
-          .throw_warning(
-            "Standard root estimation using stats::uniroot() failed. ",
-            "Using stats::optimize() instead, which may lead, however, ",
-            "to unexpected and inconclusive results for fit.method = 'OTORX'")
-
-          De <- try(suppressWarnings(stats::optimize(
-            f = function(x, Q, D63, c, Di) {
-              fit.functionOTORX(x, Q, D63, c, Di)},
-            interval = c(-max(object[[1]]), 0),
-            Q = Q,
-            D63 = D63,
-            c = c,
-            Di = Di)$minimum), silent = TRUE)
-        }
+      if (!alternate) {
+        de.interval <- if (interpolation) c(0, max(object[[1]]) * 1.2)
+                       else c(-max(object[[1]]), 0)
+        De <- .solve_De(
+          f = de.f,
+          interval = de.interval,
+          params = list(pars = coef(fit), LnTn = LnTn),
+          method = fit.method,
+          fallback = if (extrapolation) "warn" else "none")
       }
 
-      if (inherits(De, "try-error")) De <- NA # nocov
-
       ## report terminal line
-      .report_fit(De, sprintf(" | R = %.2f | D63 = %.2f", 1 - Q, D63))
+      .report_fit(De, sprintf(" | R = %.2f | D63 = %.2f", R, D63))
 
-      #OTORX MC -----
-      ##Monte Carlo Simulation
-      #	--Fit many curves and calculate a new De +/- De_Error
-      #	--take De_Error
-      #set variables
-      var.D63 <- var.Q <- rep_len(NA_real_, n.MC)
+      ## OTOR/OTORX Monte Carlo error estimation
+      mc <- .run_mc_fits(
+        formula = .toFormula(fit.function, env = currn_env),
+        start = mc.start,
+        lower = mc.lower,
+        upper = upper)
 
-      #start loop
-      for (i in 1:n.MC) {
-        ##set data set
-        fit.MC <- try(minpack.lm::nlsLM(
-          formula = .toFormula(fit.functionOTORX, env = currn_env),
-          data = list(x = xy$x,y = data.MC[,i]),
-          start = list(Q = 1, D63 = b, c = 1, Di = 1),
-          weights = fit.weights,
-          trace = FALSE,
-          algorithm = "LM",
-          lower = lower,
-          upper = upper,
-          control = minpack.lm::nls.lm.control(maxiter = 500)
-        ), silent = TRUE)
+      if (!is.null(mc)) {
+        ## calculate x.natural for error calculation
+        if (!alternate) {
+          mc.params <- setdiff(names(mc), "i")
+          LnTn.MC <- data.MC.De[mc$i]
 
-        # get parameters out of it including error handling
-        if (!inherits(fit.MC, "try-error")) {
-          # get parameters out
-          parameters<-coef(fit.MC)
-          var.Q[i] <- as.numeric(parameters["Q"])
-          var.D63[i] <- as.numeric(parameters["D63"])
-          var.c <- as.numeric(parameters["c"])
-          var.Di <- as.numeric(parameters["Di"])
-
-          # calculate x.natural for error calculation
-          if (interpolation) {
-            try <- try(
-              suppressWarnings(stats::uniroot(
-                f = function(x, Q, D63, c, Di, LnTn) {
-                  fit.functionOTORX(x, Q, D63, c, Di) - LnTn},
-                interval = c(0, max(object[[1]]) * 1.2),
-                Q = var.Q[i],
-                D63 = var.D63[i],
-                c = var.c,
-                Di = var.Di,
-                LnTn = data.MC.De[i])$root),
-              silent = TRUE)
-
-          } else if (extrapolation) {
-            try <- try(
-              suppressWarnings(stats::uniroot(
-                f = function(x, Q, D63, c, Di, LnTn) {
-                  fit.functionOTORX(x, Q, D63, c, Di)},
-                interval = c(-max(object[[1]]), 0),
-                Q = var.Q[i],
-                D63 = var.D63[i],
-                c = var.c,
-                Di = var.Di)$root),
-              silent = TRUE)
-
-            if(inherits(try, "try-error")){
-              try <- try(suppressWarnings(stats::optimize(
-                f = function(x, Q, D63, c, Di) {
-                  fit.functionOTORX(x, Q, D63, c, Di)},
-                interval = c(-max(object[[1]]), 0),
-                Q = var.Q[i],
-                D63 = var.D63[i],
-                c = var.c,
-                Di = var.Di)$minimum),
-                silent = TRUE)
-            }
-          }##endif extrapolation
-          if (!inherits(try, c("try-error", "function")))
-            x.natural[i] <- try
+          x.natural[mc$i] <- vapply(seq_len(nrow(mc)), function(j)
+            as.numeric(.solve_De(
+              f = de.f,
+              interval = de.interval,
+              params = list(pars = unlist(mc[j, mc.params, drop = FALSE]),
+                            LnTn = LnTn.MC[j]),
+              method = fit.method,
+              fallback = if (extrapolation) "quiet" else "none")),
+            numeric(1))
         }
-      }#end for loop
 
-      ##write Dc.ERROR
-      D63.ERROR <- quantile(var.D63, na.rm = TRUE, probs = c(0.25, 0.75))
-      R.ERROR <- quantile(1-var.Q, na.rm = TRUE, probs = c(0.25, 0.75))
+        R.ERROR <- quantile(R.coef(mc), na.rm = TRUE, probs = c(0.25, 0.75))
+        R.LOWER <- R.ERROR[1]
+        R.UPPER <- R.ERROR[2]
 
-      ##write Dc.ERROR
-      D63.LOWER <- D63.ERROR[1]
-      D63.UPPER <- D63.ERROR[2]
-      R.LOWER <- R.ERROR[1]
-      R.UPPER <- R.ERROR[2]
+        if (fit.method == "OTOR") {
+          Dc.ERROR <- quantile(mc$Dc, na.rm = TRUE, probs = c(0.25, 0.75))
+          Dc.LOWER <- Dc.ERROR[1]
+          Dc.UPPER <- Dc.ERROR[2]
 
-      ## calculate D80 the same way
-      D80.LOWER <- D63.LOWER * (0.809 + 0.800 * R.LOWER) / (0.368 + 0.632 * R.LOWER)
-      D80.UPPER <- D63.UPPER * (0.809 + 0.800 * R.UPPER) / (0.368 + 0.632 * R.UPPER)
+          ## calculate the D63 using the approximation in Mauz et al. (submitted)
+          D63.ERROR <- (0.367 + 0.633 * R.ERROR) * Dc.ERROR
+        } else {
+          D63.ERROR <- quantile(mc$D63, na.rm = TRUE, probs = c(0.25, 0.75))
+        }
+        D63.LOWER <- D63.ERROR[1]
+        D63.UPPER <- D63.ERROR[2]
 
-      ##remove values
-      rm(var.D63)
-      rm(var.Q)
-
+        ## calculate D80 the same way
+        D80.LOWER <- .compute_D80(D63.LOWER, R.LOWER)
+        D80.UPPER <- .compute_D80(D63.UPPER, R.UPPER)
+      }
     }#endif::try-error fit
   }#End if fit.method selection (for all)
+
+  ## Final De.MC ------------------------------------------------------------
 
   ## get De values from Monte Carlo simulation
   De.MC <- De.MC.NA <- x.natural
@@ -1856,7 +1483,7 @@ fit_DoseResponseCurve <- function(
     fit_formula <- .replace_coef(fit)
 
 # Output ------------------------------------------------------------------
-  ##calculate HPDI
+  ## calculate HPDI
   HPDI <- matrix(c(NA,NA,NA,NA), ncol = 4)
   ## here we use the original x.natural because we need the entire
   ## distribution of De values, not a censored one
@@ -1940,8 +1567,7 @@ fit_DoseResponseCurve <- function(
           mode = mode,
           fit.force_through_origin = fit.force_through_origin,
           fit.includingRepeatedRegPoints = fit.includingRepeatedRegPoints,
-          fit.NumberRegPoints = fit.NumberRegPoints,
-          fit.NumberRegPointsReal = fit.NumberRegPointsReal,
+          fit.IndexRegPoints = fit.IndexRegPoints,
           fit.weights = fit.weights,
           fit.bounds = fit.bounds,
           n.MC = n.MC
@@ -1955,41 +1581,25 @@ fit_DoseResponseCurve <- function(
   )
 }
 
-# Helper functions in fit_DoseResponseCurve() -------------------------------------
+## Helper functions  --------------------------------------------------------
 
-#'@title Returns coefficient into parent environment
-#'
-#'@description Write fitting coefficients into parent environment
-#'
-#'@param x [stats::nls] (**required**): the fitting output
-#'
-#'@param pre [character] (*with default*): names prefix
-#'
-#'@param sufx [character] (*with default*): names suffix
-#'
-#'@returns New objects into the parent environment
-#'
-#'@noRd
-.get_coef <- function(x, pre = "", sufx = "") {
-  ## get coefficients and set their names
-  tmp <- stats::coef(x)
-  names(tmp) <- paste0(pre, names(tmp), sufx)
-
-  ## assign to parent frame
-  for (name in names(tmp))
-    assign(name, as.vector(tmp[name]), pos = parent.frame())
+## Write the fitted coefficients into the parent environment
+.get_coef <- function(x) {
+  coefs <- stats::coef(x)
+  mapply(assign, names(coefs), as.vector(coefs), MoreArgs = list(pos = parent.frame()))
+  invisible(coefs)
 }
 
 #'@title Replace coefficients in formula
 #'
 #'@description
-#'
 #'Replace the parameters in a fitting function by the true, fitted values.
 #'This way the results can be easily used by the other functions
 #'
 #'@param f [nls] or [lm] (**required**): the output object of the fitting
 #'
-#'@returns Returns an [expression]
+#' @return
+#' Returns an [expression].
 #'
 #'@noRd
 .replace_coef <- function(f) {
@@ -2024,17 +1634,19 @@ fit_DoseResponseCurve <- function(
   parse(text = str)
 }
 
-#'@title Convert function to formula
+#' @title Convert function to formula
 #'
-#'@description The fitting functions are provided as functions, however, later is
-#'easer to work with them as expressions, this functions converts to formula
+#' @description
+#' The fitting functions are provided as functions. However, as it is easier
+#' to work with them as expressions, this functions converts them to formulas.
 #'
-#'@param f [function] (**required**): function to be converted
+#' @param f [function] (**required**):
+#' function to be converted.
 #'
-#'@param env [environment] (*with default*): environment for the formula
-#'creation. This argument is required otherwise it can cause all kind of
-#'very complicated to-track-down errors when R tries to access the function
-#'stack
+#' @param env [environment] (*with default*):
+#' environment for the formula creation. This argument is required otherwise
+#' it can cause all kind of very complicated to-track-down errors when R tries
+#' to access the function stack.
 #'
 #'@noRd
 .toFormula <- function(f, env) {
@@ -2050,38 +1662,40 @@ fit_DoseResponseCurve <- function(
   return(tmp_formula)
 }
 
-#'@title Convert n/N ratio to Dose
+#' @title Convert n/N ratio to Dose
 #'
-#'@description Helper function for OTORX model fit according to
-#'Lawless & Timar-Gabor (2024) Eq. 9
+#' @description
+#' Helper function for OTORX model fit according to Lawless & Timar-Gabor
+#' (2024) Eq. 9.
 #'
-#'@param nN [numeric] (**required**): n/N ratio value
+#' @param nN [numeric] (**required**):
+#' n/N ratio value.
 #'
-#'@param Q [numeric] (**required**): product of relative production rates and
-#'hole pairs (see Lawless & Timar-Gabor, 2024)
+#' @param Q [numeric] (**required**):
+#' product of relative production rates and hole pairs (see Lawless &
+#' Timar-Gabor, 2024).
 #'
-#'@param D63 [numeric] (**required**): characteristic dose
+#' @param D63 [numeric] (**required**):
+#' characteristic dose.
 #'
-#'@references https://github.com/jll2/LumDRC/blob/main/otorx.py
+#' @note
+#' Not used here, but part of the reference implementation.
 #'
-#'@note Not used here, however, part of the reference implementation.
+#' @references https://github.com/jll2/LumDRC/blob/main/otorx.py
 #'
 #'@noRd
 .nN2D <- function(nN, Q, D63) D63 * ((-log(1-nN) - Q*nN)/(1 - Q*(1-exp(-1)))) # nocov
 
-#'@title Convert Dose back to n/N ratio
+#' @title Convert Dose back to n/N ratio
 #'
-#'@description Return n/N for a given dose D and parameters Q & D63.
-#'see Lawless & Timar-Gabor (2024)
+#' @description
+#' Return n/N for a given dose D and parameters Q & D63, see Lawless &
+#' Timar-Gabor (2024).
 #'
-#'@param D [numeric] (**required**): dose
+#' @param D [numeric] (**required**):
+#' dose.
 #'
-#'@param Q [numeric] (**required**): product of relative production rates and
-#'hole pairs (see Lawless & Timar-Gabor, 2024)
-#'
-#'@param D63 [numeric] (**required**): characteristic dose
-#'
-#'@references https://github.com/jll2/LumDRC/blob/main/otorx.py
+#' @inheritParams .nN2D
 #'
 #'@noRd
 .D2nN <- function(D, Q, D63) {
@@ -2090,7 +1704,7 @@ fit_DoseResponseCurve <- function(
   else if (any(abs(Q) < 1e-06))
     .throw_error("Unsupported zero and non-zero Q in .D2nN()")
   else
-    r <- 1 + (lamW::lambertW0(-Q * exp(-Q-(1-Q*(1-1/exp(1))) * D / D63))) / Q
+    r <- 1 + lamW::lambertW0(-Q * exp(-Q - (1 + Q * expm1(-1)) * D / D63)) / Q
 
   return(r)
 }

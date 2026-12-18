@@ -61,14 +61,13 @@ The plot dimensions mimic the original image dimensions.
 }
 
 \examples{
-
 ## simple example
 file <- system.file("extdata", "RF_file.rf", package = "Luminescence")
 temp <- read_RF2R(file)
 plot_ROI(temp)
 
 ## in combination with extract_ROI()
-m <- matrix(runif(100,0,255), ncol = 10, nrow = 10)
+m <- matrix(stats::runif(100,0,255), ncol = 10, nrow = 10)
 roi <- matrix(c(2.,4,2,5,6,7,3,1,1), ncol = 3)
 t <- extract_ROI(object = m, roi = roi)
 plot_ROI(t, bg_image = m)
@@ -78,11 +77,11 @@ plot_ROI(t, bg_image = m)
 \link{read_RF2R}, \link{extract_ROI}
 }
 \author{
-Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 , RLum Developer Team} 
 
 \section{How to cite}{
-Kreutzer, S., 2026. plot_ROI(): Create Regions of Interest (ROI) Graphic. Function version 0.2.0. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., 2026. plot_ROI(): Create Regions of Interest (ROI) Graphic. Function version 0.2.0. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \keyword{datagen}

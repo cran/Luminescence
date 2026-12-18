@@ -1,8 +1,10 @@
 #' @title Fit Isothermal Holding Data
 #'
-#' @description ##TODO
+#' @description
+#' ##TODO
 #'
-#' @details ##TODO
+#' @details
+#' ##TODO
 #'
 #' @param data [character] or [data.frame] (**required**): file path or data
 #' frame with 5 columns named "SAMPLE", "TEMP", "TIME", "LxTx", "LxTx_ERROR".
@@ -32,15 +34,6 @@
 #' @param ... further arguments and graphical parameters that will be passed
 #' to the `plot` function.
 #'
-#' @section Function version: 0.1.0
-#'
-#' @author
-#' Svenja Riedesel, DTU Risø (Denmark)\cr
-#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
-#' Marco Colombo, Institute of Geography, Heidelberg University (Germany)
-#'
-#' @keywords datagen
-#'
 #' @return
 #' The function returns an [Luminescence::RLum.Results-class] object and an *optional* plot.
 #' The object returned contains the following elements:
@@ -51,13 +44,22 @@
 #'
 #' It may return `NULL` if no model could be fitted.
 #'
+#' @section Function version: 0.1.0
+#'
+#' @author
+#' Svenja Riedesel, DTU Risø (Denmark)\cr
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
+#' Marco Colombo, Institute of Geography, Heidelberg University (Germany)
+#'
 #' @seealso [Luminescence::analyse_ThermochronometryData], [Luminescence::analyse_FadingMeasurement]
 #'
 #' @references
 #' Li, B., Li, S.H., The effect of band-tail states on the
 #' thermal stability of the infrared stimulated luminescence
 #' from K-feldspar, Journal of Luminescence 136 (2013) 5–10.
-#' doi: 10.1016/j.jlumin.2012.08.043
+#' \doi{10.1016/j.jlumin.2012.08.043}
+#'
+#' @keywords datagen
 #'
 #' @examples
 #' # example code ##TODO
@@ -86,6 +88,7 @@ fit_IsothermalHolding <- function(
   ## - the rhop value has uncertainties, which are not yet considered
 
   .validate_class(data, c("character", "RLum.Results", "data.frame"))
+  .validate_not_empty(data)
   .validate_class(rhop, c("numeric", "RLum.Results"))
   ITL_model <- .validate_args(ITL_model, c("GOK", "BTS"))
   .validate_logical_scalar(normalise_LxTx)
@@ -244,7 +247,7 @@ fit_IsothermalHolding <- function(
 
       } else if (ITL_model == "BTS") {
         ## run fitting with different start parameters for s10
-        ## all.s10 <- rnorm(num_s_values_bts, mean = 9, sd = 1.5)
+        ## all.s10 <- stats::rnorm(num_s_values_bts, mean = 9, sd = 1.5)
         all.s10 <- stats::qnorm(seq(0.01, 0.99, length.out = num_s_values_bts),
                                 mean = 9, sd = 1.5)
         fit <- lapply(1:length(all.s10), function(idx) {
@@ -428,7 +431,7 @@ fit_IsothermalHolding <- function(
           col = plot_settings$col.border)
 
         ## add error bars (if NA nothing is plotted by R default)
-        segments(
+        graphics::segments(
           x0 = df_pts[["TIME"]],
           x1 = df_pts[["TIME"]],
           y0 = df_pts[["LxTx"]] - df_pts[["LxTx_ERROR"]],

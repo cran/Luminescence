@@ -17,7 +17,7 @@ test_that("input validation", {
   expect_error(calc_FiniteMixture(ExampleData.DeValues$CA1),
                "'sigmab' should be a single positive value")
   expect_error(calc_FiniteMixture(ExampleData.DeValues$CA1, sigmab = 2),
-               "'sigmab' must be a value between 0 and 1")
+               "'sigmab' should be a value between 0 and 1")
   expect_error(calc_FiniteMixture(ExampleData.DeValues$CA1, sigmab = 0.2),
                "'n.components' should be of class 'integer' or 'numeric'")
   expect_error(calc_FiniteMixture(ExampleData.DeValues$CA1, sigmab = 0.2,
@@ -65,6 +65,11 @@ test_that("check functionality", {
     verbose = TRUE),
     "'n.components' specified only one component, nothing plotted"),
     "The model produced NA values: either the input data are inapplicable")
+
+  expect_silent(calc_FiniteMixture(ExampleData.DeValues$BT998,
+                                   sigmab = 0.2,
+                                   n.components = 2:3,
+                                   verbose = FALSE))
   })
 
   expect_output(calc_FiniteMixture(
@@ -91,13 +96,13 @@ test_that("graphical snapshot tests", {
                                   trace = TRUE,
                                   main = "Plot title",
                                   verbose = TRUE))
-  vdiffr::expect_doppelganger("cex pdf.weights",
+  vdiffr::expect_doppelganger("cex pdf.weight",
                               calc_FiniteMixture(
                                   ExampleData.DeValues$CA1,
                                   sigmab = 0.2,
                                   n.components = 2:3,
                                   grain.probability = TRUE,
-                                  pdf.weights = FALSE,
+                                  pdf.weight = FALSE,
                                   pdf.colors = "none",
                                   cex = 2))
   vdiffr::expect_doppelganger("NA values only pdf",
@@ -108,6 +113,12 @@ test_that("graphical snapshot tests", {
                                   pdf.colors = "colors",
                                   plot.proportions = FALSE,
                                   plot.criteria = FALSE))
+  vdiffr::expect_doppelganger("pdf.sigma",
+                              calc_FiniteMixture(ExampleData.DeValues$CA1,
+                                  sigmab = 0.2,
+                                  n.components = 2:3,
+                                  pdf.sigma = "se",
+                                  verbose = FALSE))
 
   ## plot with plot_RLum.Results
   res <- calc_FiniteMixture(ExampleData.DeValues$CA1,

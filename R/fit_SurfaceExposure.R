@@ -103,7 +103,6 @@
 #' - `line_lwd`: Line width of the fitted line (see `lwd` in `?par`)
 #'
 #' @return
-#'
 #' Function returns results numerically and graphically:
 #'
 #' -----------------------------------\cr
@@ -134,21 +133,21 @@
 #' A scatter plot of the provided depth-intensity OSL surface exposure data
 #' with the fitted model.
 #'
-#' @section Function version: 0.1.0
-#'
 #' @note
 #' **This function has BETA status. If possible, results should be**
 #' **cross-checked.**
 #'
-#' @author Christoph Burow, University of Cologne (Germany)
+#' @section Function version: 0.1.0
+#'
+#' @author
+#' Christoph Burow, University of Cologne (Germany)\cr
 #'
 #' @seealso  [Luminescence::ExampleData.SurfaceExposure], [minpack.lm::nlsLM]
 #'
 #' @references
-#'
 #' Sohbati, R., Murray, A.S., Chapot, M.S., Jain, M., Pederson, J., 2012a.
 #' Optically stimulated luminescence (OSL) as a chronometer for surface exposure
-#' dating. Journal of Geophysical Research 117, B09202. doi:
+#' dating. Journal of Geophysical Research 117, B09202.
 #' \doi{10.1029/2012JB009383}
 #'
 #' Sohbati, R., Jain, M., Murray, A.S., 2012b. Surface exposure dating of
@@ -158,7 +157,6 @@
 #' @keywords datagen
 #'
 #' @examples
-#'
 #' ## Load example data
 #' data("ExampleData.SurfaceExposure")
 #'
@@ -234,7 +232,6 @@ fit_SurfaceExposure <- function(
   settings <- modifyList(settings, list(...))
 
   ## Integrity checks -------------------------------------------------------
-
   .validate_not_empty(data)
   .validate_logical_scalar(weights)
   if (!is.null(mu))
@@ -244,10 +241,7 @@ fit_SurfaceExposure <- function(
   if (inherits(data, "RLum.Results"))
     data <- get_RLum(data, "data")
 
-  if (inherits(data, "matrix"))
-    data <- as.data.frame(data)
-
-  if (inherits(data, "data.table"))
+  if (inherits(data, c("matrix", "data.table")))
     data <- as.data.frame(data)
 
   ## For global fitting of multiple data sets 'data' must be a list
@@ -290,6 +284,7 @@ fit_SurfaceExposure <- function(
 
   # Exit if data type is invalid
   .validate_class(data, "data.frame")
+  .validate_numeric_columns(data[, !colnames(data) %in% "group", drop = FALSE])
   if (ncol(data) < 2) {
     .throw_error("'data' should have at least two columns")
   }
@@ -341,11 +336,8 @@ fit_SurfaceExposure <- function(
 
   ## Data preprocessing ----
 
-  # set column names
-  if (!global_fit)
-    colnames(data) <- c("x", "y")
-  else
-    colnames(data) <- c("x", "y", "group")
+  ## set column names
+  colnames(data)[1:2] <- c("x", "y")
 
   ## FITTING ----
 
@@ -540,7 +532,8 @@ fit_SurfaceExposure <- function(
 
     # add error bars (if weighted fit)
     if (!is.null(error) && error_bars) {
-      segments(plot_settings$x[ ,1], plot_settings$x[ ,2] - error,
+      graphics::segments(
+               plot_settings$x[, 1], plot_settings$x[, 2] - error,
                plot_settings$x[ ,1], plot_settings$x[ ,2] + error)
 
     }

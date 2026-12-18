@@ -31,30 +31,27 @@
 #' (`TRUE`/`FALSE`).
 #'
 #' @return
-#' A plot (or a series of plots) is produced.
+#' A plot (or a series of plots) is produced. Each fitted dose point is plotted
+#' exactly once according to its type (dose point, dose point 0 or dose point
+#' repeated).
 #'
-#' @section Function version: 1.0.12
+#' @section Function version: 1.0.14
 #'
 #' @author
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 #' Michael Dietze, GFZ Potsdam (Germany) \cr
 #' Marco Colombo, Institute of Geography, Heidelberg University (Germany)
 #'
-#' @references
+#' @seealso [Luminescence::fit_DoseResponseCurve]
 #'
+#' @references
 #' Berger, G.W., Huntley, D.J., 1989. Test data for exponential fits. Ancient TL 7, 43-46.
 #'
 #' Guralnik, B., Li, B., Jain, M., Chen, R., Paris, R.B., Murray, A.S., Li, S.-H., Pagonis, P.,
 #' Herman, F., 2015. Radiation-induced growth and isothermal decay of infrared-stimulated luminescence
 #' from feldspar. Radiation Measurements 81, 224-231.
 #'
-#' Pagonis, V., Kitis, G., Chen, R., 2020. A new analytical equation for the dose response of dosimetric materials,
-#' based on the Lambert W function. Journal of Luminescence 225, 117333. \doi{10.1016/j.jlumin.2020.117333}
-#'
-#' @seealso [Luminescence::fit_DoseResponseCurve]
-#'
 #' @examples
-#'
 #' ##(1) plot dose-response curve for a dummy dataset
 #' data(ExampleData.LxTxData, envir = environment())
 #' fit <- fit_DoseResponseCurve(LxTxData)
@@ -126,42 +123,50 @@ plot_DoseResponseCurve <- function(
   ## Fitting arguments ------------------------------------------------------
   fit.args <- object$Fit.Args
   mode <- fit.args$mode
+  interpolation <- mode == "interpolation"
+  extrapolation <- mode == "extrapolation"
+  alternate <- mode == "alternate"
   sample <- fit.args$object
 
   ## for interpolation the first point is considered as natural dose
-  first.idx <- ifelse(mode == "interpolation", 2, 1)
-  last.idx <- fit.args$fit.NumberRegPoints + 1
+  first.idx <- ifelse(interpolation, 2, 1)
+  last.idx <- nrow(sample)
   xy <- sample[first.idx:last.idx, 1:2]
   colnames(xy) <- c("x", "y")
   y.Error <- sample[first.idx:last.idx, 3]
 
+  ## natural signal and its error
+  natural.LxTx <- sample[1, 2]
+  natural.LxTx.Error <- sample[1, 3]
+
   De <- object@data$De$.De.plot
-  x.natural <- na.exclude(object@data$De.MC)
-  De.MonteCarlo <- mean(na.exclude(x.natural))
-  De.Error <- sd(na.exclude(x.natural))
+  x.natural <- stats::na.exclude(object@data$De.MC)
+  De.MonteCarlo <- mean(x.natural)
+  De.Error <- sd(x.natural)
+
+  ## find indices of "real" points (not repeated and not zero-dose)
+  idx.real <- which(!(duplicated(xy[, 1]) | xy[, 1] == 0))
+
+  ## reg point 0
+  idx.0 <- which(xy[, 1] == 0)[1]
 
   ## Graphical arguments ----------------------------------------------------
-  ymax <- max(xy$y) + if (max(xy$y) * 0.1 > 1.5) 1.5 else max(xy$y) * 0.2
-  ylim <- if (mode == "extrapolation" || fit.args$fit.force_through_origin) {
-            c(0 - max(y.Error), ymax)
-          } else {
-            c(0, ymax)
-          }
+  ymin <- ifelse(extrapolation || fit.args$fit.force_through_origin, -max(y.Error), 0)
+  ymax <- max(xy$y + min(max(xy$y) * 0.2, 1.5),
+              xy$y + sort(y.Error, decreasing = TRUE)[2]) # issue 1890
+  ylim <- c(ymin, ymax)
 
+  dose.max <- max(c(xy$x, De), na.rm = TRUE)
   xmin <- if (!is.na(De)) min(De * 2, 0) else -min(xy$x) * 2
-  xmax <- max(xy$x) + if (max(xy$x) * 0.4 > 50) 50 else max(xy$x) * 0.4
-  xlim <- if (mode == "extrapolation") {
-            c(xmin, xmax)
-          } else {
-            c(0, xmax)
-          }
+  xmax <- dose.max + min(dose.max * 0.4, 50)
+  xlim <- c(ifelse(extrapolation, xmin, 0), xmax)
 
   ## set plot settings
   plot_settings <- modifyList(
     x = list(
       main = "Dose-response curve",
       xlab = "Dose [s]",
-      ylab = if (mode == "interpolation") expression(L[x]/T[x]) else "Luminescence [a.u.]",
+      ylab = if (interpolation) expression(L[x]/T[x]) else "Luminescence [a.u.]",
       ylim = ylim,
       xlim = xlim,
       lwd_drc = 1,
@@ -172,14 +177,14 @@ plot_DoseResponseCurve <- function(
       tcl = -0.4,
       cex = 1,
       pt.cex = 1,
-      mtext = if (mode != "alternate")
+      mtext = if (!alternate)
                 substitute(D[e] == De,
                            list(De = sprintf("%.2f \uB1 %.1e  |  fit: %s",
                                              abs(De), De.Error, fit.args$fit.method)))
               else "",
       log = "",
       legend = TRUE,
-      legend.pos = if (mode == "interpolation") "topleft" else "bottomright",
+      legend.pos = if (interpolation) "topleft" else "bottomright",
       reg_points_pch = c(19, 1, 2), # point, point 0, point repeated
       density_polygon = TRUE,
       density_polygon_col = rgb(1,0,0,0.2),
@@ -188,9 +193,12 @@ plot_DoseResponseCurve <- function(
     val = list(...),
     keep.null = TRUE
   )
+  .validate_class(plot_settings$log, "character", length = 1, name = "'log'")
+  plot_settings$log <- gsub("[^xy]", "", plot_settings$log)
+  density_polygon <- isTRUE(plot_settings$density_polygon[1])
 
   if (plot_settings$log != "") {
-    if (mode == "extrapolation") {
+    if (extrapolation) {
       .throw_message("Logarithmic transformation not allowed on an object ",
                      "fitted with mode = 'extrapolation', 'log' reset to ''")
       plot_settings$log <- ""
@@ -223,16 +231,15 @@ plot_DoseResponseCurve <- function(
     ## only restore those we are changing, to avoid resetting all graphical
     ## parameters if we were restoring also mfrow/mfcol, as that would affect
     ## the plots generated by analyse_SAR.CWOSL() and analyse_pIRIRSequence()
-    par.default <- par(c("cex", "mar", "mgp"))
+    par.default <- par(c("cex", "mar", "mgp", "tcl"))
     par(mar = plot_settings$mar)
   }
   on.exit(par(par.default), add = TRUE)
   par(mgp = plot_settings$mgp, tcl = plot_settings$tcl)
 
-  #PLOT		#Plot input values
-  ##Make selection to support manual number of reg points input
+  ## plot real values
   plot_check <- try(plot(
-      xy[1:fit.args$fit.NumberRegPointsReal, ],
+      xy[idx.real, ],
       ylim = plot_settings$ylim,
       xlim = plot_settings$xlim,
       cex = plot_settings$pt.cex,
@@ -251,7 +258,7 @@ plot_DoseResponseCurve <- function(
   if (grepl("y", plot_settings$log)) par.usr[3:4] <- 10^par.usr[3:4]
 
   if (!inherits(plot_check, "try-error")) {
-    if (mode == "extrapolation") {
+    if (extrapolation) {
       abline(v = 0, lty = 1, col = "grey")
       abline(h = 0, lty = 1, col = "grey")
     }
@@ -277,30 +284,9 @@ plot_DoseResponseCurve <- function(
     }
 
     ## y-error bar
-    segments(xy$x, xy$y - y.Error, xy$x, xy$y + y.Error)
+    graphics::segments(xy$x, xy$y - y.Error, xy$x, xy$y + y.Error)
 
-    ## natural value
-    if (mode == "interpolation") {
-      if(!plot_settings$density_polygon[1]) {
-        points(
-          x = sample[1, 1:2],
-          col = 2,
-          cex = plot_settings$pt.cex,
-          pch = plot_settings$reg_points_pch[1])
-        segments(sample[1, 1], sample[1, 2] - sample[1, 3],
-                 sample[1, 1], sample[1, 2] + sample[1, 3], col = col[2])
-      }
-    } else if (mode == "extrapolation"){
-      points(
-        x = De,
-        y = 0,
-        bg = col[2],
-        pch = 21,
-        col = "black",
-        cex = plot_settings$pt.cex * 1.1)
-    }
-
-    ## repeated Point
+    ## repeated points
     idx.rep <- which(duplicated(xy[, 1]))
     points(
         x = xy[idx.rep, 1],
@@ -308,34 +294,43 @@ plot_DoseResponseCurve <- function(
         cex = plot_settings$pt.cex * 1.2,
         pch = plot_settings$reg_points_pch[3])
 
-       ## LINES	#Insert Ln/Tn
-    if (mode == "interpolation") {
+    if (interpolation) {
+      if (!density_polygon) {
+        ## natural value
+        points(
+          x = sample[1, 1:2],
+          col = 2,
+          cex = plot_settings$pt.cex,
+          pch = plot_settings$reg_points_pch[1])
+        graphics::segments(sample[1, 1], natural.LxTx - natural.LxTx.Error,
+                           sample[1, 1], natural.LxTx + natural.LxTx.Error, col = col[2])
+      }
+
+      ## insert Ln/Tn
       xmax <- if (is.na(De)) max(sample[, 1]) * 2 else De
-      try(lines(
-          c(par.usr[1], xmax),
-          c(sample[1, 2], sample[1, 2]),
-          col = col[2],
-          lty = 2,
-          lwd = 1.25
-      ), silent = TRUE)
-      try(lines(
-          c(De, De),
-          c(par.usr[3], sample[1, 2]),
-          col = col[2],
-          lty = 2,
-          lwd = 1.25), silent = TRUE)
       try({
+        lines(
+          c(par.usr[1], xmax),
+          c(natural.LxTx, natural.LxTx),
+          col = col[2],
+          lty = 2,
+          lwd = 1.25)
+        lines(
+          c(De, De),
+          c(par.usr[3], natural.LxTx),
+          col = col[2],
+          lty = 2,
+          lwd = 1.25)
         points(
           x = De,
-          y = sample[1, 2],
+          y = natural.LxTx,
           col = "black",
           pch = 21,
           bg = col[2],
           cex = plot_settings$pt.cex * 1.1)
-        },
-        silent = TRUE)
-      if (plot_settings$density_polygon[1] & length(x.natural) > 1 &&
-          !all(is.na(x.natural))) {
+      }, silent = TRUE)
+
+      if (density_polygon && length(x.natural) > 1) {
           ##calculate density De.MC
           density_De <- stats::density(x.natural, na.rm = TRUE)
 
@@ -343,7 +338,7 @@ plot_DoseResponseCurve <- function(
           density_De$y <- .rescale(
             x = density_De$y,
             range_old = c(max(density_De$y), min(density_De$y)),
-            range_new = c(sample[1, 2] / 2, par.usr[3]))
+            range_new = c(natural.LxTx / 2, par.usr[3]))
 
           ## for De
           ## we add two extra points to ensure that the base is not wonky (#847)
@@ -354,28 +349,25 @@ plot_DoseResponseCurve <- function(
 
           ## for LxTx
           tmp_y <- seq(
-            sample[[2]][1] - 5 * sample[[3]][1],
-            sample[[2]][1] + 5 *  sample[[3]][1],
+            natural.LxTx - 5 * natural.LxTx.Error,
+            natural.LxTx + 5 * natural.LxTx.Error,
             length.out = 100)
 
-          tmp_x <- dnorm(tmp_y, mean = sample[1, 2], sd = sample[1, 3])
+          tmp_x <- dnorm(tmp_y, mean = natural.LxTx, sd = natural.LxTx.Error)
 
           tmp_x <-  .rescale(
             x = tmp_x,
             range_old = c(max(tmp_x), min(tmp_x)),
-            range_new = c(sample[[2]][1], par.usr[1]))
+            range_new = c(natural.LxTx, par.usr[1]))
 
           # draw polygon
           polygon(
             x = tmp_x,
             y = tmp_y,
             col = plot_settings$density_polygon_col)
-
-          rm(tmp_x, tmp_y, density_De)
       }
 
       ## reg Point 0
-      idx.0 <- which(xy == 0)
       points(
         x = xy[idx.0, 1],
         y = xy[idx.0, 2],
@@ -385,11 +377,28 @@ plot_DoseResponseCurve <- function(
       if(plot_settings$density_rug[1])
         suppressWarnings(graphics::rug(x = x.natural, side = 3))
 
-    } else if (mode == "extrapolation" && !is.na(De)) {
+    } else if (extrapolation) {
+      points(
+        x = De,
+        y = 0,
+        bg = col[2],
+        pch = 21,
+        col = "black",
+        cex = plot_settings$pt.cex * 1.1)
+
+      if (!is.na(De)) {
         abline(v = De, lty = 2, col = col[2])
         lines(x = c(0,De), y = c(0,0), lty = 2, col = col[2])
+      }
     }
 
+    ## reg point 0 plotted as a normal point
+    if (!interpolation) {
+      points(x = xy[idx.0, 1],
+             y = xy[idx.0, 2],
+             pch = plot_settings$reg_points_pch[1],
+             cex = plot_settings$pt.cex)
+    }
 
     ## insert fit and result
     try(mtext(side = 3,
@@ -398,7 +407,7 @@ plot_DoseResponseCurve <- function(
         silent = TRUE)
 
     ## write error message in plot if De is NaN or NA
-    try(if (is.na(De) & mode != "alternate") {
+    if (is.na(De) && !alternate) {
           text(sample[2, 1],
               0,
               "Error: De could not be calculated!",
@@ -406,18 +415,17 @@ plot_DoseResponseCurve <- function(
               cex = 0.8,
               col = col[2]
           )
-        }, silent = TRUE)
+    }
 
     ## plot legend
-    if(plot_settings$legend) {
-      legend(
+    legend(
           plot_settings$legend.pos,
-          legend = paste(ifelse(mode == "interpolation", "REG", "Dose"),
+          legend = paste(ifelse(interpolation, "REG", "Dose"),
                          c("point", "point 0", "point repeated")),
+          plot = plot_settings$legend,
           pch = plot_settings$reg_points_pch,
           cex = 0.7,
           bty = "n")
-    }
 
     if (plot_extended) {
       ## decrease spacing between axis labels and plots
@@ -428,32 +436,30 @@ plot_DoseResponseCurve <- function(
       if (!plot_singlePanels)
         par(cex = 0.7 * plot_settings$cex)
 
-      ## calculate histogram data
-      histogram <- try({
-        hist(x.natural, plot = FALSE)
-        }, silent = TRUE)
+      try({
+        ## calculate histogram data
+        histogram <- if (length(x.natural) > 2)
+          hist(x.natural, plot = FALSE)
 
-      ## to avoid errors plot only if histogram exists
-      if (!inherits(histogram, "try-error") && length(histogram$counts) > 2) {
-        ## plot histogram
-        histogram <- try(hist(
-            x.natural,
+        ## plot the histogram only if it contains enough values
+        if (length(histogram$counts) > 2) {
+          plot(
+            histogram,
             xlab = plot_settings$xlab,
             ylab = "Freq.",
             main = "MC runs",
             freq = FALSE,
             border = "white",
             axes = FALSE,
-            sub = paste0("valid fits = ", length(na.exclude(x.natural)),
+            sub = paste0("valid fits = ", length(x.natural),
                          "/", fit.args$n.MC),
             cex.sub = 0.8,
             cex.lab = 0.8,
             cex.main = 0.8,
             col = "grey"
-        ), silent = TRUE)
+          )
 
-        ## add axes
-        if (!inherits(histogram, "try-error")) {
+          ## add axes
           axis(side = 1, cex.axis = 0.8)
           axis(side = 2, cex.axis = 0.8,
                at = seq(min(histogram$density),
@@ -467,9 +473,7 @@ plot_DoseResponseCurve <- function(
 
           ## add norm curve
           x <- seq(par("usr")[1], par("usr")[2], length.out = 100)
-          y_curve <- stats::dnorm(x,
-            mean = mean(x.natural, na.rm = TRUE),
-            sd = sd(x.natural, na.rm = TRUE))
+          y_curve <- stats::dnorm(x, De.MonteCarlo, De.Error)
 
             ## rescale
             y_curve <- .rescale(
@@ -487,15 +491,12 @@ plot_DoseResponseCurve <- function(
           legend('topright',
                  legend = paste0(
                   "diff. ",
-                  round(
-                    x = abs((abs(De) - De.MonteCarlo) / abs(De) * 100),
-                    digits = 1),
+                  round(abs(1 - De.MonteCarlo / abs(De)) * 100, 1),
                  "%"),
                  cex = 0.7,
                  bty = "n")
 
           ## De + Error from MC simulation + quality of error estimation
-          # De label
           De.label <- paste(
             abs(round(De.MonteCarlo, 2)),
             "\u00B1",
@@ -513,20 +514,18 @@ plot_DoseResponseCurve <- function(
               cex = 0.7 * par("cex")
             ),
             silent = TRUE)
-        }
 
-      } else {
-        plot_check <- try(plot(NA, NA, xlim = c(0, 10), ylim = c(0, 10),
-                               axes = FALSE, xlab = "", ylab = "",
-                               main = expression(paste(D[e], " from MC runs"))),
-                          silent = TRUE)
-        if (!inherits(plot_check,"try-error"))
+        } else {
+          ## the histogram is not available (no data or too few values):
+          ## draw a placeholder instead
+          plot(NA, NA, xlim = c(0, 10), ylim = c(0, 10),
+               axes = FALSE, xlab = "", ylab = "",
+               main = expression(paste(D[e], " from MC runs")))
           text(5, 5, "Not available", xpd = NA)
-      }
+        }
 
       ## Test dose response curve if available ------------------------------
       ## plot Tx/Tn value for sensitivity change
-      if (!inherits(plot_check, "try-error")) {
         if ("TnTx" %in% colnames(sample)) {
           plot(
               1:length(sample[, "TnTx"]),
@@ -547,16 +546,12 @@ plot_DoseResponseCurve <- function(
                main = "Sensitivity", cex.main = 0.8)
           text(5, 5, "Not available\nNo TnTx column", xpd = NA)
         }
-      }
+      }, silent = TRUE)
     }
-  }
-
-  ##reset graphic device if the plotting failed!
-  if (inherits(plot_check, "try-error")) {
-    # nocov start
+  } else {
+    ## reset graphic device if the plotting failed
     .throw_message("Figure margins too large, nothing plotted")
     grDevices::dev.off()
-    # nocov end
   }
 
   ## return

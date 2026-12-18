@@ -61,8 +61,8 @@ returned containing the following elements:
 The output should be accessed using the function \link{get_RLum}.
 }
 \description{
-The function performs a SAR TL analysis on a
-\link[=RLum.Analysis-class]{RLum.Analysis} object including growth curve fitting.
+The function performs a SAR TL analysis on a \link[=RLum.Analysis-class]{RLum.Analysis}
+object including growth curve fitting.
 }
 \details{
 This function performs a SAR TL analysis on a set of curves. The SAR
@@ -89,7 +89,6 @@ No TL curves will be removed from the input object without further warning.
 }
 
 \examples{
-
 ##load data
 data(ExampleData.BINfileData, envir = environment())
 
@@ -106,7 +105,7 @@ analyse_SAR.TL(
 } 
 
 \section{How to cite}{
-Kreutzer, S., 2026. analyse_SAR.TL(): Analyse SAR TL measurements. Function version 0.3.5. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., 2026. analyse_SAR.TL(): Analyse SAR TL measurements. Function version 0.3.5. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{

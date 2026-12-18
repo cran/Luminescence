@@ -1,5 +1,6 @@
-#' Plot function for an RLum.Results S4 class object
+#' @title Plot function for an `RLum.Results` S4 class object
 #'
+#' @description
 #' The function provides a standardised plot output for data of an `RLum.Results`
 #' S4 class object, redirecting to specialised functions if necessary.
 #'
@@ -7,7 +8,7 @@
 #' recommended (e.g., [pdf]).
 #'
 #' @param object [Luminescence::RLum.Results-class] (**required**):
-#' S4 object of class `RLum.Results`.
+#' S4 object of class [Luminescence::RLum.Results-class].
 #'
 #' @param single [logical] (*with default*):
 #' single plot output (`TRUE/FALSE`) to allow for plotting the results in as
@@ -16,13 +17,14 @@
 #' @param ... further arguments and graphical parameters will be passed to
 #' the `plot` function.
 #'
-#' @return Returns multiple plots.
+#' @return
+#' Produces multiple plots.
 #'
 #' @note
 #' Not all arguments available for [plot] will be passed!
 #' Only plotting of `RLum.Results` objects are supported.
 #'
-#' @section Function version: 0.2.2
+#' @section Function version: 0.3.0
 #'
 #' @author
 #' Christoph Burow, University of Cologne (Germany) \cr
@@ -33,24 +35,20 @@
 #' @keywords aplot
 #'
 #' @examples
-#'
-#' ###load data
+#' ## load example data
 #' data(ExampleData.DeValues, envir = environment())
 #'
-#' # apply the un-logged minimum age model
-#' mam <- calc_MinDose(data = ExampleData.DeValues$CA1, sigmab = 0.2, log = TRUE, plot = FALSE)
+#' ## apply the un-logged minimum age model
+#' mam <- calc_MinDose(data = ExampleData.DeValues$CA1, sigmab = 0.2,
+#'                     log = FALSE, plot = FALSE)
+#' plot_RLum(mam)
 #'
-#' ##plot
-#' plot_RLum.Results(mam)
+#' ## estimate the number of grains on an aliquot
+#' grains <- calc_AliquotSize(grain.size = c(100, 150), sample.diameter = 1,
+#'                            plot = FALSE, MC.iter = 100)
+#' plot_RLum(grains)
 #'
-#' # estimate the number of grains on an aliquot
-#' grains<- calc_AliquotSize(grain.size = c(100,150), sample.diameter = 1, plot = FALSE, MC.iter = 100)
-#'
-#' ##plot
-#' plot_RLum.Results(grains)
-#'
-#' @export
-plot_RLum.Results<- function(
+setMethod("plot_RLum", signature = "RLum.Results", function(
   object,
   single = TRUE,
   ...
@@ -58,11 +56,7 @@ plot_RLum.Results<- function(
   .set_function_name("plot_RLum.Results")
   on.exit(.unset_function_name(), add = TRUE)
 
-  ##============================================================================##
-  ## CONSISTENCY CHECK OF INPUT DATA
-  ##============================================================================##
-
-  .validate_class(object, "RLum.Results")
+  ## Integrity checks -------------------------------------------------------
   if (is.na(object@originator)) {
     .validate_originator(object, c("analyse_SAR.CWOSL",
                                    "analyse_IRSAR.RF",
@@ -138,12 +132,10 @@ plot_RLum.Results<- function(
         title(xlab = i, line = 1.2)
 
         if (i %in% c("gamma", "sigma", "mu") && object@data$args$log && object@data$args$log.output) {
-          # nocov start  # FIXME(mcol): added in issue 1547 due to R-devel changes
-          axis(1, at = axTicks(1),
-               labels = format(round(log(axTicks(1)), 2), nsmall = 2),
+          axis(1, at = graphics::axTicks(1),
+               labels = format(round(log(graphics::axTicks(1)), 2), nsmall = 2),
                line = 2.5, mgp = c(3, 0.5, 0))
           title(xlab = paste0("log(", i, ")"), line = 4)
-          # nocov end
         }
 
       }, error = function(e)  {
@@ -523,7 +515,7 @@ plot_RLum.Results<- function(
          main = extraArgs$main %||% "Fuchs & Lang (2001)")
 
     ##SEGMENTS
-    segments(data_ordered[,1]-data_ordered[,2],1:length(data_ordered[,1]),
+    graphics::segments(data_ordered[,1]-data_ordered[,2],1:length(data_ordered[,1]),
              data_ordered[,1]+data_ordered[,2],1:length(data_ordered[,1]),
              col="gray")
 
@@ -621,7 +613,7 @@ plot_RLum.Results<- function(
     )
 
     if(!is.null(plot.settings$segments)){
-      segments(
+      graphics::segments(
         x0 = df[,3], y0 = df[,1] + df[,2],
         x1 = df[,3], y1 = df[,1] - df[,2]
       )
@@ -705,4 +697,4 @@ plot_RLum.Results<- function(
          labels = expression('L'[1], 'L'[2], 'L'[3['start']], 'L'[3['end']]))
 
   }#EndOf::Case7 - calc_FastRatio()
-}
+})

@@ -20,6 +20,8 @@ test_that("input validation", {
                "'frame.range' should contain positive values")
   expect_error(read_SPE2R(local.file, frame.range = c(0, 3)),
                "'frame.range' should contain positive values")
+  expect_error(read_SPE2R(local.file, verbose = list()),
+               "'verbose' should be a single logical value")
   expect_message(expect_message(expect_null(read_SPE2R("http://httpbingo.org/status/404")),
                                 "Downloading"), "FAILED")
 
@@ -41,6 +43,12 @@ test_that("check functionality", {
                       "RLum.Data.Image"),
       "Downloading")
   })
+
+  ## more coverage
+  expect_equal(c(read_SPE2R(test_path("_data/spe-tests/datatype_0.SPE"),
+                            output.object = "matrix",
+                            verbose = FALSE)),
+               c(4, 6))
 })
 
 test_that("snapshot tests", {

@@ -15,15 +15,17 @@
 #'
 #'@param ... not in use, for compatibility reasons only
 #'
-#'@note Thanks to Krzysztof Maternicki for providing example data.
-#'
 #' @return
 #' A [Luminescence::RLum.Analysis-class] object. Results are returned as a
 #' list when multiple files are processed or `file` is a list.
 #'
-#'@author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+#' @note
+#' Thanks to Krzysztof Maternicki for providing example data.
 #'
 #' @section Function version: 0.1.1
+#'
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 #'
 #'@seealso [Luminescence::RLum.Data.Curve-class], [Luminescence::RLum.Analysis-class]
 #'
@@ -69,12 +71,8 @@ read_HeliosOSL2R <- function(
 
   ## Import -----------------------------------------------------------------
 
-  if (verbose) {
-    cat("\n[read_HeliosOSL2R()] Importing ...")
-    cat("\n path: ", dirname(file))
-    cat("\n file: ", .shorten_filename(basename(file)))
-    cat("\n")
-  }
+  ## start the import
+  .output_import_message(file, verbose)
 
   ## read entire file
   lines <- readLines(file)

@@ -282,8 +282,8 @@
 #' (almost full support), [data.table::fread] (`skip`), [Luminescence::read_BIN2R] (`n.records`,
 #' `position`, `duplicated.rm`), see details.
 #'
-#'
-#' @return Function returns results numerically and graphically:
+#' @return
+#' The function returns results numerically and graphically:
 #'
 #' -----------------------------------\cr
 #' `[ NUMERICAL OUTPUT ]`\cr
@@ -325,6 +325,18 @@
 #'
 #' **Please note: If distribution was set to `log_normal` the central dose is given as geometric mean!**
 #'
+#' @note
+#' **If you provide more than one BIN-file**, it is **strongly** recommended
+#' to provide #' a `list` with the same number of elements for the following
+#' parameters:
+#'
+#' `source_doserate`, `signal_integral`, `signal_integral_Tx`, `background_integral`,
+#' `background_integral_Tx`, `sigmab`, `sig0`.
+#'
+#' Example for two BIN-files: `source_doserate = list(c(0.04, 0.006), c(0.05, 0.006))`
+#'
+#' The function is currently limited to work with **standard Risoe BIN-files**.
+#'
 #' @section Function version: 0.1.41
 #'
 #' @author
@@ -338,10 +350,9 @@
 #' [rjags::jags.model], [rjags::coda.samples], [boxplot.default]
 #'
 #' @references
-#'
 #' Combès, B., Philippe, A., Lanos, P., Mercier, N., Tribolo, C., Guérin, G., Guibert, P., Lahaye, C., 2015.
 #' A Bayesian central equivalent dose model for optically stimulated luminescence dating.
-#' Quaternary Geochronology 28, 62-70. doi:10.1016/j.quageo.2015.04.001
+#' Quaternary Geochronology 28, 62-70. \doi{10.1016/j.quageo.2015.04.001}
 #'
 #' Mercier, N., Kreutzer, S., Christophe, C., Guérin, G., Guibert, P., Lahaye, C., Lanos, P., Philippe, A.,
 #' Tribolo, C., 2016. Bayesian statistics in luminescence dating: The 'baSAR'-model and its implementation
@@ -353,25 +364,13 @@
 #' Bayesian Data Analysis, Third Edition. CRC Press.
 #'
 #' Murray, A.S., Wintle, A.G., 2000. Luminescence dating of quartz using an improved single-aliquot
-#' regenerative-dose protocol. Radiation Measurements 32, 57-73. doi:10.1016/S1350-4487(99)00253-X
+#' regenerative-dose protocol. Radiation Measurements 32, 57-73. \doi{10.1016/S1350-4487(99)00253-X}
 #'
 #' Plummer, M., 2017. JAGS Version 4.3.0 user manual. `https://sourceforge.net/projects/mcmc-jags/files/Manuals/4.x/jags_user_manual.pdf/download`
-#'
-#' @note
-#' **If you provide more than one BIN-file**, it is **strongly** recommended to provide
-#' a `list` with the same number of elements for the following parameters:
-#'
-#' `source_doserate`, `signal_integral`, `signal_integral_Tx`, `background_integral`,
-#' `background_integral_Tx`, `sigmab`, `sig0`.
-#'
-#' Example for two BIN-files: `source_doserate = list(c(0.04, 0.006), c(0.05, 0.006))`
-#'
-#' **The function is currently limited to work with standard Risoe BIN-files only!**
 #'
 #' @keywords datagen
 #'
 #' @examples
-#'
 #' ##(1) load package test data set
 #' data(ExampleData.BINfileData, envir = environment())
 #'
@@ -716,19 +715,12 @@ analyse_baSAR <- function(
   ##////////////////////////////////////////////////////////////////////////////////////////////////
 
   ## deprecated arguments
-  extraArgs <- list(...)
-  if (any(grepl("[signal|background]\\.integral\\.?[.Tx]?", names(extraArgs))) &&
-      !is.null(c(extraArgs$signal.integral, extraArgs$signal.integral.Tx,
-                 extraArgs$background.integral, extraArgs$background.integral.Tx))) {
+  if (any(grepl("[signal|background]\\.integral\\.?[.Tx]?", ...names()))) {
     .deprecated(old = c("signal.integral", "background.integral",
                         "signal.integral.Tx", "background.integral.Tx"),
                 new = c("signal_integral", "background_integral",
                         "signal_integral_Tx", "background_integral_Tx"),
-                since = "1.2.0")
-    signal_integral <- extraArgs$signal.integral
-    background_integral <- extraArgs$background.integral
-    signal_integral_Tx <- extraArgs$signal.integral.Tx
-    background_integral_Tx <- extraArgs$background.integral.Tx
+                since = "1.2.0", throw.error = TRUE)
   }
 
   ## Integrity checks -------------------------------------------------------
@@ -792,11 +784,11 @@ analyse_baSAR <- function(
   ## deprecated arguments
   if ("output.plot" %in% ...names()) {
     additional_arguments$plot_drc <- list(...)$output.plot
-    .deprecated("output.plot", "plot_drc", since = "1.2.0")
+    .deprecated("output.plot", "plot_drc", since = "1.2.0", throw.error = TRUE)
   }
   if ("output.plotExtended" %in% ...names()) {
     additional_arguments$plot_extended <- list(...)$output.plotExtended
-    .deprecated("output.plotExtended", "plot_extended", since = "1.2.0")
+    .deprecated("output.plotExtended", "plot_extended", since = "1.2.0", throw.error = TRUE)
   }
 
   ##set function arguments
@@ -816,7 +808,7 @@ analyse_baSAR <- function(
   ## check the central_D bounds and set defaults according to Combès et al., 2015
   ## "We set the bounds for the prior on the central dose D, Dmin = 0 Gy and
   ##  Dmax = 1000 Gy, to cover the likely range of possible values for D."
-  set_centralD_bounds <- function(name, default) {
+  .set_centralD_bounds <- function(name, default) {
     val <- method_control[[name]]
     if (is.null(val))
       return(default)
@@ -828,8 +820,8 @@ analyse_baSAR <- function(
     }
     val
   }
-  lower_centralD <- set_centralD_bounds("lower_centralD", 0)
-  upper_centralD <- set_centralD_bounds("upper_centralD", 1000)
+  lower_centralD <- .set_centralD_bounds("lower_centralD", 0)
+  upper_centralD <- .set_centralD_bounds("upper_centralD", 1000)
   if (upper_centralD <= lower_centralD) {
     .throw_error("'upper_centralD' in 'method_control' must be greater than ",
                  "'lower_centralD'")
@@ -922,18 +914,6 @@ analyse_baSAR <- function(
     ##      .. list
     ##      .. S4
 
-    ## subsetting function that doesn't rely on non-standard evaluation
-    .select_rows_Risoe <- function(x, col, value) {
-      ## apply selection
-      sel <- x@METADATA[[col]] == value
-      x@DATA <- x@DATA[sel]
-      x@METADATA <- x@METADATA[sel, ]
-
-      ## reset index
-      x@METADATA[["ID"]] <- seq_len(nrow(x@METADATA))
-      x
-    }
-
     ##In case an RLum.Analysis object is provided we try an ugly conversion only
     if (inherits(object, "list") &&
         all(vapply(object, inherits, "RLum.Analysis", FUN.VALUE = logical(1)))) {
@@ -1005,6 +985,7 @@ analyse_baSAR <- function(
           duplicated.rm = additional_arguments$duplicated.rm,
           n.records = additional_arguments$n.records,
           pattern = additional_arguments$pattern,
+          fastForward = FALSE,
           verbose = verbose)
         fileBIN.list <- .rm_NULL_elements(fileBIN.list)
         if (length(fileBIN.list) == 0)
@@ -1078,20 +1059,6 @@ analyse_baSAR <- function(
     Disc_Grain.list <- replicate(rep.length, list())
     Mono_grain <-  TRUE
 
-    ## helper to create a Disc_Grain.list entry
-    .disc_grain_entry <- function(disc, grain) {
-      list(
-        disc = as.integer(disc),
-        grain = if (Mono_grain) as.integer(grain) else 1L,
-        indices = integer(0),
-        doses = numeric(0),
-        LxTx = numeric(0),
-        LxTx.error = numeric(0),
-        TnTx = numeric(0),
-        De = numeric(0)
-      )
-    }
-
     ## Read CSV file --------------------------------------------------------
     if (is.null(CSV_file)) {
       ## select aliquots giving light only
@@ -1134,7 +1101,7 @@ analyse_baSAR <- function(
 
       ##write information in variables
       Disc_Grain.list[[k]] <- lapply(seq_len(nrow(datalu)), function(d)
-        .disc_grain_entry(datalu[["POSITION"]][d], datalu[["GRAIN"]][d])
+        .disc_grain_entry(datalu[["POSITION"]][d], datalu[["GRAIN"]][d], Mono_grain)
       )
       }
     } else {
@@ -1167,30 +1134,23 @@ analyse_baSAR <- function(
       datalu[[2]] <- as.numeric(datalu[[2]])
       datalu[[3]] <- as.numeric(datalu[[3]])
 
-      ## check whether one file fits
-      has.matches <- FALSE
+      ## check whether all files can be matched
       for (nn in seq_len(nrow(datalu))) {
         file.basename <- tools::file_path_sans_ext(basename(datalu[nn, 1]))
         matches <- grep(pattern = file.basename, x = object.file_name)
-        if (length(matches) > 0) {
-          has.matches <- TRUE
+        if (length(matches) == 0) {
+          .throw_error("File '", datalu[nn, 1], "' provided via 'CSV_file' ",
+                       "does not match the loaded BIN-files")
+        }
           k <- matches[1]
           nj <- length(Disc_Grain.list[[k]]) + 1
 
-          Disc_Grain.list[[k]][[nj]] <- .disc_grain_entry(datalu[nn, 2], datalu[nn, 3])
+          Disc_Grain.list[[k]][[nj]] <- .disc_grain_entry(datalu[nn, 2], datalu[nn, 3],
+                                                          Mono_grain)
           if (is.na(Disc_Grain.list[[k]][[nj]]$grain) ||
               Disc_Grain.list[[k]][[nj]]$grain == 0) {
             Mono_grain <- FALSE
           }
-
-        }else{
-          .throw_warning("File '", datalu[nn, 1], "' doesn't match, skipped")
-        }
-      }
-
-      if (!has.matches) {
-        .throw_error("The BIN-file names provided via 'CSV_file' do not match ",
-                     "the loaded BIN-files")
       }
     }
 
@@ -1579,8 +1539,7 @@ analyse_baSAR <- function(
       cat("\n")
     }
 
-    cat("Considered fitting method:\t", rr[["FIT_METHOD"]],
-        if (!is.null(baSAR_model)) " (user defined)", "\n")
+    cat("Considered fitting method:\t", rr[["FIT_METHOD"]],"\n")
     cat("Number of independent chains:\t", rr[["N.CHAINS"]], "\n")
     cat("Number MCMC iterations/chain:\t", rr[["N.MCMC"]], "\n")
     cat("------------------------------------------------------------------\n")
@@ -1612,10 +1571,8 @@ analyse_baSAR <- function(
     ##get colours from the package Luminescence
     col <- get("col", pos = .LuminescenceEnv)
 
-    dose_xlab <- ifelse(is.null(unlist(source_doserate)), "Dose [s]", "Dose [Gy]")
-    dose_expression <- ifelse(is.null(unlist(source_doserate)),
-                              expression(paste(D[e], " [s]")),
-                              expression(paste(D[e], " [Gy]")))
+    dose_xlab <- "Dose [s]"
+    dose_expression <- expression(paste(D[e], " [s]"))
     dose_cols <- grep("DOSE", colnames(input_object))
 
     ##get list of variable names (we need them later)
@@ -1686,44 +1643,31 @@ analyse_baSAR <- function(
         tick.pos <- which(labels != " ")
         axis(side = 2, at = tick.pos, labels = labels[tick.pos], cex.axis = 0.8)
 
-      ##add HPD with text
-      ##HPD - 68%
-      lines(
-        x = c(
-          results[[1]][, "CENTRAL_Q_.16"], results[[1]][, "CENTRAL_Q_.16"],
-          results[[1]][, "CENTRAL_Q_.84"], results[[1]][, "CENTRAL_Q_.84"]),
-        y = c(par()$usr[3], 16, 16, par()$usr[3]),
-        lty = 3,
-        col = col[3],
-        lwd = 1.5
+      ## add the HPDs with their labels
+      hpd <- list(
+        list(q = c("CENTRAL_Q_.16", "CENTRAL_Q_.84"), y = 16,
+             label = "68 %", colour = col[3]),
+        list(q = c("CENTRAL_Q_.025", "CENTRAL_Q_.975"), y = 17.5,
+             label = "95 %", colour = col[2])
       )
-      text(
-        x = results[[1]][, "CENTRAL"],
-        y = 16,
-        labels = "68 %",
-        pos = 3,
-        col = col[3],
-        cex = 0.9 * par()$cex
-      )
-
-      ##HPD - 98 %%
-      lines(
-        x = c(
-          results[[1]][, "CENTRAL_Q_.025"], results[[1]][, "CENTRAL_Q_.025"],
-          results[[1]][, "CENTRAL_Q_.975"], results[[1]][, "CENTRAL_Q_.975"]),
-        y = c(par()$usr[3], 17.5, 17.5, par()$usr[3]),
-        lty = 3,
-        col = col[2],
-        lwd = 1.5
-      )
-
-      text(
-        x = results[[1]][, "CENTRAL"],
-        y = 17.5,
-        labels = "95 %",
-        pos = 3,
-        col = col[2],
-        cex = 0.9 * par()$cex)
+      for (h in hpd) {
+        lines(
+          x = c(results[[1]][, h$q[1]], results[[1]][, h$q[1]],
+                results[[1]][, h$q[2]], results[[1]][, h$q[2]]),
+          y = c(par()$usr[3], h$y, h$y, par()$usr[3]),
+          lty = 3,
+          col = h$colour,
+          lwd = 1.5
+        )
+        text(
+          x = results[[1]][, "CENTRAL"],
+          y = h$y,
+          labels = h$label,
+          pos = 3,
+          col = h$colour,
+          cex = 0.9 * par()$cex
+        )
+      }
       }
       ##update counter
       i <- i + 15
@@ -1753,7 +1697,7 @@ analyse_baSAR <- function(
 
       ## check for position of the legend ... we can do better
       legend_pos <- if (results[[1]][["CENTRAL_Q_.975"]] < max(xlim)/2)
-                      "topright" else "topleft"
+                      "topright" else "topleft" # nocov
 
         ##set plot area
         plot_check <- try(plot(
@@ -1811,7 +1755,7 @@ analyse_baSAR <- function(
       ## plot Lx/Tx values .. without errors ... this is enough here
       for (i in 2:n.col) {
             ##add error bars
-            segments(
+            graphics::segments(
               x0 = input_object[[8 + i]],
               x1 = input_object[[8 + i]],
               y0 = input_object[[8 + n.col + i]] - input_object[[8 + 2 * n.col + i]],
@@ -1829,24 +1773,8 @@ analyse_baSAR <- function(
             )
       }
 
-          ##add ablines
-          abline(
-            v = results[[1]][, c("CENTRAL_Q_.16", "CENTRAL_Q_.84")],
-            lty = 3,
-            col = col[3],
-            lwd = 1.2
-          )
-          abline(v = results[[1]][, c("CENTRAL_Q_.025", "CENTRAL_Q_.975")], lty = 2, col = col[2])
-
-          ##add legend1
-          legend(
-            legend_pos,
-            bty = "n",
-            horiz = FALSE,
-            lty = c(3, 2),
-            col = c(col[3], col[2]),
-            legend = c("HPD - 68 %", "HPD - 95 %")
-          )
+      ## add HPD lines
+      .add_HPD_lines(results[[1]], col, legend_pos)
 
           ##add legend2
           legend(
@@ -1864,6 +1792,13 @@ analyse_baSAR <- function(
     de_data <- input_object[, c("DE", "DE.SD")]
     n_plotted <- nrow(input_object) - length(which(is.na(de_data)))
 
+    plot_distribution <- FALSE
+    distribution_legend_pos <- if (distribution_plot == "abanico") {
+      "topleft"
+    } else {
+      legend_pos
+    }
+
     if (distribution_plot == "abanico") {
         plot_check <- plot_AbanicoPlot(
           data = de_data,
@@ -1880,17 +1815,7 @@ analyse_baSAR <- function(
           mtext = paste0(n_plotted, "/", nrow(input_object),
                          " plotted (removed are NA values)")
         )
-
-        if (!is.null(plot_check)) {
-          legend(
-            "topleft",
-            legend = c("Central dose", "HPD - 68%", "HPD - 95 %"),
-            lty = c(2, 3, 2),
-            col = c("black", col[3], col[2]),
-            bty = "n",
-            cex = par()$cex * 0.8
-          )
-        }
+        plot_distribution <- !is.null(plot_check)
 
     } else if (distribution_plot == "kde") {
         plot_check <- try(suppressWarnings(plot_KDE(
@@ -1900,25 +1825,22 @@ analyse_baSAR <- function(
                          " (removed are NA values)")
         )), outFile = stdout()) # redirect error messages so they can be silenced
 
-        if (!inherits(plot_check, "try-error")) {
+        plot_distribution <- !inherits(plot_check, "try-error")
+        if (plot_distribution) {
           abline(v = results[[1]]$CENTRAL, lty = 2)
-          abline(
-            v = results[[1]][, c("CENTRAL_Q_.16", "CENTRAL_Q_.84")],
-            lty = 3,
-            col = col[3],
-            lwd = 1.2
-          )
-          abline(v = results[[1]][, c("CENTRAL_Q_.025", "CENTRAL_Q_.975")], lty = 2, col = col[2])
+          .add_HPD_lines(results[[1]], col, NULL)
+        }
+    }
 
+    if (plot_distribution) {
           legend(
-            legend_pos,
+            distribution_legend_pos,
             legend = c("Central dose", "HPD - 68%", "HPD - 95 %"),
             lty = c(2, 3, 2),
             col = c("black", col[3], col[2]),
             bty = "n",
             cex = par()$cex * 0.8
           )
-        }
     }
   }
 
@@ -1934,4 +1856,42 @@ analyse_baSAR <- function(
       ),
     info = list(call = sys.call())
   )
+}
+
+## Helper to add the HPD lines
+.add_HPD_lines <- function(summary, col, legend_pos) {
+  abline(v = summary[, c("CENTRAL_Q_.16", "CENTRAL_Q_.84")],
+         lty = 3, col = col[3], lwd = 1.2)
+  abline(v = summary[, c("CENTRAL_Q_.025", "CENTRAL_Q_.975")],
+         lty = 2, col = col[2])
+  if (!is.null(legend_pos))
+    legend(legend_pos,
+           legend = c("HPD - 68 %", "HPD - 95 %"),
+           bty = "n",
+           lty = c(3, 2),
+           col = c(col[3], col[2]))
+}
+
+## subsetting function that doesn't rely on non-standard evaluation
+.select_rows_Risoe <- function(x, col, value) {
+  ## apply selection
+  sel <- x@METADATA[[col]] == value
+  x@DATA <- x@DATA[sel]
+  x@METADATA <- x@METADATA[sel, ]
+
+  ## reset index
+  x@METADATA[["ID"]] <- seq_len(nrow(x@METADATA))
+  x
+}
+
+## helper to create a Disc_Grain.list entry
+.disc_grain_entry <- function(disc, grain, is_mono_grain) {
+  list(disc = as.integer(disc),
+       grain = if (is_mono_grain) as.integer(grain) else 1L,
+       indices = integer(0),
+       doses = numeric(0),
+       LxTx = numeric(0),
+       LxTx.error = numeric(0),
+       TnTx = numeric(0),
+       De = numeric(0))
 }

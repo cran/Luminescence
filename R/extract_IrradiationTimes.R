@@ -35,12 +35,13 @@
 #' alternatively, a `list` of [Luminescence::RLum.Analysis-class] can be provided.
 #'
 #' **Note:** If an [Luminescence::RLum.Analysis-class] is used, any input for
-#' the arguments `file.BINX` and `recordType` will be ignored!
+#' the arguments `file.BINX` and `recordType` will be ignored.
 #'
 #' @param file.BINX [character] (*optional*):
 #' path and file name of an existing BINX-file. If a file name is provided the
 #' file will be updated with the information from the XSYG file in the same
-#' folder as the original BINX-file.
+#' folder as the original BINX-file. It is ignored if `object is an
+#' [Luminescence::RLum.Analysis-class].
 #'
 #' **Note:** The XSYG and the BINX-file must originate from the
 #' same measurement!
@@ -70,13 +71,6 @@
 #' @param txtProgressBar [logical] (*with default*):
 #' enable/disable the progress bar during import and export.
 #'
-#' @note The function can be also used to extract irradiation times from
-#' [Luminescence::RLum.Analysis-class] objects imported via [Luminescence::read_BIN2R] with option
-#' `fastForward = TRUE`, or in combination with
-#' [Luminescence::Risoe.BINfileData2RLum.Analysis].
-#' Unfortunately the timestamp might not be very precise (or even invalid),
-#' but it allows to essentially treat different formats in a similar manner.
-#'
 #' @return
 #' An [Luminescence::RLum.Results-class] object is returned with the
 #' following structure:
@@ -96,6 +90,14 @@
 #'
 #' In the self call mode (input is a `list` of [Luminescence::RLum.Analysis-class] objects
 #' a list of [Luminescence::RLum.Results-class] is returned.
+#'
+#' @note
+#' The function can be also used to extract irradiation times from
+#' [Luminescence::RLum.Analysis-class] objects imported via [Luminescence::read_BIN2R] with option
+#' `fastForward = TRUE`, or in combination with
+#' [Luminescence::Risoe.BINfileData2RLum.Analysis].
+#' Unfortunately the timestamp might not be very precise (or even invalid),
+#' but it allows to essentially treat different formats in a similar manner.
 #'
 #' @note
 #' The produced output object contains still the irradiation steps to
@@ -133,7 +135,7 @@
 #' If that information is missing, the x-values are presumed time values,
 #' which might still be wrong.
 #'
-#' @section Function version: 0.4.0
+#' @section Function version: 0.4.2
 #'
 #' @author
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
@@ -164,7 +166,7 @@
 #' file.XSYG <- file.choose()
 #' file.BINX <- file.choose()
 #'
-#' extract_IrradiationTimes(file.XSYG = file.XSYG, file.BINX = file.BINX)
+#' extract_IrradiationTimes(object = file.XSYG, file.BINX = file.BINX)
 #'
 #' # export results additionally to a CSV-file in the same directory as the XSYG-file
 #' write.table(x = get_RLum(output),
@@ -176,7 +178,7 @@
 #' @export
 extract_IrradiationTimes <- function(
   object,
-  file.BINX,
+  file.BINX = NULL,
   recordType = c("irradiation (NA)", "IRSL (UVVIS)", "OSL (UVVIS)", "TL (UVVIS)"),
   return_same_as_input = FALSE,
   compatibility.mode = TRUE,
@@ -187,8 +189,8 @@ extract_IrradiationTimes <- function(
 
   ## Self-call --------------------------------------------------------------
   if (inherits(object, "list")) {
-    if(!missing(file.BINX))
-      .throw_warning("argument 'file.BINX' is not supported in self-call mode.")
+    if (!is.null(file.BINX))
+      .throw_warning("'file.BINX' is not supported in self-call mode")
 
     ## expand input arguments
     recordType <- .listify(recordType, length(object))
@@ -212,6 +214,7 @@ extract_IrradiationTimes <- function(
   .validate_class(object, c("character", "RLum.Analysis"),
                   extra = "a 'list' of such objects")
   .validate_not_empty(object)
+  .validate_class(file.BINX, "character", null.ok = TRUE)
   .validate_logical_scalar(return_same_as_input)
 
   if (is.character(object[1])) {
@@ -222,14 +225,16 @@ extract_IrradiationTimes <- function(
                                 verbose = txtProgressBar)
     temp.XSYG <- read_XSYG2R(
       file = file.XSYG,
+      fastForward = FALSE,
       txtProgressBar = txtProgressBar,
       verbose = txtProgressBar)
 
-    if(!missing(file.BINX)){
+    if (!is.null(file.BINX)) {
       file.BINX <- .validate_file(file.BINX, ext = "binx", scan.dir = FALSE,
                                   verbose = txtProgressBar)
       temp.BINX <- read_BIN2R(
         file = file.BINX,
+        fastForward = FALSE,
         txtProgressBar = txtProgressBar,
         verbose = txtProgressBar)
     }
@@ -256,6 +261,7 @@ extract_IrradiationTimes <- function(
     ##record selection was made!
     temp.sequence.list <- list(object)
     file.XSYG <- NA
+    file.BINX <- NULL
   }
 
   ## merge objects and restore originator
@@ -264,7 +270,7 @@ extract_IrradiationTimes <- function(
 
 # Grep relevant information -------------------------------------------------------------------
   ##Sequence STEP
-  STEP <- names_RLum(temp.sequence)
+  STEP <- names(temp.sequence)
   bin.originators <- c("Risoe.BINfileData2RLum.Analysis", "read_BIN2R")
 
   #START time of each step
@@ -275,7 +281,7 @@ extract_IrradiationTimes <- function(
        paste0(get_RLum(x, info.object = "DATE"), get_RLum(x, info.object = "TIME"))
     }, character(1))
 
-    fmt <- if (grepl(":", temp.START[1])) "%y%m%d%H:%M:%S" else "%y%m%d%H%M%S"
+    fmt <- if (grepl(":", temp.START[1])) "%y%m%d%H:%M:%S" else "%y%m%d%H%M%S" # nocov
 
   } else {
     temp.START <- vapply(temp.sequence, function(x) {
@@ -310,7 +316,7 @@ extract_IrradiationTimes <- function(
   ##add position number so far an XSYG file was the input
   POSITION <- NA
   if (!is.na(file.XSYG)) {
-    POSITION <- rep(temp.sequence.position, each = length_RLum(temp.sequence))
+    POSITION <- rep(temp.sequence.position, each = length(temp.sequence))
 
   } else {
     ## check that @records[[1]]@info$position is present
@@ -337,7 +343,7 @@ extract_IrradiationTimes <- function(
     for(i in 1:nrow(temp.results)){
       if(grepl("irradiation", temp.results[["STEP"]][i])) {
         temp_last <- temp.results[["DURATION.STEP"]][i]
-        next()
+        next
       }
 
       IRR_TIME[i] <- temp_last
@@ -370,7 +376,7 @@ extract_IrradiationTimes <- function(
   results <- cbind(temp.results,IRR_TIME, TIMESINCEIRR,TIMESINCELAST.STEP)
 
   # Write BINX-file if wanted -------------------------------------------------------------------
-  if(!missing(file.BINX)){
+  if (!is.null(file.BINX)) {
     ##(1) remove all irradiation steps as there is no record in the BINX file and update information
     results.BINX <- results[results[, "STEP"] != "irradiation (NA)", ]
 

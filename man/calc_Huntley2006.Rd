@@ -109,7 +109,7 @@ when \code{fit.method = "SSE"}). More details can be found in
 \item{cores}{\link{integer}, \link{numeric} (\emph{with default}):
 number of cores allocated for parallel processing of the Monte-Carlo runs.
 The default value corresponds to single-threaded computation; the
-recommended values is \code{NULL}, which assigns all but two of the available
+recommended value is \code{NULL}, which assigns all but two of the available
 logical CPU cores.}
 
 \item{summary}{\link{logical} (\emph{with default}):
@@ -231,7 +231,7 @@ in \code{rprime = seq(0.01, 3, length.out = 1000)} (the default).
 Uncertainties are reported at \eqn{1\sigma} and are assumed to be normally
 distributed and are estimated using Monte-Carlo re-sampling (\code{n.MC = 10000}
 by default) of \eqn{\rho}' and \eqn{\frac{L_x}{T_x}} during dose response
-curve fitting, and of \eqn{\rho}' #' in the derivation of (\eqn{n/N}) and
+curve fitting, and of \eqn{\rho}' in the derivation of (\eqn{n/N}) and
 (n/N)_SS.
 
 \strong{Age calculated from 2D0 of the simulated natural DRC}
@@ -245,15 +245,14 @@ to obtain at least a "minimum age" estimate of the sample. In the console
 output this value is denoted by \emph{"Age @2D0 (ka):"}.
 }
 \note{
-This function has BETA status, in particular for the GOK implementation. Please verify
-your results carefully.
+This function has BETA status, in particular for the GOK implementation.
+Please verify your results carefully.
 }
 \section{Function version}{
- 0.4.8
+ 0.4.10
 }
 
 \examples{
-
 ## Load example data (sample UNIL/NB123, see ?ExampleData.Fading)
 data("ExampleData.Fading", envir = environment())
 
@@ -302,22 +301,22 @@ kars <- calc_Huntley2006(
 } 
 
 \section{How to cite}{
-King, G.E., Burow, C., Kreutzer, S., Colombo, M., 2026. calc_Huntley2006(): Apply the Huntley (2006) model. Function version 0.4.8. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+King, G.E., Burow, C., Kreutzer, S., Colombo, M., 2026. calc_Huntley2006(): Apply the Huntley (2006) model. Function version 0.4.10. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{
 Kars, R.H., Wallinga, J., Cohen, K.M., 2008. A new approach towards anomalous fading correction for feldspar
-IRSL dating-tests on samples in field saturation. Radiation Measurements 43, 786-790. doi:10.1016/j.radmeas.2008.01.021
+IRSL dating-tests on samples in field saturation. Radiation Measurements 43, 786-790. \doi{10.1016/j.radmeas.2008.01.021}
 
 Guralnik, B., Li, B., Jain, M., Chen, R., Paris, R.B., Murray, A.S., Li, S.-H., Pagonis, P.,
 Herman, F., 2015. Radiation-induced growth and isothermal decay of infrared-stimulated luminescence
 from feldspar. Radiation Measurements 81, 224-231.
 
 Huntley, D.J., 2006. An explanation of the power-law decay of luminescence.
-Journal of Physics: Condensed Matter 18, 1359-1365. doi:10.1088/0953-8984/18/4/020
+Journal of Physics: Condensed Matter 18, 1359-1365. \doi{10.1088/0953-8984/18/4/020}
 
 King, G.E., Herman, F., Lambert, R., Valla, P.G., Guralnik, B., 2016.
-Multi-OSL-thermochronometry of feldspar. Quaternary Geochronology 33, 76-87. doi:10.1016/j.quageo.2016.01.004
+Multi-OSL-thermochronometry of feldspar. Quaternary Geochronology 33, 76-87. \doi{10.1016/j.quageo.2016.01.004}
 
 \strong{Further reading}
 

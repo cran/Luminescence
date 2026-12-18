@@ -12,7 +12,7 @@ an object produced by \link{combine_De_Dr}. Alternatively, a \link{numeric} vect
 a parameter from an MCMC process.}
 
 \item{level}{\link{numeric} (\emph{with default}):
-probability of shown credible interval.}
+probability of shown credible interval, a value between 0 and 1.}
 
 \item{digits}{\link{integer} (\emph{with default}):
 number of digits considered for the calculation.}
@@ -36,13 +36,13 @@ an OSL age.
 The function is called automatically by \link{combine_De_Dr}.
 }
 \section{Function version}{
- 0.1.0
+ 0.1.1
 }
 
 \examples{
 ##generate random data
 set.seed(1234)
-object <- rnorm(1000, 100, 10)
+object <- stats::rnorm(1000, 100, 10)
 plot_OSLAgeSummary(object)
 
 }
@@ -57,7 +57,7 @@ Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Ins
 , RLum Developer Team} 
 
 \section{How to cite}{
-Philippe, A., Galharret, J., Mercier, N., Kreutzer, S., 2026. plot_OSLAgeSummary(): Plot Posterior OSL-Age Summary. Function version 0.1.0. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Philippe, A., Galharret, J., Mercier, N., Kreutzer, S., 2026. plot_OSLAgeSummary(): Plot Posterior OSL-Age Summary. Function version 0.1.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \keyword{dplot}

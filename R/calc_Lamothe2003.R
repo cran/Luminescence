@@ -7,7 +7,6 @@
 #' [Luminescence::fit_DoseResponseCurve].
 #'
 #' @details
-#'
 #' **Format of `object` if `data.frame`**
 #'
 #' If `object` is a [data.frame], all input values must be of type [numeric].
@@ -102,8 +101,16 @@
 #'
 #' The original function call
 #'
-#' @references
+#' @section Function version: 0.1.1
 #'
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany) \cr
+#' Norbert Mercier, IRAMAT-CRP2A, Université Bordeaux Montaigne (France)
+#'
+#' @seealso [Luminescence::fit_DoseResponseCurve], [Luminescence::plot_DoseResponseCurve],
+#' [Luminescence::calc_FadingCorr], [Luminescence::analyse_SAR.CWOSL], [Luminescence::analyse_pIRIRSequence]
+#'
+#' @references
 #' Huntley, D.J., Lamothe, M., 2001. Ubiquity of anomalous fading in K-feldspars and the measurement
 #' and correction for it in optical dating. Canadian Journal of Earth Sciences 38, 1093-1106.
 #'
@@ -114,22 +121,10 @@
 #' Towards a prediction of long-term anomalous fading of feldspar IRSL. Radiation Measurements 37,
 #' 493-498.
 #'
-#' @section Function version: 0.1.1
-#'
-#' @author
-#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany) \cr
-#' Norbert Mercier, IRAMAT-CRP2A, Université Bordeaux Montaigne (France)
-#'
 #' @keywords datagen
 #'
-#' @seealso [Luminescence::fit_DoseResponseCurve], [Luminescence::plot_DoseResponseCurve],
-#' [Luminescence::calc_FadingCorr], [Luminescence::analyse_SAR.CWOSL], [Luminescence::analyse_pIRIRSequence]
-#'
 #' @examples
-#'
 #'##load data
-#'##ExampleData.BINfileData contains two BINfileData objects
-#'##CWOSL.SAR.Data and TL.SAR.Data
 #'data(ExampleData.BINfileData, envir = environment())
 #'
 #'##transform the values from the first position in a RLum.Analysis object
@@ -154,7 +149,6 @@
 #'   plot = TRUE,
 #'   fit.method = "SSE")
 #'
-#'
 #'@export
 calc_Lamothe2003 <- function(
   object,
@@ -171,7 +165,6 @@ calc_Lamothe2003 <- function(
   on.exit(.unset_function_name(), add = TRUE)
 
   ## Input parameter test ---------------------------------------------------
-
   .validate_class(object, c("data.frame", "RLum.Results"))
 
   .validate_length_2_vector <- function(vec) {
@@ -198,6 +191,9 @@ calc_Lamothe2003 <- function(
   ## We allow input as data.frame() and RLum.Results objects ... the output from functions listed
   ## below .. if we allow a data.frame it should have at least Dose, Lx/Tx, Lx/Tx Error
   if(inherits(object, "data.frame")){
+    .validate_not_empty(object)
+    if (ncol(object) < 3)
+      .throw_error("'object' should have 3 columns")
     data <- object[,1:3]
 
     ##add signal information
@@ -299,18 +295,18 @@ calc_Lamothe2003 <- function(
 
   # Terminal output -----------------------------------------------------------------------------
   if(verbose){
-    cat("\n[calc_Lamothe2003()] \n\n")
-    cat(" Used g_value:\t\t", round(g_value[1],3)," \u00b1 ",round(g_value[2],3),"%/decade \n")
+    cat("\n[calc_Lamothe2003()] \n")
+    .cat_result("Used g_value [%/decade]:", g_value[1], g_value[2], 3)
     if(!is.null(tc)){
-      cat(" tc for g_value:\t", tc.g_value, " s\n")
+      .cat_result("tc for g_value [s]:", tc.g_value)
     }
     cat("\n")
-    cat(" Fading_C:\t\t", round(Fading_C,3), " \u00b1 ", round(sFading_C,3),"\n")
-    cat(" Corrected Ln/Tn:\t", round(data[[2]][1],3), " \u00b1 ", round(data[[3]][1],3),"\n")
-    cat(" Corrected De:\t\t", round(res[["De"]], 2), " \u00b1 ", round(res[["De.Error"]], 2)," Gy \n")
-    cat("--------------------------------------------------------\n")
-    cat(" Corrected Age:\t\t", round(Age,2), " \u00b1 ", round(s_Age,2)," ka \n")
-    cat("--------------------------------------------------------\n")
+    .cat_result("Fading_C:", Fading_C, sFading_C, 3)
+    .cat_result("Corrected Ln/Tn:", data[[2]][1], data[[3]][1], 3)
+    .cat_result("Corrected De [Gy]:", res[["De"]], res[["De.Error"]], 2)
+    cat("\n ----------------------------------------------")
+    .cat_result("Corrected Age [ka]:", Age, s_Age, digits = 2)
+    cat("\n ----------------------------------------------\n")
   }
 
   # Compile output ------------------------------------------------------------------------------

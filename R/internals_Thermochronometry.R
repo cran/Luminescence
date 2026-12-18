@@ -13,7 +13,7 @@
 #' return type for the function, either [Luminescence::RLum.Results-class] (default) or `"list"`
 #' (for a plain R list).
 #'
-#' @returns
+#' @return
 #' Depending on the setting of `output_type` it will be either a plain R [list]
 #' or an [Luminescence::RLum.Results-class] object with the following structure data elements:
 #'
@@ -37,7 +37,7 @@
 # Helper functions -------------------------------------------------------
   ## consistently extract numerical data
   .extract_numerics <- function(x) {
-    tmp <- suppressWarnings(as.numeric(na.exclude(as.numeric(x))))
+    tmp <- suppressWarnings(as.numeric(stats::na.exclude(as.numeric(x))))
     if(length(tmp) == 0)
       return(NA)
     tmp

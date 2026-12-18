@@ -45,7 +45,7 @@ replace_metadata(object, ...) <- value
 \link[=Risoe.BINfileData-class]{Risoe.BINfileData} (\strong{required}):
 object of class \code{RLum.Analysis} or \code{Risoe.BINfileData} to manipulate.}
 
-\item{...}{further arguments passed to the specific class method}
+\item{...}{further arguments passed to the specific class method.}
 
 \item{value}{(\strong{required}):
 value to be assigned to the selected metadata entry. A \code{NULL} value is
@@ -63,8 +63,9 @@ of elements.}
 enable/disable output to the terminal.}
 }
 \description{
-Generic functions for manipulation of metadata in \link[=Risoe.BINfileData-class]{Risoe.BINfileData},
-\link[=RLum.Analysis-class]{RLum.Analysis} and \link[=RLum.Data-class]{RLum.Data} objects.
+Generic functions for manipulation of metadata in
+\link[=Risoe.BINfileData-class]{Risoe.BINfileData}, \link[=RLum.Analysis-class]{RLum.Analysis}
+and \link[=RLum.Data-class]{RLum.Data} objects.
 }
 \section{Functions}{
 \itemize{
@@ -87,8 +88,11 @@ Generic functions for manipulation of metadata in \link[=Risoe.BINfileData-class
 \item \code{replace_metadata(Risoe.BINfileData) <- value}: Replaces or removes metadata of \link[=Risoe.BINfileData-class]{Risoe.BINfileData} objects.
 
 }}
-\examples{
+\section{Function version}{
+ 0.1.0
+}
 
+\examples{
 ## load example data
 data(ExampleData.BINfileData, envir = environment())
 
@@ -127,7 +131,7 @@ Marco Colombo, Institute of Geography, Heidelberg University (Germany)
 , RLum Developer Team} 
 
 \section{How to cite}{
-Colombo, M., 2026. add_metadata<-(): Safe manipulation of object metadata. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Colombo, M., 2026. add_metadata<-(): Safe manipulation of object metadata. Function version 0.1.0. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \keyword{utilities}

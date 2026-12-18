@@ -79,8 +79,8 @@ source nuclide (in days), \code{t} is the time since source calibration (in days
 and \eqn{\log(2) / T.1/2} equals the decay constant lambda.
 
 Information on the date of measurements may be taken from the data's
-original .BIN file (using e.g., \code{BINfile <- Luminescence::read_BIN2R()} and the slot
-\code{BINfile@METADATA$DATE}).
+original .BIN file (using e.g., \code{bin <- read_BIN2R(..., fastForward = FALSE)}
+and the slot \code{bin@METADATA$DATE}).
 
 \strong{Allowed source types and related values}
 
@@ -103,7 +103,6 @@ requested, that is: the (multiple) original input will be replaced.
 }
 
 \examples{
-
 ##(1) Simple function usage
 ##Basic calculation of the dose rate for a specific date
 dose.rate <-  calc_SourceDoseRate(
@@ -140,7 +139,7 @@ xtable::xtable(get_RLum(dose.rate))
 } 
 
 \section{How to cite}{
-Fuchs, M.C., Kreutzer, S., 2026. calc_SourceDoseRate(): Calculation of the source dose rate via the date of measurement. Function version 0.3.6. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Fuchs, M.C., Kreutzer, S., 2026. calc_SourceDoseRate(): Calculation of the source dose rate via the date of measurement. Function version 0.3.6. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{

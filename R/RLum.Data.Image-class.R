@@ -9,7 +9,7 @@
 #'
 #' @slot recordType
 #' Object of class [character] containing the type of the curve (e.g.
-#' "OSL image", "TL image").
+#' "OSL", "TL").
 #'
 #' @slot curveType
 #' Object of class [character] containing curve type, allowed values
@@ -28,18 +28,17 @@
 #' @section Objects from the class:
 #' Objects can be created by calls of the form `set_RLum("RLum.Data.Image", ...)`.
 #'
-#' @section Class version: 0.5.1
+#' @section Class version: 0.5.2
 #'
 #' @author
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
 #'
-#' @seealso [Luminescence::RLum-class], [Luminescence::RLum.Data-class], [Luminescence::plot_RLum],
+#' @seealso [Luminescence::RLum.Data-class], [Luminescence::plot_RLum],
 #' [Luminescence::read_SPE2R], [Luminescence::read_TIFF2R]
 #'
 #' @keywords classes
 #'
 #' @examples
-#'
 #' showClass("RLum.Data.Image")
 #'
 #' ##create empty RLum.Data.Image object
@@ -84,7 +83,7 @@ setClass(
 setAs("data.frame", "RLum.Data.Image",
       function(from,to){
         new(to,
-            recordType = "unknown curve type",
+            recordType = "custom (NA)",
             curveType = "NA",
             data = array(unlist(from), dim = c(nrow(from),ncol(from),1)),
             info = list())
@@ -105,7 +104,7 @@ setAs("RLum.Data.Image", "data.frame",
 setAs("matrix", "RLum.Data.Image",
       function(from,to){
         new(to,
-            recordType = "unknown curve type",
+            recordType = "custom (NA)",
             curveType = "NA",
             data = array(from, c(nrow(from), ncol(from), 1)),
             info = list())
@@ -125,7 +124,7 @@ setAs("RLum.Data.Image", "matrix",
 setAs("array", "RLum.Data.Image",
       function(from, to){
         new(to,
-            recordType = "unknown curve type",
+            recordType = "custom (NA)",
             curveType = "NA",
             data = from,
             info = list())
@@ -144,7 +143,7 @@ setAs("list", "RLum.Data.Image",
 
         array_list <- lapply(from, function(x) array(unlist(as.vector(x)), c(nrow(x), ncol(x), 1)))
         new(to,
-            recordType = "unknown curve type",
+            recordType = "custom (NA)",
             curveType = "NA",
             data = array(unlist(array_list),
                          c(nrow(array_list[[1]]), ncol(array_list[[1]]), length(array_list))),
@@ -171,90 +170,24 @@ setMethod("show",
 
             ## get dimension
             dim <- dim(object@data)
+            p.range <- suppressWarnings(range(object@data))
 
             ##print information
             cat("\n [RLum.Data.Image-class]")
             cat("\n\t recordType:", object@recordType)
             cat("\n\t curveType:",  object@curveType)
-            cat("\n\t .. recorded frames:", max(1,dim[3], na.rm = TRUE))
+            cat("\n\t .. recorded frames:", max(dim[1] > 0, dim[3], na.rm = TRUE))
             cat("\n\t .. .. pixel per frame:", dim[1]*dim[2])
             cat("\n\t .. .. x dimension [px]:", dim[1])
-            cat("\n\t .. .. y dimension [px]:", dim[2])
-            cat("\n\t .. .. full pixel value range:", paste(format(range(object@data), scientific = TRUE, digits = 2), collapse=" : "))
+            cat("\n\t .. .. y dimension [px]:", (dim[1] > 0) * dim[2])
+            cat("\n\t .. .. full pixel value range:",
+                paste(format(p.range, scientific = TRUE, digits = 2), collapse = " : "))
             cat("\n\t additional info elements:", length(object@info))
             #cat("\n\t\t >> names:", names(object@info))
             cat("\n")
           }
 )
 
-
-## set_RLum() ---------------------------------------------------------------
-#' @describeIn set_RLum
-#' Construction method for [Luminescence::RLum.Data.Image-class] objects.
-#'
-#' @export
-setMethod(
-  "set_RLum",
-  signature = signature("RLum.Data.Image"),
-  definition = function(
-    class,
-    originator,
-    .uid,
-    .pid,
-    recordType = "Image",
-    curveType = NA_character_,
-    data = array(),
-    info = list()) {
-
-    ##The case where an RLum.Data.Image object can be provided
-    ##with this RLum.Data.Image objects can be provided to be reconstructed
-    if (inherits(data, "RLum.Data.Image")) {
-      ##check for missing curveType
-      if (missing(curveType))
-        curveType <- data@curveType
-
-      ##check for missing recordType
-      if (missing(recordType))
-        recordType <- data@recordType
-
-      ##check for missing data ... not possible as data is the object itself
-
-      ##check for missing info
-      if (missing(info))
-        info <- data@info
-
-      ##check for modified .uid & .pid
-      ## >> this cannot be changed here, since both would be reset, by
-      ## the arguments passed down from set_RLum() ... the generic function
-
-      ##set empty class form object
-      newRLumDataImage <- new("RLum.Data.Image")
-
-      ##fill - this is the faster way, filling in new() costs ...
-      newRLumDataImage@originator <- data@originator
-      newRLumDataImage@recordType <- recordType
-      newRLumDataImage@curveType <- curveType
-      newRLumDataImage@data <- data@data
-      newRLumDataImage@info <- info
-      newRLumDataImage@.uid <- data@.uid
-      newRLumDataImage@.pid <- data@.pid
-
-    } else {
-      ##set empty class from object
-      newRLumDataImage <- new("RLum.Data.Image")
-
-      ##fill - this is the faster way, filling in new() costs ...
-      newRLumDataImage@originator <- originator
-      newRLumDataImage@recordType <- recordType
-      newRLumDataImage@curveType <- curveType
-      newRLumDataImage@data <- data
-      newRLumDataImage@info <- info
-      newRLumDataImage@.uid <- .uid
-      newRLumDataImage@.pid <- .pid
-    }
-    return(newRLumDataImage)
-  }
-)
 
 ## get_RLum() ---------------------------------------------------------------
 #' @describeIn get_RLum
@@ -284,15 +217,15 @@ setMethod("get_RLum",
           })
 
 
-# names_RLum() --------------------------------------------------------------------------------
-#' @describeIn names_RLum
-#' Returns the names of the info elements stored in the object.
-#'
-#' @export
-setMethod(
-  "names_RLum",
-  "RLum.Data.Image",
-  function(object) names(object@info))
+## length() -----------------------------------------------------------------
+#' @rdname length
+#' @return
+#' - [Luminescence::RLum.Data.Image-class]: the number of frames stored in the
+#' object.
+setMethod("length",
+          "RLum.Data.Image",
+          function(x) dim(x@data)[3])
+
 
 ## normalise_RLum() --------------------------------------------------------------
 #' @describeIn normalise_RLum

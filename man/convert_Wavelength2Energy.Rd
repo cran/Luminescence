@@ -49,16 +49,14 @@ For transforming the wavelength axis (x-values) the equation as follow is used
 \deqn{E = hc/\lambda}
 }
 \note{
-This conversion works solely for emission spectra. In case of absorption spectra only
-the x-axis has to be converted.
+This conversion works solely for emission spectra. In case of absorption
+spectra, only the x-axis has to be converted.
 }
 \section{Function version}{
- 0.1.1
+ 0.1.2
 }
 
 \examples{
-
-##=====================##
 ##(1) Literature example after Mooney et al. (2013)
 ##(1.1) create matrix
 m <- matrix(
@@ -83,9 +81,9 @@ p(convert_Wavelength2Energy(m))
 ##=====================##
 ##(2) Another example using density curves
 ##create dataset
-xy <- density(
- c(rnorm(n = 100, mean = 500, sd = 20),
- rnorm(n = 100, mean = 800, sd = 20)))
+xy <- stats::density(
+ c(stats::rnorm(100, mean = 500, sd = 20),
+   stats::rnorm(100, mean = 800, sd = 20)))
 xy <- data.frame(xy$x, xy$y)
 
 ##plot
@@ -109,7 +107,7 @@ plot(
 } 
 
 \section{How to cite}{
-Kreutzer, S., 2026. convert_Wavelength2Energy(): Emission Spectra Conversion from Wavelength to Energy Scales (Jacobian Conversion). Function version 0.1.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., 2026. convert_Wavelength2Energy(): Emission Spectra Conversion from Wavelength to Energy Scales (Jacobian Conversion). Function version 0.1.2. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{

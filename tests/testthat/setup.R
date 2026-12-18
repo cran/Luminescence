@@ -12,9 +12,11 @@ expect_snapshot_RLum <- function(object, ..., expect_snapshot_output = FALSE) {
       expect_snapshot_RLum(object[[idx]], ...)
     return()
   }
-  object@.uid <- NA_character_
-  object@.pid <- NA_character_
-  object@info[names(object@info) == "call"] <- NULL # may be multiple "call"
+  if (inherits(object, "RLum")) {
+    object@.uid <- NA_character_
+    object@.pid <- NA_character_
+    object@info[names(object@info) == "call"] <- NULL # may be multiple "call"
+  }
   if ("data" %in% slotNames(object)) {
     if ("fit" %in% names(object@data))
       object@data$fit <- NULL
@@ -54,6 +56,8 @@ expect_snapshot_RLum <- function(object, ..., expect_snapshot_output = FALSE) {
     if ("data_uncor" %in% names(object@data)) { # analyse_SAR.NCF()
       object@data$data_uncor$UID <- NULL
       object@data$LnLxTnTx.table_uncor$UID <- NULL
+      object@data$data$D01.ERROR <- NULL
+      object@data$data_uncor$D01.ERROR <- NULL
     }
     if ("fading_results" %in% names(object@data)) { # analyse_FadingMeasurement()
       object@data$fading_results$UID <- NULL

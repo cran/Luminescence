@@ -8,11 +8,11 @@ empty@METADATA <- empty@METADATA[integer(0), ]
 test_that("input validation", {
   skip_on_cran()
 
-  expect_output(expect_null(analyse_baSAR("error",
+  expect_message(expect_null(analyse_baSAR("error",
                              signal_integral = 1:2, background_integral = 80:100,
                              verbose = FALSE)),
                "File '.*error' does not exist") # windows CI needs the regexp
-  expect_output(expect_null(analyse_baSAR(list("error"),
+  expect_message(expect_null(analyse_baSAR(list("error"),
                              signal_integral = 1:2, background_integral = 80:100,
                              verbose = FALSE)),
                "File '.*error' does not exist") # windows CI needs the regexp
@@ -88,38 +88,38 @@ test_that("input validation", {
                              CSV_file = csv.file),
                "'CSV_file' should have at least 3 columns for the name of the")
   data.table::fwrite(data.frame(a = "error", b = 1, c = 2), file = csv.file)
-  expect_warning(expect_error(analyse_baSAR(CWOSL.sub, verbose = FALSE,
+  expect_error(analyse_baSAR(CWOSL.sub, verbose = FALSE,
                              source_doserate = c(0.04, 0.001),
                              signal_integral = 1:2,
                              background_integral = 80:100,
                              CSV_file = csv.file),
-                             "The BIN-file names provided via 'CSV_file' do not"),
-               "File 'error' doesn't match, skipped")
+               "File 'error' provided via 'CSV_file' does not match")
   expect_error(analyse_baSAR(CWOSL.sub, verbose = FALSE,
                              source_doserate = c(0.04, 0.001),
                              signal_integral = 1:2,
                              background_integral = 80:100,
                              CSV_file = data.frame(a = NA, b = NA)),
                "'CSV_file' should have at least 3 columns for the name of the")
-  expect_warning(expect_error(
-                 analyse_baSAR(CWOSL.sub, verbose = FALSE,
+  expect_error(analyse_baSAR(CWOSL.sub, verbose = FALSE,
                                sigmab = list(0.23), sig0 = list(0.02),
                                source_doserate = list(0.04, 0.001),
                                signal_integral = list(1, 2),
                                signal_integral_Tx = 2:4,
                                background_integral = list(80, 100),
                                background_integral_Tx = 80:100,
-                               CSV_file = data.frame(a = "error", b = 1, c = 2)),
-                 "BIN-file names provided via 'CSV_file' do not match the loaded BIN-files",
-                 fixed = TRUE),
-  "File 'error' doesn't match, skipped")
+                               CSV_file = data.frame(
+                                   a = c("ExampleData.BINfileData", "error"),
+                                   b = c(1, 1),
+                                   c = c(1, 1))),
+               "File 'error' provided via 'CSV_file' does not match")
 
-  expect_error(analyse_baSAR(CWOSL.sub, verbose = FALSE,
+  expect_warning(expect_error(analyse_baSAR(CWOSL.sub, verbose = FALSE,
                              source_doserate = c(0.04, 0.001),
                              signal_integral = 1:2,
                              background_integral = 80:100,
                              CSV_file = data.frame(a = NA, b = 1, c = 2)),
-               "The BIN-file names provided via 'CSV_file' do not match")
+                             "All provided objects were removed"),
+                 "No data selected from BIN-file 1, BIN-file removed from input")
 
   SW({
   obj <- Risoe.BINfileData2RLum.Analysis(CWOSL.sub)
@@ -321,8 +321,7 @@ test_that("Full check of analyse_baSAR function", {
       "Your lower_centralD and/or upper_centralD values seem not to fit",
       fixed = TRUE))
 
-  expect_warning(
-    analyse_baSAR(
+  analyse_baSAR(
       object = results,
       plot = TRUE,
       verbose = TRUE,
@@ -334,11 +333,7 @@ test_that("Full check of analyse_baSAR function", {
       aliquot_range = 1:3,
       distribution_plot = "abanico",
       method_control = list(n.chains = 2, thin = 25),
-      plot.single = TRUE,
-      output.plot = FALSE,
-      output.plotExtended = FALSE,
-      n.MCMC = 100),
-    "'output.plotExtended' was deprecated in v1.2.0, use 'plot_extended' instead")
+      n.MCMC = 100)
 
   expect_message(
       analyse_baSAR(
@@ -557,13 +552,19 @@ test_that("Full check of analyse_baSAR function", {
                               n.MCMC = 10))
 
   ## deprecated arguments
-  expect_warning(analyse_baSAR(CWOSL.sub, verbose = FALSE,
+  expect_error(analyse_baSAR(CWOSL.sub, verbose = FALSE,
                                source_doserate = c(0.04, 0.001),
                                signal.integral = 1:2,
                                background.integral = 80:100,
                                method_control = list(n.chains = 1, thin = 10),
                                n.MCMC = 60),
                  "deprecated in v1.2.0, use 'signal_integral', 'background_integral'")
+  expect_error(analyse_baSAR(CWOSL.sub, signal_integral = 1:2, background_integral = 1:2,
+                             output.plotExtended = FALSE),
+               "'output.plotExtended' was deprecated in v1.2.0, use 'plot_extended' instead")
+  expect_error(analyse_baSAR(CWOSL.sub, signal_integral = 1:2, background_integral = 1:2,
+                             output.plot = FALSE),
+               "'output.plot' was deprecated in v1.2.0, use 'plot_drc' instead")
   })
 })
 

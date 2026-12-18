@@ -14,9 +14,9 @@ test_that("input validation", {
   expect_error(convert_Wavelength2Energy(matrix()),
                "'object' should have at least two columns")
   expect_error(convert_Wavelength2Energy(list(iris)),
-               "'object' should have only numeric fields")
+               "'object' should only contain numerical values")
   expect_error(convert_Wavelength2Energy(set_RLum("RLum.Data.Spectrum")),
-               "'object' contains no data")
+               "'object' cannot be an empty RLum.Data.Spectrum")
 })
 
 test_that("check functionality", {
@@ -75,6 +75,6 @@ test_that("check functionality", {
   # ##RLum.Data.Spectrum
   # object <- set_RLum(class = "RLum.Data.Spectrum", data = data[,1,drop = FALSE])
   # par(mfrow = c(1,2))
-  # plot_RLum.Data.Spectrum(object, plot.type = "single", par.local = FALSE)
-  # plot_RLum.Data.Spectrum(convert_Wavelength2Energy(object), plot.type = "single", par.local = FALSE)
+  # plot_RLum(object, plot.type = "single", par.local = FALSE)
+  # plot_RLum(convert_Wavelength2Energy(object), plot.type = "single", par.local = FALSE)
 })

@@ -1,11 +1,13 @@
-#'@title Fading Correction after Huntley & Lamothe (2001)
+#' @title Fading Correction after Huntley & Lamothe (2001)
 #'
-#'@description Apply a fading correction according to Huntley & Lamothe (2001) for a given
-#'\eqn{g}-value and a given \eqn{t_{c}}
+#' @description
+#' Apply a fading correction according to Huntley & Lamothe (2001) for a given
+#' \eqn{g}-value and a given \eqn{t_{c}}.
 #'
-#'@details
-#'This function solves the equation used for correcting the fading affected age
-#'including the error for a given \eqn{g}-value according to Huntley & Lamothe (2001):
+#' @details
+#' This function solves the equation used for correcting the fading affected
+#' age including the error for a given \eqn{g}-value according to Huntley &
+#' Lamothe (2001):
 #'
 #'\deqn{
 #' \frac{A_{f}}{A} = 1 - \kappa * \Big[\ln(\frac{A}{t_c}) - 1\Big]
@@ -131,7 +133,8 @@
 #' @param verbose [logical] (*with default*):
 #' enable/disable output to the terminal.
 #'
-#' @return Returns an S4 object of type [Luminescence::RLum.Results-class].\cr
+#' @return
+#' Returns an S4 object of type [Luminescence::RLum.Results-class].\cr
 #'
 #' Slot: **`@data`**\cr
 #' \tabular{lll}{
@@ -147,13 +150,13 @@
 #'  `info` \tab [character] \tab the original function call
 #' }
 #'
-#'
-#' @note Special thanks to Sébastien Huot for his support and clarification via e-mail.
-#'
+#' @note
+#' Special thanks to Sébastien Huot for his support and clarification via e-mail.
 #'
 #' @section Function version: 0.4.4
 #'
-#' @author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 #'
 #' @seealso [Luminescence::RLum.Results-class], [Luminescence::analyse_FadingMeasurement],
 #' [Luminescence::get_RLum], [uniroot]
@@ -166,7 +169,6 @@
 #' @keywords datagen
 #'
 #' @examples
-#'
 #' ##run the examples given in the appendix of Huntley and Lamothe, 2001
 #'
 #' ##(1) faded age: 100 a
@@ -315,8 +317,8 @@ calc_FadingCorr <- function(
     if (!is.null(seed)) set.seed(seed)
 
     ##set-values
-    g_valueMC <- rnorm(n.MC.i,mean = g_value[1],sd = g_value[2])
-    age.fadedMC <- rnorm(n.MC.i,mean = age.faded[1],sd = age.faded[2])
+    g_valueMC <- stats::rnorm(n.MC.i, mean = g_value[1], sd = g_value[2])
+    age.fadedMC <- stats::rnorm(n.MC.i, mean = age.faded[1], sd = age.faded[2])
     kappaMC <- g_valueMC / log(10) / 100
 
     ##calculate for all values
@@ -410,46 +412,22 @@ calc_FadingCorr <- function(
       cat("\n >> g-value re-calculated for the given tc")
     }
 
-    cat(paste0(
-      "\n\n .. used g-value:\t",
-      round(g_value[1], digits = 3),
-      " \u00b1 ",
-      round(g_value[2], digits = 3),
-      " %/decade"
-    ))
-    cat(paste0(
-      "\n .. used tc:\t\t",
-      format(tc, digits = 4, scientific = TRUE),
-      " ka"
-    ))
-    cat(paste0(
-      "\n .. used kappa:\t\t",
-      round(kappa[1], digits = 4),
-      " \u00b1 ",
-      round(kappa[2], digits = 4)
-    ))
+    cat("\n")
+    .cat_result("used g-value [%/decade]:",
+                g_value[1], g_value[2], digits = 3)
+    .cat_result("used tc [ka]:",
+                format(tc, digits = 4, scientific = TRUE))
+    .cat_result("used kappa:",
+                kappa[1], kappa[2], digits = 4)
     cat("\n ----------------------------------------------")
-    cat("\n seed: \t\t\t", seed %||% NA)
-    cat(paste0("\n n.MC: \t\t\t", n.MC))
-    cat(paste0(
-      "\n observations: \t\t",
-      format(length(tempMC), digits = 2, scientific = TRUE)
-    ))
+    .cat_result("seed:", seed %||% NA)
+    .cat_result("n.MC:", n.MC)
+    .cat_result("observations:", length(tempMC))
     cat("\n ----------------------------------------------")
-    cat(paste0(
-      "\n Age (faded):\t\t",
-      round(age.faded[1], digits = 4),
-      " ka \u00b1 ",
-      round(age.faded[2], digits = 4),
-      " ka"
-    ))
-    cat(paste0(
-      "\n Age (corr.):\t\t",
-      round(age.corr[1], digits = 4),
-      " ka \u00b1 ",
-      round(age.corr[2], digits = 4),
-      " ka"
-    ))
+    .cat_result("Age (faded) [ka]:",
+                age.faded[1], age.faded[2], digits = 4)
+    .cat_result("Age (corr.) [ka]:",
+                age.corr[1], age.corr[2], digits = 4)
     cat("\n ---------------------------------------------- \n")
   }
 

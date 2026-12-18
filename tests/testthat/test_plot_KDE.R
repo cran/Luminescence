@@ -11,8 +11,10 @@ test_that("input validation", {
                "Input data 1 has 0 rows")
   expect_error(plot_KDE(list()),
                "'data' is an empty list")
+  expect_error(plot_KDE(iris[, 4:5]),
+               "'data' should only contain numerical values")
   expect_error(expect_warning(plot_KDE(data.frame(a = Inf, b = 1)),
-                              "Inf values removed in rows: 1 in data.frame 1"),
+                              "1 Inf value removed from data set"),
                "Your input is empty due to Inf removal")
   expect_error(plot_KDE(df, df),
                "'values.cumulative' should be a single logical value")
@@ -34,6 +36,8 @@ test_that("input validation", {
                "'bw' should be a single positive value")
   expect_error(plot_KDE(df, ylim = c(0, 1)),
                "'ylim' should be of class 'numeric' and have length 4")
+  expect_error(plot_KDE(df, mtext = 1:3),
+               "'mtext' should be of class 'character' and have length 1")
 
   expect_warning(plot_KDE(df[1, ]),
                  "Single point found in dataset 1, no density calculated")
@@ -70,10 +74,10 @@ test_that("check functionality", {
   df.inf <- df
   df.inf[9, 1] <- Inf
   expect_warning(plot_KDE(df.inf),
-                 "Inf values removed in rows: 9 in data.frame 1")
+                 "1 Inf value removed from data set")
   df.inf[2, 2] <- Inf
   expect_warning(plot_KDE(df.inf),
-                 "Inf values removed in rows: 2, 9 in data.frame 1")
+                 "2 Inf values removed from data set")
 
   ## missing values
   df.na <- df
@@ -128,4 +132,7 @@ test_that("regression tests", {
   ## issue 1700
   obj <- set_RLum("RLum.Results", data = list(data = data.frame(1:10)))
   expect_silent(plot_KDE(obj))
+
+  ## issue 1869
+  expect_silent(plot_KDE(df, mtext = NA_character_))
 })

@@ -15,10 +15,11 @@
 #'
 #' **Fitting and error estimation**
 #'
-#' For the fitting the function [stats::lm] is used without applying weights. For the
-#' error estimation all input values, except `tc`, as the precision can be considered as sufficiently
-#' high enough with regard to the underlying problem, are sampled assuming a normal distribution
-#' for each value with the value as the mean and the provided uncertainty as standard deviation.
+#' Fitting is performed using [stats::lm] without applying weights. For error
+#' estimation, all input values (except `tc`, as its precision can be considered
+#' sufficiently high for the underlying problem), are sampled from normal
+#' distributions, with each value as the mean and the provided uncertainty as
+#' the standard deviation.
 #'
 #' **The options for `t_star`**
 #'
@@ -54,10 +55,10 @@
 #' values by the \eqn{\frac{L_x}{T_x}} value of the prompt measurement of the
 #' first aliquot. This implicitly assumes that there are no systematic
 #' inter-aliquot variations in the \eqn{\frac{L_x}{T_x}} values.
-#' If deemed necessary to normalise the \eqn{\frac{L_x}{T_x}} values  of each
-#' aliquot by its individual prompt measurement please do so **before** running
-#' [Luminescence::analyse_FadingMeasurement] and provide the already normalised values for
-#' `object` instead.
+#' If deemed necessary to normalise the \eqn{\frac{L_x}{T_x}} values of each
+#' aliquot by its individual prompt measurement, please do so **before** running
+#' [Luminescence::analyse_FadingMeasurement] and provide the already normalised
+#' values for `object` instead.
 #'
 #' **Shine-down curve plots**
 #' Please note that the shine-down curve plots are for information only. As such
@@ -152,15 +153,17 @@
 #' `call` \tab `call` \tab the original function call\cr
 #' }
 #'
-#' @section Function version: 0.1.28
+#' @section Function version: 0.1.29
 #'
-#' @author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany) \cr
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 #' Christoph Burow, University of Cologne (Germany)
 #'
-#' @keywords datagen
+#' @seealso [Luminescence::calc_OSLLxTxRatio], [Luminescence::read_BIN2R],
+#' [Luminescence::read_XSYG2R],
+#' [Luminescence::extract_IrradiationTimes], [Luminescence::calc_FadingCorr]
 #'
 #' @references
-#'
 #' Aitken, M.J., 1985. Thermoluminescence dating, Studies in archaeological science.
 #' Academic Press, London, Orlando.
 #'
@@ -169,18 +172,15 @@
 #'
 #' Huntley, D.J., Lamothe, M., 2001. Ubiquity of anomalous fading in K-feldspars and the measurement
 #' and correction for it in optical dating. Canadian Journal of Earth Sciences 38,
-#' 1093-1106. doi: `10.1139/cjes-38-7-1093`
+#' 1093-1106. \doi{10.1139/cjes-38-7-1093}
 #'
 #' Kars, R.H., Wallinga, J., Cohen, K.M., 2008. A new approach towards anomalous
 #' fading correction for feldspar  IRSL dating-tests on samples in field saturation.
 #' Radiation Measurements 43, 786-790. \doi{10.1016/j.radmeas.2008.01.021}
 #'
-#' @seealso [Luminescence::calc_OSLLxTxRatio], [Luminescence::read_BIN2R],
-#' [Luminescence::read_XSYG2R],
-#' [Luminescence::extract_IrradiationTimes], [Luminescence::calc_FadingCorr]
+#' @keywords datagen
 #'
 #' @examples
-#'
 #' ## load example data (sample UNIL/NB123, see ?ExampleData.Fading)
 #' data("ExampleData.Fading", envir = environment())
 #'
@@ -225,20 +225,16 @@ analyse_FadingMeasurement <- function(
   if (any(grepl("[signal|background]\\.integral", names(extraArgs)))) {
     .deprecated(old = c("signal.integral", "background.integral"),
                 new = c("signal_integral", "background_integral"),
-                since = "1.2.0")
-    if (integral_input != "channel") {
-      .throw_error("'integral_input' is not supported with old argument names")
-    }
-    signal_integral <- extraArgs$signal.integral
-    background_integral <- extraArgs$background.integral
+                since = "1.2.0", throw.error = TRUE)
   }
 
   ## Integrity checks -------------------------------------------------------
   .validate_class(object, c("RLum.Analysis", "data.frame", "list"))
-  .validate_class(structure, "character")
+  .validate_class(structure, "character", length = 1:2)
   ## signal_integral and background_integral are validated in calc_OSLLxTxRatio()
   .validate_class(plot_singlePanels, c("logical", "integer", "numeric"))
   .validate_positive_scalar(n.MC, int = TRUE)
+  .validate_logical_scalar(verbose)
 
   if (inherits(object, "list")) {
     wrong.class <- !sapply(object, inherits, "RLum.Analysis")
@@ -256,6 +252,7 @@ analyse_FadingMeasurement <- function(
 
   } else if(inherits(object,"data.frame")){
     .validate_not_empty(object)
+    .validate_numeric_columns(object)
     if (ncol(object) %% 3 != 0) {
       .throw_error("When 'object' is a data.frame, the number of columns ",
                    "must be a multiple of 3")
@@ -285,8 +282,7 @@ analyse_FadingMeasurement <- function(
 
   # Prepare data --------------------------------------------------------------------------------
   if(!is.null(object)){
-    if (!(length(structure) == 1 && structure == "Lx" ||
-          length(structure) == 2 && all(structure == c("Lx", "Tx")))) {
+    if (!(identical(structure, "Lx") || identical(structure, c("Lx", "Tx")))) {
       .throw_message("'structure' can only be 'Lx' or c('Lx', 'Tx'), ",
                      "NULL returned")
       return(NULL)
@@ -531,7 +527,7 @@ analyse_FadingMeasurement <- function(
   ##we need to fit the data to get the g_value
 
   ##sample for monte carlo runs
-  MC_all <- suppressWarnings(matrix(rnorm(
+  MC_all <- suppressWarnings(matrix(stats::rnorm(
     n = 2 * n.MC * nrow(LxTx_table),
     mean = LxTx_table[["LxTx_NORM"]],
     sd = abs(LxTx_table[["LxTx_NORM.ERROR"]])
@@ -619,19 +615,12 @@ analyse_FadingMeasurement <- function(
   names(g_value_2days) <- c("G_VALUE_2DAYS", "G_VALUE_2DAYS.ERROR")
 
   # Approximation -------------------------------------------------------------------------------
-  T_0.5.interpolated <- try(approx(x = LxTx_table[["LxTx_NORM"]],
+  T_0.5 <- tryCatch({
+    interp0.5 <- stats::approx(x = LxTx_table[["LxTx_NORM"]],
                                y = LxTx_table[["TIMESINCEIRR_NORM"]],
                                ties = mean,
-                               xout = 0.5), silent = TRUE)
+                               xout = 0.5)
 
-  if(inherits(T_0.5.interpolated, 'try-error')){
-    T_0.5 <- data.frame(
-        T_0.5_INTERPOLATED = NA,
-        T_0.5_PREDICTED = NA,
-        T_0.5_PREDICTED.LOWER = NA,
-        T_0.5_PREDICTED.UPPER = NA
-    )
-  }else{
     ## if the number of observations is less than 3, the number of residual
     ## degrees of freedom is 0, and we would get this warning when computing
     ## the prediction interval:
@@ -640,13 +629,19 @@ analyse_FadingMeasurement <- function(
     T_0.5.predict <- suppressWarnings(
         stats::predict.lm(fit_predict, newdata = data.frame(x = 0.5),
                           interval = "predict"))
-    T_0.5 <- data.frame(
-        T_0.5_INTERPOLATED = T_0.5.interpolated$y,
+    data.frame(
+        T_0.5_INTERPOLATED = interp0.5$y,
         T_0.5_PREDICTED = (10 ^ T_0.5.predict[, 1]) * tc,
         T_0.5_PREDICTED.LOWER = (10 ^ T_0.5.predict[, 2]) * tc,
-        T_0.5_PREDICTED.UPPER = (10 ^ T_0.5.predict[, 2]) * tc
+        T_0.5_PREDICTED.UPPER = (10 ^ T_0.5.predict[, 3]) * tc
+    )}, error = function(e) {
+      data.frame(
+        T_0.5_INTERPOLATED = NA,
+        T_0.5_PREDICTED = NA,
+        T_0.5_PREDICTED.LOWER = NA,
+        T_0.5_PREDICTED.UPPER = NA
     )
-  }
+  })
 
   ## Plotting ---------------------------------------------------------------
   if(plot) {
@@ -788,7 +783,7 @@ analyse_FadingMeasurement <- function(
           lab <- sapply(x_axis_lab, function(i) as.expression(bquote(10^.(i))))
           lab2 <- paste0("[", round(x_axis_ticks, 1), "]")
         } else {
-          at <- axTicks(side = 1)
+          at <- graphics::axTicks(side = 1)
           lab <- suppressWarnings(format(10^at * tc,
                                           digits = 1, decimal.mark = "",
                                           scientific = TRUE))
@@ -854,7 +849,7 @@ analyse_FadingMeasurement <- function(
                bg = "grey")
 
         ##error bars
-        segments(
+        graphics::segments(
           x0 = LxTx_table[["TIMESINCEIRR_NORM.LOG"]],
           x1 = LxTx_table[["TIMESINCEIRR_NORM.LOG"]],
           y0 = LxTx_table[["LxTx_NORM"]] + LxTx_table[["LxTx_NORM.ERROR"]],
@@ -879,7 +874,7 @@ analyse_FadingMeasurement <- function(
         text(x = 0.5, y = 0.5, labels = "All NA values!")
 
       }else{
-        plot(density(g_value.MC),
+        plot(stats::density(g_value.MC),
              main = "Density: g-values (%/decade)")
         graphics::rug(x = g_value.MC)
         abline(v = c(g_value[["Q_0.16"]], g_value[["Q_0.84"]]),
@@ -902,21 +897,22 @@ analyse_FadingMeasurement <- function(
   # Terminal ------------------------------------------------------------------------------------
   if (verbose){
     cat("\n[analyse_FadingMeasurement()]\n")
-    cat("\n n.MC:\t", n.MC)
-    cat("\n tc:\t", format(tc, digits = 4, scientific = TRUE), "s")
-    cat("\n---------------------------------------------------")
-    cat("\nT_0.5 interpolated:\t", T_0.5$T_0.5_INTERPOLATED)
-    cat("\nT_0.5 predicted:\t", format(T_0.5$T_0.5_PREDICTED, digits = 2, scientific = TRUE))
-    cat("\ng-value:\t\t", round(g_value$FIT, digits = 2),
-        "\u00b1", round(g_value$SD, digits = 2), "(%/decade)")
-    cat("\ng-value (norm. 2 days):\t", round(g_value_2days[1], digits = 2),
-        "\u00b1", round(g_value_2days[2], digits = 2), "(%/decade)")
-    cat("\n---------------------------------------------------")
-    cat("\nrho':\t\t\t", format(rhoPrime$MEAN, digits = 3),
-        "\u00b1", format(rhoPrime$SD, digits = 3))
-    cat("\nlog10(rho'):\t\t", suppressWarnings(round(log10(rhoPrime$MEAN), 2)),
-        "\u00b1", round(rhoPrime$SD / (rhoPrime$MEAN * log(10)), 2))
-    cat("\n---------------------------------------------------\n")
+    .cat_result("n.MC:", n.MC)
+    .cat_result("tc [s]:", format(tc, digits = 4, scientific = TRUE))
+    cat("\n ----------------------------------------------")
+    .cat_result("T_0.5 interpolated:", T_0.5$T_0.5_INTERPOLATED)
+    .cat_result("T_0.5 predicted:", format(T_0.5$T_0.5_PREDICTED, digits = 2, scientific = TRUE))
+    .cat_result("g-value [%/decade]:", g_value$FIT, g_value$SD)
+    .cat_result("g-value (norm. 2 days) [%/decade]:",
+                g_value_2days[1], g_value_2days[2])
+    cat("\n ----------------------------------------------")
+    .cat_result("rho':",
+                paste(format(rhoPrime$MEAN, digits = 3),
+                      "\u00b1", format(rhoPrime$SD, digits = 3)))
+    suppressWarnings(
+    .cat_result("log10(rho'):", log10(rhoPrime$MEAN), rhoPrime$SD / (rhoPrime$MEAN * log(10)))
+    )
+    cat("\n ----------------------------------------------\n")
   }
 
   # Return --------------------------------------------------------------------------------------

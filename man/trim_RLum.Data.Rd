@@ -2,32 +2,35 @@
 % Please edit documentation in R/trim_RLum.Data.R
 \name{trim_RLum.Data}
 \alias{trim_RLum.Data}
-\title{Trim Channels of RLum.Data-class Objects}
+\title{Trim channels of RLum.Data-class objects}
 \usage{
 trim_RLum.Data(object, recordType = NULL, trim_range = NULL)
 }
 \arguments{
-\item{object}{\link[=RLum.Data-class]{RLum.Data} \link[=RLum.Analysis-class]{RLum.Analysis} (\strong{required}): input object,
-can be a \link{list} of objects. Please note that in the latter case the function works
-only isolated on each element of the \link{list}.}
+\item{object}{\link[=RLum.Analysis-class]{RLum.Analysis}, \link[=RLum.Data-class]{RLum.Data} (\strong{required}):
+input object, can be a \link{list} of objects. Please note that in the latter
+case the function works only isolated on each element of the \link{list}.}
 
-\item{recordType}{\link{character} (\emph{optional}): type of the record where the trim
-should be applied. If not set, the types are determined automatically and applied
-for each record type classes. Can be provided as \link{list}.}
+\item{recordType}{\link{character} (\emph{optional}):
+type of the record where the trim should be applied. It can be a \link{list} if
+\code{object} is a list. If not set, the types are determined automatically and
+applied for each record type classes.}
 
-\item{trim_range}{\link{numeric} (\emph{optional}): sets the range of indices to
-keep. If only one value is given, this is taken to be the minimum; if two
-values are given, then the range is defined between the two values
-(inclusive). Any value beyond the second is silently ignored. If nothing
-is set (default), then all curves are trimmed to the same maximum length.}
+\item{trim_range}{\link{numeric} (\emph{optional}):
+range of indices to keep. It can be a \link{list} if \code{object} is a list. If only
+one value is given, this is taken to be the minimum; if two values are
+given, then the range is defined between the two values (inclusive). Any
+value beyond the second is silently ignored. If nothing is set (default),
+then all curves are trimmed to the same maximum length.}
 }
 \value{
-A trimmed object or \link{list} of such objects similar to the input objects
+A trimmed object or \link{list} of such objects similar to the input objects.
 }
 \description{
-Trim off the number of channels of \link[=RLum.Data-class]{RLum.Data} objects of similar record type
-on the time domain. This function is useful in cases where objects have different lengths (short/longer
-measurement time) but should be analysed jointly by other functions.
+Trim off the number of channels of \link[=RLum.Data-class]{RLum.Data} objects
+of similar record type on the time domain. This function is useful in cases
+where objects have different lengths (short/longer measurement time) but
+should be analysed jointly by other functions.
 }
 \details{
 The function has two modes of operation:
@@ -58,7 +61,7 @@ object = temp,
 recordType = "TL",
 trim_range = c(10,20))
 
-plot_RLum.Analysis(
+plot_RLum(
 object = c,
 combine = TRUE,
 subset = list(recordType = "TL"))
@@ -71,17 +74,16 @@ temp@records[[2]]@data <- temp@records[[2]]@data[-nrow(temp[[2]]@data),]
 c <- trim_RLum.Data(object = temp)
 nrow(c@records[[4]]@data)
 
-
 }
 \seealso{
 \link[=RLum.Data-class]{RLum.Data}, \link[=RLum.Analysis-class]{RLum.Analysis}
 }
 \author{
-Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 , RLum Developer Team} 
 
 \section{How to cite}{
-Kreutzer, S., 2026. trim_RLum.Data(): Trim Channels of RLum.Data-class Objects. Function version 0.2. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., 2026. trim_RLum.Data(): Trim channels of RLum.Data-class objects. Function version 0.2. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \keyword{manip}

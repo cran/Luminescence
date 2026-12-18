@@ -126,6 +126,9 @@ test_that("check functionality", {
 test_that("snapshot tests", {
   testthat::skip_on_cran()
 
+  ## speed up the coverage runs
+  testthat::skip_on_covr()
+
   snapshot.tolerance <- 6.5e-5 # TODO(mcol): reset to 1.5e-6 for R4.7
 
   expect_snapshot_RLum(temp,
@@ -167,6 +170,9 @@ test_that("snapshot tests", {
 
 test_that("output snapshot tests", {
   testthat::skip_on_cran()
+
+  ## speed up the coverage runs
+  testthat::skip_on_covr()
 
   set.seed(1)
   SW({
@@ -230,7 +236,7 @@ test_that("regression tests", {
                    sigmab = 1, log = TRUE, bootstrap = TRUE,
                    bs.M = 10, bs.N = 5, bs.h = 2, verbose = FALSE),
       "Unable to plot the likelihood profile for: p0"),
-      "De values must be positive with 'log = TRUE', 1 values set to NA"),
+      "De values must be positive with 'log = TRUE', 1 non-positive values set to NA"),
       "Not enough bootstrap replicates for loess fitting, try increasing `bs.M`")
 
   ## issue 1355

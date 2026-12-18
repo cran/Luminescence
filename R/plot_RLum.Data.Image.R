@@ -1,53 +1,56 @@
-#' @title  Plot function for an `RLum.Data.Image` S4 class object
+#' @title Plot function for an `RLum.Data.Image` S4 class object
 #'
-#' @description The function provides very basic plot functionality for image data of an
-#' [Luminescence::RLum.Data.Image-class] object. For more sophisticated plotting it is recommended
-#' to use other very powerful packages for image processing.
+#' @description
+#' The function provides very basic plot functionality for image data of an
+#' [Luminescence::RLum.Data.Image-class] object. For more sophisticated
+#' plotting, it is recommended to use more powerful packages for image processing.
 #'
-#'
-#' **Details on the plot functions**
-#'
-#' Supported plot types:
+#' @section Supported plot types:
 #'
 #' **`plot.type = "plot.raster"`**
 #'
 #' Uses the standard plot function of R [graphics::image]. If wanted, the image
-#' is enhanced, using the argument `stretch`. Possible values are `hist`, `lin`, and
-#' `NULL`. The latter does nothing. The argument `useRaster = TRUE` is used by default, but
-#' can be set to `FALSE`.
+#' is enhanced using the argument `stretch` (possible values are `"hist"` and
+#' `"lin"`, or `NULL` to do nothing). The argument `useRaster = TRUE` is used
+#' by default, but can be set to `FALSE`.
 #'
 #' **`plot.type = "contour"`**
 #'
-#' This uses the function [graphics::contour]
+#' This uses the function [graphics::contour].
 #'
-#' @param object [Luminescence::RLum.Data.Image-class] (**required**): S4
-#' object of class [Luminescence::RLum.Data.Image-class]
+#' @param object [Luminescence::RLum.Data.Image-class] (**required**):
+#' S4 object of class [Luminescence::RLum.Data.Image-class].
 #'
-#' @param par.local [logical] (*with default*): use local graphical
-#' parameters for plotting, e.g. the plot is shown in one column and one row.
-#' If `par.local = FALSE` global parameters are inherited.
+#' @param frames [numeric] (*optional*):
+#' indices of frames to plot. If `NULL` (default) all frames are plotted.
 #'
-#' @param frames [numeric] (*optional*): sets the frames to be set, by default all
-#' frames are plotted. Can be sequence of numbers, as long as the frame number is valid.
+#' @param plot.type [character] (*with default*):
+#' one of `plot.raster` (default) or `contour`.
 #'
-#' @param plot.type [character] (*with default*): plot types.
-#' Supported types are `plot.raster`, `contour`
+#' @param par.local [logical] (*with default*):
+#' whether local graphical parameters should be used for plotting. If `TRUE`
+#' (default), the plot is shown in one column and one row; otherwise, global
+#' parameters set via `par()` are inherited.
 #'
 #' @param ... further arguments and graphical parameters that will be passed
 #' to the specific plot functions. Standard supported parameters are `xlim`,
 #' `ylim`, `zlim`, `xlab`, `ylab`, `main`, `mtext`, `legend` (`TRUE` or `FALSE`),
-#' `col`, `cex`, `axes` (`TRUE` or `FALSE`), `zlim_image` (adjust the z-scale
-#' over different images), `stretch`, `digits`, scientific (`TRUE` or `FALSE`).
+#' `col`, `cex`, `axes` (`TRUE` or `FALSE`), `zlim_image` (a vector of length
+#' 2 to set the range of the z-scale over different images), `stretch` (`"hist"`,
+#' `"lin"` or `NULL`), `digits`, scientific (`TRUE` or `FALSE`), `useRaster`
+#' (`TRUE` or `FALSE`).
 #'
-#' @return Returns a plot
+#' @return
+#' Produces a plot.
 #'
-#' @note The axes limitations (`xlim`, `zlim`, `zlim`) work directly on the object,
-#' so that regardless of the chosen limits the image parameters can be adjusted for
-#' best visibility. However, in particular for z-scale limitations this is not always
-#' wanted, please use `zlim_image` to maintain a particular value range over a
-#' series of images.
+#' @note
+#' The axes limits (`xlim`, `ylim`, `zlim`) work directly on the object, so
+#' that regardless of the chosen limits, the image parameters can be adjusted
+#' for best visibility. However, in particular for z-scale limits, this is not
+#' always desirable; use `zlim_image` to maintain a particular value range over
+#' a series of images.
 #'
-#' @section Function version: 0.2.2
+#' @section Function version: 0.3.1
 #'
 #' @author
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
@@ -58,26 +61,23 @@
 #' @keywords aplot
 #'
 #' @examples
-#'
-#' ##load data
+#' ## load example data
 #' data(ExampleData.RLum.Data.Image, envir = environment())
 #'
-#' ##plot data
-#' plot_RLum.Data.Image(ExampleData.RLum.Data.Image)
+#' ## plot data
+#' plot_RLum(ExampleData.RLum.Data.Image)
 #'
-#' @export
-plot_RLum.Data.Image <- function(
+setMethod("plot_RLum", "RLum.Data.Image", function(
   object,
   frames = NULL,
-  par.local = TRUE,
   plot.type = c("plot.raster", "contour"),
+  par.local = TRUE,
   ...
 ) {
   .set_function_name("plot_RLum.Data.Image")
   on.exit(.unset_function_name(), add = TRUE)
 
   ## Integrity checks -------------------------------------------------------
-  .validate_class(object, "RLum.Data.Image")
   plot.type <- .validate_args(plot.type, c("plot.raster", "contour"))
 
   ## extract object
@@ -145,6 +145,10 @@ plot_settings <- modifyList(x = list(
     digits = 1,
     scientific = TRUE
   ), val = list(...), keep.null = TRUE)
+  .validate_class(plot_settings$zlim_image, c("numeric", "integer"),
+                  length = 2, null.ok = TRUE, name = "'zlim_image'")
+  .validate_args(plot_settings$stretch, c("hist", "lin"), null.ok = TRUE,
+                 name = "'stretch'")
 
   ## set frames
   if(!is.null(frames)) {
@@ -237,4 +241,4 @@ plot_settings <- modifyList(x = list(
     ## add mtext
     mtext(side = 3, plot_settings$mtext)
   }
-}
+})

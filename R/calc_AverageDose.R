@@ -41,15 +41,6 @@
 #'
 #' Further supported arguments: `mtext` ([character]), `rug` (`TRUE/FALSE`).
 #'
-#' @section Function version: 0.1.7
-#'
-#' @author Claire Christophe, IRAMAT-CRP2A, Université de Nantes (France)\cr
-#' Anne Philippe, Université de Nantes, (France)\cr
-#' Guillaume Guérin, IRAMAT-CRP2A, Université Bordeaux Montaigne, (France)\cr
-#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
-#'
-#' @seealso [graphics::hist]
-#'
 #' @return
 #' The function produces numerical output and an optional plot. In addition,
 #' an [Luminescence::RLum.Results-class] object containing the following
@@ -85,23 +76,33 @@
 #' (2) A histogram panel comprising 3 histograms with the equivalent dose and the bootstrapped average
 #' dose and the sigma values.
 #'
+#' @note
+#' This function has beta status!
+#'
+#' @section Function version: 0.1.8
+#'
+#' @author
+#' Claire Christophe, IRAMAT-CRP2A, Université de Nantes (France)\cr
+#' Anne Philippe, Université de Nantes, (France)\cr
+#' Guillaume Guérin, IRAMAT-CRP2A, Université Bordeaux Montaigne, (France)\cr
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+#'
+#' @seealso [graphics::hist]
+#'
 #' @references
 #' Guérin, G., Christophe, C., Philippe, A., Murray, A.S., Thomsen, K.J., Tribolo, C., Urbanova, P.,
 #' Jain, M., Guibert, P., Mercier, N., Kreutzer, S., Lahaye, C., 2017. Absorbed dose, equivalent dose,
 #' measured dose rates, and implications for OSL age estimates: Introducing the Average Dose Model.
-#' Quaternary Geochronology 1-32. doi:10.1016/j.quageo.2017.04.002
+#' Quaternary Geochronology 1-32. \doi{10.1016/j.quageo.2017.04.002}
 #'
 #' **Further reading**\cr
 #'
 #' Efron, B., Tibshirani, R., 1986. Bootstrap Methods for Standard Errors, Confidence Intervals,
 #' and Other Measures of Statistical Accuracy. Statistical Science 1, 54-75.
 #'
-#' @note This function has beta status!
-#'
 #' @keywords datagen
 #'
 #' @examples
-#'
 #' ## load example data
 #' data(ExampleData.DeValues, envir = environment())
 #'
@@ -127,17 +128,7 @@ calc_AverageDose <- function(
   # Define internal functions ------------------------------------------------------------------
 
   # function which compute mle's for data (yu,su)
-  .mle <- function(yu , su, wu.start, sigma_d.start, delta.start){
-
-    ##set start parameters, otherwise the function will try to get them
-    ##from the parent environment, which is not wanted ...
-    delta.temp <- 0
-    sigma_d.temp <- 0
-
-    sigma_d <- sigma_d.start
-    delta <- delta.start
-    wu <- wu.start
-
+  .mle <- function(yu , su, wu, sigma_d, delta) {
     j <- 0
     iteration_limit <- 10000
 
@@ -151,24 +142,18 @@ calc_AverageDose <- function(
       wu <- 1/(sigma_d.temp^2 + su^2)
 
       ##break loop if convergence is reached ... if not update values
-      if(is.infinite(delta.temp) | is.infinite(sigma_d.temp)){
+      if (is.infinite(delta.temp) || is.infinite(sigma_d.temp)) {
         .throw_warning("Inf/NaN values produced by .mle(), NA returned")
         return(c(NA,NA))
 
-      }else if (
-        ##compare values ... if they are equal we have convergence
-        all(
-          c(round(c(delta, sigma_d), 4)) == c(round(c(delta.temp, sigma_d.temp), 4))
-        )
-      ) {
-        break()
-
-      } else{
-        ##update input values
-        delta <- delta.temp
-        sigma_d <- sigma_d.temp
-        j <- j + 1
+      } else if (max(abs(c(delta, sigma_d) - c(delta.temp, sigma_d.temp))) < 1e-5) {
+        break
       }
+
+      ## update input values
+      delta <- delta.temp
+      sigma_d <- sigma_d.temp
+      j <- j + 1
     }
 
     ##if no convergence was reached stop entire function; no stop as this may happen during the
@@ -178,7 +163,7 @@ calc_AverageDose <- function(
                      iteration_limit, " iterations, NA returned")
       return(c(NA,NA))
     }else{
-      return(c(round(c(delta, sigma_d),4)))
+      return(round(c(delta, sigma_d),4))
     }
   }
 
@@ -245,10 +230,11 @@ calc_AverageDose <- function(
     .throw_warning("'data' contains > 2 columns, ",
                    "only the first 2 columns were used")
   }
+  .validate_numeric_columns(data)
 
   ##exclude NA values
   if (anyNA(data)) {
-    data <- na.exclude(data)
+    data <- stats::na.exclude(data)
     .throw_warning("NA values in 'data' detected, rows with NA values removed")
   }
 
@@ -275,7 +261,6 @@ calc_AverageDose <- function(
 
   ##calculate  yu = log(CD) and su = se(logCD)
   yu <- log(dat$cd)
-
   su <- sqrt((dat$se / dat$cd) ^ 2 + sigma_m ^ 2)
 
   # calculate starting values and weights
@@ -287,6 +272,8 @@ calc_AverageDose <- function(
     sigma_d <- 0
 
   wu <- 1 / (sigma_d ^ 2 + su ^ 2)
+  if (any(wu == 0))
+    .throw_error("Not all weights are positive, check your data")
 
   delta <- mean(dat$cd)
   n <- length(yu)
@@ -303,7 +290,7 @@ calc_AverageDose <- function(
 
 
   # mle's computation
-  dhat <- .mle(yu, su, wu.start = wu, sigma_d.start = sigma_d, delta.start = delta)
+  dhat <- .mle(yu, su, wu = wu, sigma_d = sigma_d, delta = delta)
   delta <- dhat[1]
   sigma_d <- dhat[2]
   wu <- 1 / (sigma_d ^ 2 + su ^ 2)
@@ -322,23 +309,22 @@ calc_AverageDose <- function(
   }
 
   # standard errors obtained by bootstrap, we refer to Efron B. and Tibshirani R. (1986)
-  n <- length(yu)
 
   ##calculate dstar
   ##set matrix for I
-  I <- matrix(data = sample(x = 1:n, size = n * Nb_BE, replace = TRUE), ncol = Nb_BE)
+  I <- matrix(data = sample.int(n, size = n * Nb_BE, replace = TRUE), ncol = Nb_BE)
 
   ##iterate over the matrix and produce dstar
   ##(this looks a little bit complicated, but is far more efficient)
   dstar <- t(vapply(
     X = 1:Nb_BE,
     FUN = function(x) {
-      .mle(yu[I[, x]], su[I[, x]], sigma_d.start = sigma_d, delta.start = delta, wu.start = wu)
+      .mle(yu[I[, x]], su[I[, x]], wu = wu, sigma_d = sigma_d, delta = delta)
     },
     FUN.VALUE = numeric(2)))
 
   ##exclude NA values
-  dstar <- na.exclude(dstar)
+  dstar <- stats::na.exclude(dstar)
 
   ## calculate confidence intervals
   IC_delta <- .CredibleInterval(dstar[,1],0.95)

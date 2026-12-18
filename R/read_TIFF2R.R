@@ -20,16 +20,16 @@
 #' Returns an [Luminescence::RLum.Data.Image-class] object. Results are
 #' returned as a list when multiple files are processed or `file` is a list.
 #'
-#'@author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
-#'
 #' @section Function version: 0.2.1
+#'
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 #'
 #'@seealso [tiff::readTIFF], [Luminescence::RLum.Data.Image-class]
 #'
 #'@keywords IO
 #'
 #'@examples
-#'
 #'## use system file
 #'file <- system.file("extdata", "TIFFfile.tif", package = "Luminescence")
 #'
@@ -75,12 +75,8 @@ read_TIFF2R <- function(
 
   ## Import -----------------------------------------------------------------
 
-  if (verbose) {
-    cat("\n[read_TIFF2R()] Importing ...")
-    cat("\n path: ", dirname(file))
-    cat("\n file: ", .shorten_filename(basename(file)))
-    cat("\n")
-  }
+  ## start the import
+  .output_import_message(file, verbose)
 
   ## import
   temp <- tiff::readTIFF(file, all = TRUE, as.is = TRUE)

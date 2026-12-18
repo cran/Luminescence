@@ -60,12 +60,13 @@
 #' provided, the function returns a template [data.frame] that can be used as
 #' input.
 #'
-#' @section Function version: 0.1.1
+#' @section Function version: 0.1.2
 #'
-#'@author Svenja Riedesel, Aberystwyth University (United Kingdom) \cr
-#'Martin Autzen, DTU NUTECH Center for Nuclear Technologies (Denmark)
+#' @author
+#' Svenja Riedesel, Aberystwyth University (United Kingdom) \cr
+#' Martin Autzen, DTU NUTECH Center for Nuclear Technologies (Denmark)\cr
 #'
-#'@references
+#' @references
 #'Adamiec, G., Aitken, M.J., 1998. Dose-rate conversion factors: update. Ancient TL 16, 37-46.
 #'
 #'Cresswell., A.J., Carter, J., Sanderson, D.C.W., 2018. Dose rate conversion parameters:
@@ -82,10 +83,9 @@
 #'A re-evaluation of radiation dose-rate conversion factors. Mediterranean
 #'Archaeology and Archaeometry 13, 1-15.
 #'
-#'@keywords datagen
+#' @keywords datagen
 #'
-#'@examples
-#'
+#' @examples
 #'## create input template
 #'input <- convert_Concentration2DoseRate()
 #'
@@ -127,8 +127,7 @@ convert_Concentration2DoseRate <- function(
 
   ## deprecated argument
   if ("input" %in% ...names()) {
-    object <- list(...)$input
-    .deprecated(old = "input", new = "object", since = "1.2.0")
+    .deprecated(old = "input", new = "object", since = "1.2.0", throw.error = TRUE)
   }
 
   ## return a template if no input is given
@@ -161,10 +160,8 @@ convert_Concentration2DoseRate <- function(
     .throw_error("'object' should have only one row")
   if (anyNA(object))
     .throw_error("'object' should not contain NA values")
-  for (idx in 2:ncol(object)) {
-    .validate_class(object[, idx], c("numeric", "integer"),
-                    name = "Each element of 'object' other than the first")
-  }
+  .validate_numeric_columns(object[, -1, drop = FALSE],
+                            name = "All columns of 'object' other than the first")
   if (!"GrainSize" %in% colnames(object))
     .throw_error("'object' should contain a 'GrainSize' column")
 
@@ -222,15 +219,15 @@ convert_Concentration2DoseRate <- function(
 
   if (input[1, 1] == "FS") {
     ## feldspar
-    KFit <- approx(GSA$GrainSize, GSA$FS_K, xout = grain.size, method = "linear")
-    ThFit <- approx(GSA$GrainSize, GSA$FS_Th, xout = grain.size, method = "linear")
-    UFit <- approx(GSA$GrainSize, GSA$FS_U, xout = grain.size, method = "linear")
+    KFit <- stats::approx(GSA$GrainSize, GSA$FS_K, xout = grain.size, method = "linear")
+    ThFit <- stats::approx(GSA$GrainSize, GSA$FS_Th, xout = grain.size, method = "linear")
+    UFit <- stats::approx(GSA$GrainSize, GSA$FS_U, xout = grain.size, method = "linear")
 
   } else if (input[1, 1] == "Q")  {
     ## quartz
-    KFit <- approx(GSA$GrainSize, GSA$Q_K, xout = grain.size, method = "linear")
-    ThFit <- approx(GSA$GrainSize, GSA$Q_Th, xout = grain.size, method = "linear")
-    UFit <- approx(GSA$GrainSize, GSA$Q_U, xout = grain.size, method = "linear")
+    KFit <- stats::approx(GSA$GrainSize, GSA$Q_K, xout = grain.size, method = "linear")
+    ThFit <- stats::approx(GSA$GrainSize, GSA$Q_Th, xout = grain.size, method = "linear")
+    UFit <- stats::approx(GSA$GrainSize, GSA$Q_U, xout = grain.size, method = "linear")
   }
 
   InfDR[1, 1] <- InfDR[1, 1] * (1 - KFit$y)   # K

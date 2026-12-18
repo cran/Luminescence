@@ -35,7 +35,7 @@ results <- analyse_pIRIRSequence(
 
 test_that("check plot stuff", {
   ## check plot_RLum.Results
-  expect_silent(plot_RLum.Results(results))
+  expect_silent(plot_RLum(results))
 
   ## it should throw a warning about the plot size
   pdf.out <- tempfile(fileext = ".pdf")
@@ -122,18 +122,10 @@ test_that("check plot stuff", {
   expect_equal(res1, res2)
 
   ## deprecated arguments
-  suppressWarnings( # Argument 'plot' reset to 'FALSE'
-  expect_warning(analyse_pIRIRSequence(object,
+  expect_error(analyse_pIRIRSequence(object,
                                        signal.integral = 1:2,
                                        background.integral = 900:1000,
                                        verbose = FALSE),
-                 "were deprecated in v1.2.0, use 'signal_integral' and")
-  )
-  expect_warning(expect_error(analyse_pIRIRSequence(object,
-                                                    signal.integral = 1:2,
-                                                    background.integral = 90:100,
-                                                    integral_input = "measurement"),
-                              "'integral_input' is not supported with old argument names"),
                  "were deprecated in v1.2.0, use 'signal_integral' and")
 })
 
@@ -218,7 +210,7 @@ test_that("check class and length of output", {
     expect_s3_class(results$LnLxTnTx.table, "data.frame")
     expect_s3_class(results$rejection.criteria, "data.frame")
 
-   expect_equal(round(sum(results$data[1:2, 1:4]), 0), 7473)
+   expect_equal(round(sum(results$data[1:2, 1:4]), 0), 7489)
    expect_equal(round(sum(results$rejection.criteria$Value), 0), 4012)
 })
 
@@ -245,8 +237,8 @@ test_that("graphical snapshot tests", {
 
   set.seed(1)
   SW({
-    vdiffr::expect_doppelganger("default",
-                                analyse_pIRIRSequence(
+  vdiffr::expect_doppelganger("default",
+                              analyse_pIRIRSequence(
                                   object,
                                   signal_integral = 1:2,
                                   background_integral = 900:1000,
@@ -256,8 +248,8 @@ test_that("graphical snapshot tests", {
                                   plot = TRUE,
                                   plot_singlePanels = FALSE,
                                   verbose = FALSE))
-    vdiffr::expect_doppelganger("different limits",
-                                analyse_pIRIRSequence(
+  vdiffr::expect_doppelganger("different limits",
+                              analyse_pIRIRSequence(
                                     object,
                                     signal_integral = list(1:2, 2:3),
                                     background_integral = list(900:1000, 800:1000),
@@ -266,5 +258,27 @@ test_that("graphical snapshot tests", {
                                     plot = TRUE,
                                     plot_singlePanels = FALSE,
                                     verbose = FALSE))
+  vdiffr::expect_doppelganger("plot_onePage",
+                              analyse_pIRIRSequence(
+                                    object,
+                                    signal_integral = 1:2,
+                                    background_integral = 900:1000,
+                                    plot_singlePanels = FALSE,
+                                    plot_onePage = FALSE,
+                                    verbose = FALSE))
+  vdiffr::expect_doppelganger("rejection criteria",
+                              analyse_pIRIRSequence(
+                                    object,
+                                    signal_integral = 1:2,
+                                    background_integral = 900:1000,
+                                    fit.method = "SSE",
+                                    sequence.structure = c("TL", "pseudoIRSL1", "pseudoIRSL2"),
+                                    plot = TRUE,
+                                    plot_singlePanels = FALSE,
+                                    verbose = FALSE,
+                                    rejection.criteria = list(
+                                      recycling.ratio = NA,
+                                      recuperation.rate = NA,
+                                      palaeodose.error = NA)))
   })
 })

@@ -77,7 +77,6 @@
 #' @keywords IO
 #'
 #' @examples
-#'
 #' ## to run examples uncomment lines and run the code
 #'
 #' ##(1) Import data as RLum.Data.Spectrum object
@@ -120,6 +119,7 @@ read_SPE2R <- function(
   .validate_class(frame.range, c("integer", "numeric"), null.ok = TRUE)
   if (anyNA(frame.range) || any(frame.range <= 0))
     .throw_error("'frame.range' should contain positive values")
+  .validate_logical_scalar(verbose)
 
   if (!verbose)
     txtProgressBar <- FALSE
@@ -133,12 +133,8 @@ read_SPE2R <- function(
 
   con <- file(file, "rb")
 
-  if (verbose) {
-    cat("\n[read_SPE2R()] Importing ...")
-    cat("\n path: ", dirname(file))
-    cat("\n file: ", .shorten_filename(basename(file)))
-    cat("\n")
-  }
+  ## start the import
+  .output_import_message(file, verbose)
 
   # read header -------------------------------------------------------------
 
@@ -353,7 +349,7 @@ read_SPE2R <- function(
     object <- set_RLum(
       class = "RLum.Data.Spectrum",
       originator = "read_SPE2R",
-      recordType = "Spectrum (NA)",
+      recordType = "custom (NA)",
       curveType = "measured",
       data = data.spectrum.matrix,
       info = temp.info)
@@ -366,7 +362,7 @@ read_SPE2R <- function(
   }else if(output.object == "RLum.Data.Image"){
     object <- as(data.list, "RLum.Data.Image")
     object@originator <- "read_SPE2R"
-    object@recordType <- "Image (NA)"
+    object@recordType <- "custom (NA)"
     object@curveType <- "measured"
     object@info <- temp.info
   }

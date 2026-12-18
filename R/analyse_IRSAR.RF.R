@@ -4,7 +4,8 @@
 #' The function analyses IRSAR RF measurements on K-feldspar samples performed
 #' using the protocol according to Erfurt et al. (2003) and beyond.
 #'
-#' @details The function performs an IRSAR analysis described for K-feldspar samples by
+#' @details
+#' The function performs an IRSAR analysis described for K-feldspar samples by
 #' Erfurt et al. (2003) assuming a negligible sensitivity change of the RF
 #' signal.
 #'
@@ -42,8 +43,7 @@
 #'
 #' \deqn{D_{e} = \ln(-(\phi(D) - \phi_{0})/(-\lambda\phi)^{1/\beta}+1)/-\lambda}
 #'
-#' The fitting is done using the `port` algorithm of the [nls] function.
-#'
+#' The fitting is done using the `LM` algorithm of the [minpack.lm::nlsLM] function.
 #'
 #' **`method = "SLIDE"`**
 #'
@@ -59,10 +59,10 @@
 #'
 #' **`method = "VSLIDE"`**
 #'
-#' Same as `"SLIDE"` but searching also vertically for the best match (i.e. in xy-direction.)
-#' See Kreutzer et al. (2017) and Murari et al. (2021). By default, the vertical sliding
-#' range is set automatically, but can be set manually by changing the
-#' `vslide_range` parameter (see `method_control`).
+#' Same as `"SLIDE"` but also searching vertically for the best match (i.e.
+#' in both x and y directions), see Kreutzer et al. (2017) and Murari et al.
+#' (2021). By default, the vertical sliding range is set automatically, but
+#' can be set manually by changing the `vslide_range` parameter (see `method_control`).
 #'
 #' **`method_control`**
 #'
@@ -72,11 +72,10 @@
 #' `method_control = list(trace = TRUE)`. Supported parameters are:
 #'
 #' *For FIT*
-#' - `trace` ([logical], default: `FALSE`): as in [nls]; shows sum of squared
-#' residuals.
-#' - `maxiter` ([integer], default: 500): as in [nls].
-#' - `warnOnly` ([logical], default: `FALSE`): as in [nls].
-#' - `minFactor` ([numeric], default: `1 / 4096`): as in [nls].
+#' - `trace` ([logical], default: `FALSE`): as in [minpack.lm::nlsLM];
+#'  shows sum of squared residuals.
+#' - `maxiter` ([integer], default: 500): as in [minpack.lm::nlsLM].
+#' - `factor` ([numeric], default: `100`): as in [minpack.lm::nls.lm.control].
 #'
 #' *For SLIDE or VSLIDE*
 #' - `trace` ([logical], default: `FALSE`): as in [nls]; shows sum of squared
@@ -212,8 +211,8 @@
 #' set test parameters. Supported parameters are: `curves_ratio`,
 #' `residuals_slope` (only for `method = "SLIDE"` and `"VSLIDE"`),
 #' `curves_bounds`, `dynamic_ratio`, `lambda`, `beta` and `delta.phi`.
-#' All input: [numeric] values, `NA` and `NULL` (see Details for further
-#' information).
+#' All inputs accept [numeric] values, `NA` and `NULL` (see Details for further
+#' information). Unnamed list elements are silently ignored.
 #'
 #' @param n.MC [numeric] (*with default*):
 #' number of Monte Carlo runs for the estimation of the start parameter
@@ -334,13 +333,13 @@
 #' measurements (natural vs. regenerated signal), which is in contrast to the
 #' findings by Buylaert et al. (2012).
 #'
-#' @section Function version: 0.7.14
+#' @section Function version: 0.8.2
 #'
-#' @author Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+#' @author
+#' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 #'
 #' @seealso [Luminescence::RLum.Analysis-class], [Luminescence::RLum.Results-class], [Luminescence::get_RLum],
 #' [nls], [minpack.lm::nlsLM], [parallel::mclapply], [Luminescence::ExampleData.RF70Curves]
-#'
 #'
 #' @references
 #' Buylaert, J.P., Jain, M., Murray, A.S., Thomsen, K.J., Lapp, T.,
@@ -376,7 +375,7 @@
 #'
 #' Murari, M.K., Kreutzer, S., Fuchs, M., 2018. Further investigations on IR-RF:
 #' Dose recovery and correction. Radiation Measurements 120, 110–119.
-#' doi: 10.1016/j.radmeas.2018.04.017 \doi{10.1016/j.radmeas.2018.04.017}
+#' \doi{10.1016/j.radmeas.2018.04.017}
 #'
 #' Lapp, T., Jain, M., Thomsen, K.J., Murray, A.S., Buylaert, J.P., 2012. New
 #' luminescence measurement facilities in retrospective dosimetry. Radiation
@@ -413,7 +412,6 @@
 #' @keywords datagen
 #'
 #' @examples
-#'
 #' ##load data
 #' data(ExampleData.RLum.Analysis, envir = environment())
 #'
@@ -475,7 +473,11 @@ analyse_IRSAR.RF<- function(
     RF_nat.lim <- .listify(RF_nat.lim, rep.length)
     RF_reg.lim <- .listify(RF_reg.lim, rep.length)
     method <- .listify(method, rep.length)
-    test_parameters <- .listify(test_parameters, rep.length)
+    if (is.list(test_parameters) && !is.null(names(test_parameters))) {
+      test_parameters <- rep(list(test_parameters), rep.length)
+    } else {
+      test_parameters <- .listify(.rm_unnamed_elements(test_parameters), rep.length)
+    }
     n.MC <- .listify(n.MC, rep.length)
 
     ##main
@@ -539,6 +541,7 @@ analyse_IRSAR.RF<- function(
   .validate_class(RF_reg.lim, c("numeric", "integer"), null.ok = TRUE, length = 1:2)
   method <- .validate_args(toupper(method), c("FIT", "SLIDE", "VSLIDE", "NONE"))
   .validate_class(method_control, "list", null.ok = TRUE)
+  .validate_class(test_parameters, "list", null.ok = TRUE)
   .validate_positive_scalar(n.MC, int = TRUE, null.ok = TRUE)
 
   is.slide.method <- method %in% c("SLIDE", "VSLIDE")
@@ -588,7 +591,7 @@ analyse_IRSAR.RF<- function(
 
   ##set structure values
   temp.sequence_structure$protocol.step <-
-    rep(sequence_structure, length_RLum(object))[1:length_RLum(object)]
+    rep(sequence_structure, length(object))[1:length(object)]
 
   ## check that we both natural and regenerated are still there
   nat.idx <- which(temp.sequence_structure$protocol.step == "NATURAL")
@@ -622,7 +625,7 @@ analyse_IRSAR.RF<- function(
       .throw_warning("'", name, "' out of bounds, reset to c(",
                      .format_range(lim, sep = ", "), ")")
     }
-    lim
+    sort(lim)
   }
 
   ## 02 - check boundaries
@@ -650,6 +653,10 @@ analyse_IRSAR.RF<- function(
                  "the range of natural channels")
   }
 
+  ## channel index ranges
+  RF_nat.range <- seq.int(RF_nat.lim[1], RF_nat.lim[2])
+  RF_reg.range <- seq.int(RF_reg.lim[1], RF_reg.lim[2])
+
   # Method Control Settings -------------------------------------------------
   ##=========================================================================
   ## SET METHOD CONTROL PARAMETER - FOR BOTH METHODS
@@ -660,8 +667,7 @@ analyse_IRSAR.RF<- function(
     trace = FALSE,
     trace_vslide = FALSE,
     maxiter = 500,
-    warnOnly = FALSE,
-    minFactor = 1 / 4096,
+    factor = 100,
     correct_onset = TRUE,
     show_density = TRUE,
     show_fit = FALSE,
@@ -672,7 +678,6 @@ analyse_IRSAR.RF<- function(
 
   ##modify list if necessary
   if (!is.null(method_control)) {
-
     ##check whether this arguments are supported at all
     unsupported.idx <- which(!names(method_control) %in%
                              names(method_control.settings))
@@ -684,18 +689,15 @@ analyse_IRSAR.RF<- function(
 
     ## check for odd user input
     temp.vslide_range <- method_control$vslide_range
-    if (length(temp.vslide_range) > 0) {
-      .validate_class(temp.vslide_range, c("character", "integer", "numeric"),
-                      name = "'vslide_range' in 'method_control'")
+    .validate_class(temp.vslide_range, c("character", "integer", "numeric"),
+                    null.ok = TRUE, length = 1:2,
+                    name = "'vslide_range' in 'method_control'")
+    if (anyNA(temp.vslide_range)) {
+      .throw_error("'vslide_range' in 'method_control' cannot contain NA values")
     }
     if (is.character(temp.vslide_range) && temp.vslide_range[1] != "auto") {
       .throw_error("'vslide_range' in 'method_control' should be either ",
                    "'auto' or a 2-element numeric vector")
-    }
-    if (length(temp.vslide_range) > 2) {
-      method_control$vslide_range <- method_control$vslide_range[1:2]
-      .throw_warning("'vslide_range' in 'method_control' has more ",
-                     "than 2 elements, only the first two were used")
     }
 
     temp.num_slide_windows <- method_control$num_slide_windows
@@ -729,7 +731,9 @@ analyse_IRSAR.RF<- function(
   ## SET PLOT PARAMETERS
   ##=========================================================================
   ##get channel resolution (should be equal for all curves, but if not the mean is taken)
-  resolution.RF <- round(mean((temp.sequence_structure$x.max/temp.sequence_structure$n.channels)),digits=1)
+  resolution.RF <- round(
+    mean(temp.sequence_structure$x.max / temp.sequence_structure$n.channels),
+    digits = 1)
 
   ## get internal colour definition
   col <- get("col", pos = .LuminescenceEnv)
@@ -760,7 +764,6 @@ analyse_IRSAR.RF<- function(
   ##=============================================================================#
   ## ANALYSIS
   ##=============================================================================#
-
   ##grep first regenerated curve
   RF_reg <- as.data.frame(rbindlist(lapply(object@records[reg.idx],
                                            function(x) as.data.frame(x@data))))
@@ -769,8 +772,8 @@ analyse_IRSAR.RF<- function(
       RF_reg[,1] <- RF_reg[,1] - RF_reg[1,1]
     }
 
-  RF_reg.x <- RF_reg[RF_reg.lim[1]:RF_reg.lim[2],1]
-  RF_reg.y <- RF_reg[RF_reg.lim[1]:RF_reg.lim[2],2]
+  RF_reg.x <- RF_reg[RF_reg.range, 1]
+  RF_reg.y <- RF_reg[RF_reg.range, 2]
 
   ##grep values from natural signal
   RF_nat <- as.data.frame(rbindlist(lapply(object@records[nat.idx],
@@ -782,7 +785,7 @@ analyse_IRSAR.RF<- function(
   }
 
   ##limit values to fit range (at least to the minimum)
-  RF_nat.limited<- RF_nat[min(RF_nat.lim):max(RF_nat.lim),]
+  RF_nat.limited <- RF_nat[RF_nat.range, ]
 
   ##calculate some useful parameters
   RF_nat.mean <- mean(RF_nat.limited[,2])
@@ -818,10 +821,9 @@ analyse_IRSAR.RF<- function(
     ## + phi.0 >> initial IR-RF flux
     ## + delta.phi >> dose dependent change of the IR-RF flux
     ## + lambda >> exponential parameter
-    ## + beta >> dispersive factor
+    ## + beta >> dispersion factor
 
     # set start parameter estimation ------------------------------------------
-
     fit.parameters.start <- c(
       phi.0 = max(RF_reg.y),
       delta.phi = 1.5 * (max(RF_reg.y) - min(RF_reg.y)),
@@ -830,67 +832,55 @@ analyse_IRSAR.RF<- function(
     )
 
   if(method == "FIT"){
-
     # start nls fitting -------------------------------------------------------
-
-    ##Monte Carlo approach for fitting
-    fit.MC.results <- data.frame()
-
     ## start parameters
     n.MC <- n.MC %||% 0
     lambda.MC <- seq(0.0001, 0.001, length = n.MC)
     start.MC <- fit.parameters.start
 
     ##start fitting loop for MC runs
-    for (i in seq_len(n.MC)) {
+    fit.MC.results <- lapply(seq_len(n.MC), \(i) {
       start.MC["lambda"] <- lambda.MC[i]
-      fit.MC <- try(stats::nls(
-        fit.function,
+      fit.MC <- try(minpack.lm::nlsLM(
+        formula = fit.function,
         trace = FALSE,
         data = list(x = RF_reg.x, y = RF_reg.y),
-        algorithm = "port",
-        stats::nls.control(
-          maxiter = 100,
-          warnOnly = FALSE,
-          minFactor = 1 / 1024
-        ),
+        control = minpack.lm::nls.lm.control(
+          maxiter = 100),
         start = start.MC,
         lower = lower,
         upper = upper),
-      silent = TRUE
-      )
+      silent = TRUE)
 
-      if (!inherits(fit.MC, "try-error")) {
-        fit.MC.coefs <- coef(fit.MC)
-        for (val in c("phi.0", "delta.phi", "lambda", "beta"))
-          fit.MC.results[i, val] <- fit.MC.coefs[val]
-      }
-    }
+      if (!inherits(fit.MC, "try-error"))
+        return(coef(fit.MC))
 
-    ##FINAL fitting after successful MC
-    fit.MC.results <- stats::na.omit(fit.MC.results)
+      NULL
+    })
+
+    ## combine results, a little bit traditionally
+    fit.MC.results <- .rm_NULL_elements(fit.MC.results)
+    fit.MC.results <- do.call(rbind, fit.MC.results)
+
     if (length(fit.MC.results) != 0) {
-
       ##choose median as final fit version
-      fit.MC.results <- sapply(fit.MC.results, median)
+      fit.MC.results <- apply(fit.MC.results, MARGIN = 2, FUN = median)
 
       ##try final fitting
-      fit <- try(stats::nls(
-        fit.function,
-        trace = method_control.settings$trace,
+      fit <- try(minpack.lm::nlsLM(
+        formula = fit.function,
         data = data.frame(x = RF_reg.x, y = RF_reg.y),
-        algorithm = "port",
-        stats::nls.control(
+        trace = method_control.settings$trace,
+        control = minpack.lm::nls.lm.control(
           maxiter = method_control.settings$maxiter,
-          warnOnly = method_control.settings$warnOnly,
-          minFactor = method_control.settings$minFactor
+          factor = method_control.settings$factor
         ),
         start = fit.MC.results,
         lower = lower,
         upper = upper),
-      silent = FALSE
+      silent = TRUE
       )
-    }else{
+    } else {
       fit <- NA
       class(fit) <- "try-error"
     }
@@ -899,13 +889,14 @@ analyse_IRSAR.RF<- function(
     # and with that the final De
     fit.parameters.results <- NA
     if (!inherits(fit,"try-error")) {
-      fit.parameters.results <- coef(fit)
+      fit.parameters.results <- stats::coef(fit)
       residuals <- stats::residuals(fit)
     }
 
-    ##calculate De value
+    ##calculate De value and its upper and lower boundaries
     if (!is.na(fit.parameters.results[1])) {
       RF_nat.vals <- c(RF_nat.mean, RF_nat.error.lower, RF_nat.error.upper)
+
       De.vals <- suppressWarnings(round(log(
           -((RF_nat.vals - fit.parameters.results["phi.0"]) /
             -fit.parameters.results["delta.phi"]
@@ -916,9 +907,10 @@ analyse_IRSAR.RF<- function(
       De.lower <- De.vals[2]
       De.upper <- De.vals[3]
 
-      ##This could be solved with a MC simulation, but for this the code has to be adjusted
+      ##This could be solved with a MC simulation, but for this the code has
+      ##to be adjusted
       ##The question is: Where the parameters are coming from?
-      ##TODO
+      ##TODO ... only relevant if this is further used
       De.error <- NA
     }
   }
@@ -971,7 +963,7 @@ analyse_IRSAR.RF<- function(
       ##and it might get trapped in a local minimum
       ##therefore we run the algorithm by expanding the sliding vector
       algorithm_error <- NA
-      if(!is.null(vslide_range) && any(vslide_range != 0)){
+      if (any(vslide_range != 0)) {
 
         ##construct list of vector ranges we want to check for, this should avoid that we
         ##got trapped in a local minimum
@@ -1033,7 +1025,7 @@ analyse_IRSAR.RF<- function(
 
       #(2) get minimum value (index and time value)
       index_min <- which.min(temp.sum.residuals$sliding_vector)
-      t_n.id <- if (length(index_min) == 0) 1 else index_min
+      t_n.id <- if (length(index_min) == 0) 1 else index_min # nocov
 
       I_n <- vslide_range[temp.sum.residuals$vslide_index] %||% 0
       temp.sliding.step <- RF_reg.limited[t_n.id] - t_min
@@ -1088,7 +1080,7 @@ analyse_IRSAR.RF<- function(
             t_n.id = t_n.id,
             I_n = I_n,
             algorithm_error = algorithm_error,
-            vslide_range = if(is.null(vslide_range)){NA}else{range(vslide_range)},
+            vslide_range = range(vslide_range),
             num_slide_windows = num_slide_windows,
             squared_residuals = temp.sum.residuals$sliding_vector
           )
@@ -1221,9 +1213,7 @@ analyse_IRSAR.RF<- function(
   ##(1) check if RF_nat > RF_reg, considering the fit range
   ##TP$curves_ratio
     if ("curves_ratio" %in% names(TP)) {
-      TP$curves_ratio$VALUE <-
-        sum(RF_nat.limited[,2]) / sum(RF_reg[RF_nat.lim[1]:RF_nat.lim[2], 2])
-
+      TP$curves_ratio$VALUE <- sum(RF_nat.limited[, 2]) / sum(RF_reg[RF_nat.range, 2])
       .check_threshold("curves_ratio")
     }
 
@@ -1246,7 +1236,7 @@ analyse_IRSAR.RF<- function(
       ##in terms of intensity, otherwise the ratio cannot be correct
 
       ##the boundary check is necessary to avoid errors
-      len.RF_nat.lim <- length(RF_nat.lim[1]:RF_nat.lim[2])
+      len.RF_nat.lim <- length(RF_nat.range)
       if (IR_RF_reg.corresponding_id + len.RF_nat.lim > length(RF_reg[, 2])) {
         TP$intersection_ratio$VALUE <- Inf
 
@@ -1281,12 +1271,13 @@ analyse_IRSAR.RF<- function(
   ##(4) decay parameter
   ##TP$lambda
   if (all(c("lambda", "beta", "delta.phi") %in% names(TP))) {
-
     fit.lambda <- try(minpack.lm::nlsLM(
         fit.function,
         data = data.frame(x = RF_reg.x, y = RF_reg.y),
         algorithm = "LM",
         start = fit.parameters.start,
+        control = minpack.lm::nls.lm.control(
+          maxiter = 100),
         lower = lower,
         upper = upper),
     silent = TRUE
@@ -1313,7 +1304,7 @@ analyse_IRSAR.RF<- function(
   if (!is.null(TP$curves_bounds)) {
     if (is.slide.method) {
       ## add one channel on the top to make sure that it works
-      TP$curves_bounds$VALUE <- max(RF_nat.slid[RF_nat.lim,1]) + (RF_nat[2,1] - RF_nat[1,1])
+      TP$curves_bounds$VALUE <- max(RF_nat.slid[RF_nat.range, 1]) + (RF_nat[2, 1] - RF_nat[1, 1])
        .check_threshold("curves_bounds", ">=", floor(max(RF_reg.x)))
     } else {
       TP$curves_bounds$VALUE <- De.upper
@@ -1379,6 +1370,17 @@ analyse_IRSAR.RF<- function(
       abline(v = RF_reg[max(RF_reg.lim), 1], lty = 2)
     }
 
+    .draw_nat_points <- function(col.unselected = col[19]) {
+      points(RF_nat,
+             cex = plot.settings$pt.cex,
+             pch = 20,
+             col = col.unselected)
+      points(RF_nat.limited,
+             cex = plot.settings$pt.cex,
+             pch = 20,
+             col = plot.settings$col_nat)
+    }
+
     mtext.txt <- extraArgs$mtext %||% substitute(D[e] == De,
                                                  list(De = sprintf("%g [%g ; %g]",
                                                                    De, De.lower, De.upper)))
@@ -1424,7 +1426,7 @@ analyse_IRSAR.RF<- function(
          labels = format(labels, scientific = plot.settings$yaxis_scientific))
 
     ##(1) plot points that have been not selected
-    points(RF_reg[-(min(RF_reg.lim):max(RF_reg.lim)), 1:2],
+    points(RF_reg[-RF_reg.range, 1:2],
            cex = plot.settings$pt.cex,
            pch = 3,
            col = col[19])
@@ -1438,14 +1440,7 @@ analyse_IRSAR.RF<- function(
     ##show natural points if no analysis was done
     if (method == "NONE") {
       ##add points
-      points(RF_nat,
-             cex = plot.settings$pt.cex,
-             pch = 20,
-             col = "grey")
-      points(RF_nat.limited,
-             cex = plot.settings$pt.cex,
-             pch = 20,
-             col = plot.settings$col_nat)
+      .draw_nat_points(col.unselected = "grey")
 
       ## subtitle
       if ("mtext" %in% names(extraArgs)) {
@@ -1459,15 +1454,11 @@ analyse_IRSAR.RF<- function(
     ##as useful before further analysis will be applied
     if (method_control.settings$show_fit) {
       if (!inherits(fit.lambda, "try-error")) {
-        fit.lambda_coef <- coef(fit.lambda)
-        curve(fit.lambda_coef[[1]]-
-                (fit.lambda_coef[[2]]*
-                   ((1-exp(-fit.lambda_coef[[3]]*x))^fit.lambda_coef[[4]])),
-              add=TRUE,
-              lty = 2,
-              col="red")
-
-        rm(fit.lambda_coef)
+        .draw_fit_curve(coef(fit.lambda),
+                        from = min(RF_reg[, 1]),
+                        to = max(RF_reg[, 1]),
+                        col = "red",
+                        lty = 2)
       }else{
         .throw_warning("No fit possible, no fit shown.")
       }
@@ -1496,14 +1487,7 @@ analyse_IRSAR.RF<- function(
                       col = "grey")
 
       ##add points
-      points(RF_nat,
-             cex = plot.settings$pt.cex,
-             pch = 20,
-             col = col[19])
-      points(RF_nat.limited,
-             cex = plot.settings$pt.cex,
-             pch = 20,
-             col = plot.settings$col_nat)
+      .draw_nat_points()
 
       .draw_legend()
       .draw_fit_range()
@@ -1522,13 +1506,7 @@ analyse_IRSAR.RF<- function(
       }
 
       ##Insert fit and result
-      if (!is.na(De) && max(De, De.upper, na.rm = TRUE) > max(RF_reg.x)) {
-        .draw_De_mtext(col = "red")
-        De.status <- "VALUE OUT OF BOUNDS"
-      } else{
-        .draw_De_mtext()
-        De.status <- "OK"
-      }
+      .draw_De_mtext(col = if (De.status == "FAILED") "red" else NA)
     }
 
     ## ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1541,7 +1519,7 @@ analyse_IRSAR.RF<- function(
         if (!anyNA(De.MC) && length(unique(De.MC)) >= 15) {
 
           ##calculate density De.MC
-          density.De.MC <- density(De.MC)
+          density.De.MC <- stats::density(De.MC)
 
           ##calculate transformation function
           x.1 <- max(density.De.MC$y)
@@ -1570,13 +1548,14 @@ analyse_IRSAR.RF<- function(
 
       ##(1) plot unused points in grey ... unused points are points outside of the set limit
       points(
-        matrix(RF_nat.slid[-(min(RF_nat.lim):max(RF_nat.lim)),1:2], ncol = 2),
+        matrix(RF_nat.slid[-RF_nat.range, 1:2], ncol = 2),
         cex = plot.settings$pt.cex,
         pch = 21, col = col[19]
       )
 
       ##(2) add used points
-      points(RF_nat.slid[min(RF_nat.lim):max(RF_nat.lim), ], pch = 19,
+      points(RF_nat.slid[RF_nat.range, ],
+             pch = 19,
              cex = plot.settings$pt.cex,
              col = plot.settings$col_nat)
 
@@ -1660,9 +1639,8 @@ analyse_IRSAR.RF<- function(
                  cex = plot.settings$pt.cex,
                  pch = 20, col = "grey")
         } else {
-          temp.points.diff <- max(length(min(RF_nat.lim):max(RF_nat.lim)) -
-                                  length(residuals), 0)
-          points(RF_nat.slid[c(min(RF_nat.lim):(max(RF_nat.lim) - temp.points.diff)), 1],
+          points.diff <- max(length(RF_nat.range) - length(residuals), 0)
+          points(RF_nat.slid[RF_nat.range[seq_len(length(RF_nat.range) - points.diff)], 1],
                  residuals,
                  cex = plot.settings$pt.cex,
                  pch = 20, col = rgb(0, 0, 0, 0.4))

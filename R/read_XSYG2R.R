@@ -1,6 +1,7 @@
 #' @title Import XSYG files into R
 #'
-#' @description Imports XSYG-files produced by a Freiberg Instruments lexsyg reader into R.
+#' @description
+#' Imports XSYG-files produced by a Freiberg Instruments lexsyg reader into R.
 #'
 #' @details
 #' **How does the import function work?**
@@ -42,7 +43,7 @@
 #'
 #' 1. HE: Heating element
 #' 2. PMT: Photomultiplier tube
-#' 3. Interpolation is done using the function [approx]
+#' 3. Interpolation is done using the function [stats::approx]
 #'
 #' CASE (1): `nrow(matrix(PMT))` > `nrow(matrix(HE))`
 #'
@@ -89,12 +90,11 @@
 #'
 #' **Advanced file import**
 #'
-#' To allow for a more efficient usage of the function, instead of single path
-#' to a file just a directory can be passed as input. In this particular case
-#' the function tries to extract all XSYG-files found in the directory and import
-#' them all. Using this option internally the function constructs as list of
-#' the XSYG-files found in the directory. Please note no recursive detection
-#' is supported as this may lead to endless loops.
+#' To allow for a more efficient usage of the function, instead of a single
+#' path to a file, just a directory can be passed as input. Using this option,
+#' the function internally constructs a list of the XSYG files found in the
+#' directory (and recursively in the directories below it) and tries to import
+#' them all.
 #'
 #' @param file [character] or [list] (**required**):
 #' name of one or multiple XSYG files (URLs are supported); it can be the path
@@ -107,20 +107,23 @@
 #' count TL curve. Select `FALSE` to import the raw data delivered by the
 #' lexsyg. Works for TL curves and spectra.
 #'
-#' @param n_records [numeric] (*with default*):
-#' number of records to be imported; by default the function attempts to import
-#' all records.
+#' @param n_sequences [numeric] (*with default*):
+#' number of sequences to be imported; by default the function attempts to
+#' import all sequences.
 #'
 #' @param fastForward [logical] (*with default*):
-#' if `TRUE` for a more efficient data processing only a list of
-#' [Luminescence::RLum.Analysis-class] objects is returned.
+#' whether a list of [Luminescence::RLum.Analysis-class] objects is returned
+#' for a more efficient data processing (`TRUE` by default). It is ignored if
+#' `import = FALSE`.
 #'
 #' @param import [logical] (*with default*):
-#' if set to `FALSE`, only the XSYG file structure is shown.
+#' whether to read and import the file content (`TRUE` by default). If set to
+#' `FALSE`, only the XSYG file structure is returned.
 #'
 #' @param pattern [character] (*with default*):
 #' regular expression pattern passed to [list.files] to construct a list of
-#' files to read (used only when a path is provided).
+#' files to read. This is used only when `file` is a path, otherwise it's
+#' ignored.
 #'
 #' @param auto_linearity_correction [logical] (*with default*): enable/disable
 #' automatic count linearity correction. Because the information on the detectors
@@ -134,18 +137,16 @@
 #' enable/disable the progress bar during import. Ignored if `verbose = FALSE`.
 #'
 #' @return
-#' **Using the option `import = FALSE`**
-#'
-#' A list consisting of two elements is shown:
-#' - [data.frame] with information on file.
-#' - [data.frame] with information on the sequences stored in the XSYG file.
-#'
-#' **Using the option `import = TRUE` (default)**
-#'
-#' A list is provided, the list elements
-#' contain: \item{Sequence.Header}{[data.frame] with information on the
-#' sequence.} \item{Sequence.Object}{[Luminescence::RLum.Analysis-class]
+#' By default, a list of [Luminescence::RLum.Analysis-class] objects is
+#' returned (one per sequence). However, if `fastForward = FALSE`, each element
+#' is itself a list containing:
+#' \item{Sequence.Header}{[data.frame] with information on the
+#' sequence.}
+#' \item{Sequence.Object}{[Luminescence::RLum.Analysis-class]
 #' containing the curves.}
+#'
+#' When option `import = FALSE` is used, the function returns a data frame
+#' containing information on the file and the sequences stored (one per row).
 #'
 #' @note
 #' This function is a beta version as the XSYG file format is not yet
@@ -153,16 +154,16 @@
 #' be done using the functions provided with the package `'XML'`.
 #'
 #' **So far, no image data import is provided!** \cr
-#' Corresponding values in the XSXG file are skipped.
+#' Corresponding values in the XSYG file are skipped.
 #'
-#' @section Function version: 0.8.3
+#' @section Function version: 0.8.5
 #'
 #' @author
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 #' Marco Colombo, Institute of Geography, Heidelberg University (Germany)
 #'
-#' @seealso `'XML'`, [Luminescence::RLum.Analysis-class], [Luminescence::RLum.Data.Curve-class],
-#' [approx], [Luminescence::correct_PMTLinearity]
+#' @seealso [Luminescence::RLum.Analysis-class], [Luminescence::RLum.Data.Curve-class],
+#' [Luminescence::correct_PMTLinearity], [stats::approx]
 #'
 #' @references
 #' Grehl, S., Kreutzer, S., Hoehne, M., 2013. Documentation of the
@@ -175,21 +176,11 @@
 #' @keywords IO
 #'
 #' @examples
-#'
-#' ##(1) import XSYG file to R (uncomment for usage)
-#'
-#' #FILE <- file.choose()
-#' #temp <- read_XSYG2R(FILE)
-#'
-#' ##(2) additional examples for pure XML import using the package XML
-#' ##    (uncomment for usage)
-#'
-#'   ##import entire XML file
-#'   #FILE <- file.choose()
-#'   #temp <- XML::xmlRoot(XML::xmlTreeParse(FILE))
-#'
-#'   ##search for specific subnodes with curves containing 'OSL'
-#'   #getNodeSet(temp, "//Sample/Sequence/Record[@@recordType = 'OSL']/Curve")
+#' ## (1) import XSYG file to R
+#' \dontrun{
+#' FILE <- file.choose()
+#' temp <- read_XSYG2R(FILE)
+#' }
 #'
 #' ##(2) How to extract single curves ... after import
 #' data(ExampleData.XSYG, envir = environment())
@@ -204,8 +195,8 @@
 read_XSYG2R <- function(
   file,
   recalculate.TL.curves = TRUE,
-  n_records = NULL,
-  fastForward = FALSE,
+  n_sequences = NULL,
+  fastForward = TRUE,
   import = TRUE,
   pattern = "\\.xsyg",
   auto_linearity_correction = FALSE,
@@ -223,12 +214,11 @@ read_XSYG2R <- function(
   ##  - xlum should be general, xsyg should take care about subsequent details
 
   .validate_logical_scalar(verbose)
-  .validate_class(pattern, "character")
   file <- .validate_file(file, pattern = pattern, recursive = TRUE,
                          throw.error = FALSE, verbose = verbose)
   if (length(file) == 0)
     return(NULL)
-  .validate_positive_scalar(n_records, int = TRUE, null.ok = TRUE)
+  .validate_positive_scalar(n_sequences, int = TRUE, null.ok = TRUE)
   .validate_logical_scalar(fastForward)
   .validate_logical_scalar(import)
 
@@ -244,17 +234,18 @@ read_XSYG2R <- function(
         recalculate.TL.curves = recalculate.TL.curves,
         fastForward = fastForward,
         import = import,
+        pattern = pattern,
+        auto_linearity_correction = auto_linearity_correction,
         verbose = verbose,
         txtProgressBar = txtProgressBar
       )
     })
 
+    if (!import)
+      return(as.data.frame(data.table::rbindlist(temp.return, fill = TRUE)))
     if (!fastForward)
       return(temp.return)
-    if (import)
-      return(unlist(temp.return, recursive = FALSE))
-
-    return(as.data.frame(data.table::rbindlist(temp.return)))
+    return(unlist(temp.return, recursive = FALSE))
   }
 
   ## Integrity checks -------------------------------------------------------
@@ -265,7 +256,7 @@ read_XSYG2R <- function(
   if (!verbose)
     txtProgressBar <- FALSE
 
-  # (0) config --------------------------------------------------------------
+  # (1) config --------------------------------------------------------------
   #version.supported <- c("1.0")
 
   #additional functions
@@ -276,7 +267,8 @@ read_XSYG2R <- function(
     wavelength <- XML::xmlAttrs(curve.node)["wavelengthTable"]
 
     ##string split (scan is considerably faster by a factor of 2)
-    wavelength <- na.exclude(scan(text = wavelength, what = numeric(), sep = ";", quiet = TRUE))
+    wavelength <- stats::na.exclude(scan(text = wavelength, what = numeric(),
+                                         sep = ";", quiet = TRUE))
 
     ##2nd grep time values
     raw_curve_node <- XML::xmlValue(curve.node)
@@ -314,7 +306,11 @@ read_XSYG2R <- function(
     return(spectrum.matrix)
   }
 
-  # (1) Integrity checks ----------------------------------------------------
+  ## helper to extract the curve values stored in a node
+  .get_curve_data <- function(node) {
+    src_get_XSYG_curve_values(XML::xmlValue(node))
+  }
+
   ##set HUGE for larger nodes
   HUGE <- 524288
 
@@ -326,40 +322,26 @@ read_XSYG2R <- function(
   ##show error
   if(inherits(temp, "try-error")){
     if(verbose)
-      .throw_message("XML file not readable, nothing imported, NULL returned")
+      .throw_message("XML file cannot be parsed (",
+                     trimws(as.character(conditionCall(attr(temp, "condition"))[[2]])),
+                     "), NULL returned")
     return(NULL)
   }
 
   # (2) Further file processing ---------------------------------------------
   ##==========================================================================##
-  ##SHOW STRUCTURE
-  if(!import){
-    ##sample information
-    temp.sample <- as.data.frame(XML::xmlAttrs(temp), stringsAsFactors = FALSE)
+  ## only show the file structure
+  if (!import) {
+    ## sample information
+    info.sample <- as.data.frame(t(XML::xmlAttrs(temp)))
+    colnames(info.sample) <- paste0("sample::", colnames(info.sample))
 
-    ##grep sequences files
+    ## sequence information
+    info.sequence <- as.data.frame(t(XML::xpathSApply(temp, "//Sequence",
+                                                      XML::xmlAttrs)))
 
-    ##set data.frame
-    names.sequence.header <- names(XML::xmlAttrs(temp[[1]]))
-    temp.sequence.header <- data.frame(t(1:length(names.sequence.header)),
-                                       stringsAsFactors = FALSE)
-    colnames(temp.sequence.header) <- names.sequence.header
-
-    ##fill information in data.frame
-    for(i in 1:XML::xmlSize(temp)){
-      temp.sequence.header[i,] <- t(XML::xmlAttrs(temp[[i]]))
-    }
-
-      ##additional option for fastForward == TRUE
-      if(fastForward){
-        ##change column header
-        temp.sample <- t(temp.sample)
-        colnames(temp.sample) <- paste0("sample::", colnames(temp.sample))
-        output <- cbind(temp.sequence.header, temp.sample)
-
-      }else{
-        output <-  list(Sample = temp.sample, Sequences = temp.sequence.header)
-      }
+    ## combine sample and sequence information
+    output <- cbind(info.sequence, info.sample)
 
     return(output)
   }
@@ -367,23 +349,21 @@ read_XSYG2R <- function(
   ## ========================================================================
   ## IMPORT XSYG FILE
 
-  if (verbose) {
-      cat("\n[read_XSYG2R()] Importing ...")
-      cat("\n path: ", dirname(file))
-      cat("\n file: ", .shorten_filename(basename(file)))
-      cat("\n")
-    }
+  ## start the import
+  .output_import_message(file, verbose)
 
-  ## set n_records
-  n_records <- min(XML::xmlSize(temp), n_records)
+  ## set n_sequences
+  n_sequences <- min(XML::xmlSize(temp), n_sequences)
+  if (n_sequences == 0)
+    return(list())
 
   ## initialize the progress bar
   if (txtProgressBar) {
-    pb <- txtProgressBar(min = 0, max = n_records, char = "=", style = 3)
+    pb <- txtProgressBar(min = 0, max = n_sequences, char = "=", style = 3)
   }
 
   ## loop over the entire sequence up to the number of records to be read
-  output <- lapply(1:n_records, function(x) {
+  output <- lapply(seq_len(n_sequences), function(x) {
     sequence <- temp[[x]]
     sequence.header <- as.data.frame(XML::xmlAttrs(sequence),
                                      stringsAsFactors = FALSE)
@@ -392,6 +372,9 @@ read_XSYG2R <- function(
     if (length(sequence.header) > 0)
         colnames(sequence.header) <- ""
 
+    header.position <- as.integer(as.character(sequence.header["position", ]))
+    header.name <- as.character(sequence.header["name", ])
+
     ###----------------------------------------------------------------------
     ##LOOP
     ##read records >> records are combined to one RLum.Analysis object
@@ -399,11 +382,12 @@ read_XSYG2R <- function(
       ## sequence becomes the record
       record <- sequence[[i]]
 
+      ## get all record attributes
+      attrs_record <- XML::xmlAttrs(record)
+      names(attrs_record) <- gsub("^name$", "recordName", names(attrs_record))
+
       ## the XSYG file might be broken due to a machine error during the measurement
-      recordType <- try(XML::xmlAttrs(record)["recordType"], silent = TRUE)
-      
-      if (any(inherits(recordType, "try-error")))
-          return(NULL) # nocov
+      recordType <- attrs_record["recordType"]
 
       ## create a fallback, the function should not fail
       if (is.null(recordType) || is.na(recordType))
@@ -411,22 +395,18 @@ read_XSYG2R <- function(
 
       ## correct record type in depending on the stimulator
       xml.size <- XML::xmlSize(record)
-      if (recordType == "OSL" &&
+      if (recordType == "OSL" && xml.size > 0 &&
           XML::xmlAttrs(record[[xml.size]])["stimulator"] %in%
               c("ir_LED_850", "ir_LD_850")) {
           recordType  <- "IRSL"
       }
 
-      ## get all record attributes
-      attrs_record <- XML::xmlAttrs(record)
-      names(attrs_record) <- gsub("^name$", "recordName", names(attrs_record))
-
-      header.position <- as.integer(as.character(sequence.header["position", ]))
-      header.name <- as.character(sequence.header["name", ])
-
       ## loop 3rd level
-      lapply(1:xml.size, function(j) {
+      lapply(seq_len(xml.size), function(j) {
         curve <- record[[j]]
+        if (XML::xmlSize(curve) == 0)
+          return(NULL)
+
         attrs <- XML::xmlAttrs(curve)
 
         ## all curves after the first in a record are marked with a leading
@@ -434,11 +414,9 @@ read_XSYG2R <- function(
         ## analyze (the first) from the others
         recordType <- paste0(ifelse(j == 1, "", "_"), recordType)
 
-          ##get curveType
-          temp.sequence.object.curveType <- as.character(attrs["curveType"])
-
           ##get detector
           temp.sequence.object.detector <- as.character(attrs["detector"])
+        is.spectrometer <- "Spectrometer" %in% temp.sequence.object.detector
 
           ## combine attributes
           attrs_comb <- as.list(c(attrs, attrs_record))
@@ -454,9 +432,8 @@ read_XSYG2R <- function(
             ##TL curve heating values is stored in the 3rd curve of every set
             if (recordType == "TL" && j == 1) {
               #grep values from PMT measurement or spectrometer
-              if(!"Spectrometer" %in% temp.sequence.object.detector){
-                temp.sequence.object.curveValue.PMT <- src_get_XSYG_curve_values(XML::xmlValue(
-                  record[[j]]))
+              if (!is.spectrometer) {
+                temp.sequence.object.curveValue.PMT <- .get_curve_data(record[[j]])
 
                 time.values <- temp.sequence.object.curveValue.PMT[, 1]
               }else{
@@ -473,7 +450,7 @@ read_XSYG2R <- function(
 
               #grep values from heating element
               temp.sequence.object.curveValue.heating.element <-
-                src_get_XSYG_curve_values(XML::xmlValue(record[[3]]))
+                .get_curve_data(record[[3]])
 
               temp.element <- temp.sequence.object.curveValue.heating.element[, 1]
 
@@ -507,11 +484,11 @@ read_XSYG2R <- function(
 
               ##PERFORM RECALCULATION
               ##check which object contains more data
-              if(!"Spectrometer" %in% temp.sequence.object.detector){
+              if (!is.spectrometer) {
                 ##CASE (1)
                 if(nrow(temp.sequence.object.curveValue.PMT) >
                    nrow(temp.sequence.object.curveValue.heating.element)){
-                  temp.sequence.object.curveValue.heating.element.i <- approx(
+                  temp.sequence.object.curveValue.heating.element.i <- stats::approx(
                     x = temp.sequence.object.curveValue.heating.element[,1],
                     y = temp.sequence.object.curveValue.heating.element[,2],
                     xout = time.values,
@@ -526,7 +503,7 @@ read_XSYG2R <- function(
                   ##CASE (2)
                 }else if((nrow(temp.sequence.object.curveValue.PMT) <
                           nrow(temp.sequence.object.curveValue.heating.element))){
-                  temp.sequence.object.curveValue.PMT.i <- approx(
+                  temp.sequence.object.curveValue.PMT.i <- stats::approx(
                     x = time.values,
                     y = temp.sequence.object.curveValue.PMT[,2],
                     xout = temp.sequence.object.curveValue.heating.element[,1],
@@ -559,7 +536,7 @@ read_XSYG2R <- function(
 
                 if (length(time.values) !=
                     nrow(temp.sequence.object.curveValue.heating.element)) {
-                  temp.sequence.object.curveValue.heating.element.i <- approx(
+                  temp.sequence.object.curveValue.heating.element.i <- stats::approx(
                     x = temp.sequence.object.curveValue.heating.element[,1],
                     y = temp.sequence.object.curveValue.heating.element[,2],
                     xout = time.values,
@@ -577,7 +554,6 @@ read_XSYG2R <- function(
                     .throw_warning("Temperature values are found to be ",
                                    "duplicated and increased by 1 K.")
                   }
-                  ##CASE (2)  (equal)
                 }else{
                   ##CASE (2)  (equal)
                   temperature.values <-
@@ -600,10 +576,10 @@ read_XSYG2R <- function(
             temp.sequence.object.info[["curveType"]] <- NULL
 
           ## Set RLum.Data-objects ------------------------------------------
-          if (!"Spectrometer" %in% temp.sequence.object.detector) {
+          if (!is.spectrometer) {
             out.class <- "RLum.Data.Curve"
             if (!inherits(curve, "matrix")) {
-              curve <- src_get_XSYG_curve_values(XML::xmlValue(curve))
+              curve <- .get_curve_data(curve)
             }
           } else {
             out.class <- "RLum.Data.Spectrum"
@@ -617,7 +593,7 @@ read_XSYG2R <- function(
               originator = "read_XSYG2R",
               recordType = paste0(recordType,
                                   " (", temp.sequence.object.detector,")"),
-              curveType = temp.sequence.object.curveType,
+              curveType = as.character(attrs["curveType"]),
               data = curve,
               info = temp.sequence.object.info)
         })
@@ -656,13 +632,13 @@ read_XSYG2R <- function(
     close(pb)
 
   ## show output information
-  num.removed <- length(output[sapply(output, is.null)])
+  num.removed <- sum(vapply(output, is.null, logical(1)))
   if (num.removed > 0)
     .throw_warning(num.removed, " incomplete sequence(s) removed")
 
   if (verbose) {
     cat(sprintf("\t >> %d of %d sequence(s) loaded successfully\n",
-                n_records - num.removed, n_records))
+                n_sequences - num.removed, n_sequences))
   }
 
   ##get rid of the NULL elements (as stated before ... invalid files)

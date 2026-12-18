@@ -36,7 +36,8 @@
 #'
 #' @param ... further arguments (`trace`, `verbose`).
 #'
-#' @return Returns a plot (*optional*) and terminal output. In addition an
+#' @return
+#' Returns a plot (*optional*) and terminal output. In addition, an
 #' [Luminescence::RLum.Results-class] object is returned containing the following elements:
 #'
 #' \item{.$summary}{[data.frame] summary of all relevant model results.}
@@ -47,7 +48,7 @@
 #'
 #' The output should be accessed using the function [Luminescence::get_RLum].
 #'
-#' @section Function version: 1.6
+#' @section Function version: 1.7
 #'
 #' @author
 #' Christoph Burow, University of Cologne (Germany) \cr
@@ -89,7 +90,6 @@
 #' obtain a reproducible distribution?. Ancient TL 26, 3-10.
 #'
 #' @examples
-#'
 #' ##load example data
 #' data(ExampleData.DeValues, envir = environment())
 #'
@@ -122,6 +122,7 @@ calc_CentralDose <- function(
   ## extract only the first two columns and set column names
   data <- data[, 1:2]
   colnames(data) <- c("ED", "ED_Error")
+  .validate_numeric_columns(data)
 
   ## replace infinite values
   if (any(is.infinite(unlist(data)))) {
@@ -135,7 +136,7 @@ calc_CentralDose <- function(
   if (anyNA(data)) {
     .throw_message(length(which(is.na(data))), " NA values removed from dataset",
                    error = FALSE)
-    data <- na.exclude(data)
+    data <- stats::na.exclude(data)
     if (nrow(data) < 2)
       .throw_error("After NA removal, 'data' was left with fewer than two rows")
 
@@ -326,7 +327,7 @@ calc_CentralDose <- function(
 
   ## =========## PLOTTING
   if (plot && !anyNA(sig))
-    try(plot_RLum.Results(newRLumResults.calc_CentralDose, ...))
+    try(plot_RLum(newRLumResults.calc_CentralDose, ...))
 
   invisible(newRLumResults.calc_CentralDose)
 }

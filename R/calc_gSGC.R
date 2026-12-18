@@ -1,6 +1,7 @@
 #' @title Calculate De value based on the gSGC by Li et al., 2015
 #'
-#' @description The function computes De value and De value error using the
+#' @description
+#' The function computes De value and De value error using the
 #' global standardised growth curve (gSGC) assumption proposed by Li et al.,
 #' 2015 for OSL dating of sedimentary quartz.
 #'
@@ -20,11 +21,11 @@
 #' `gSGC.parameters` is set.
 #'
 #' @param gSGC.parameters [list] (*optional*):
-#' option to provide own function parameters used for fitting as named list.
+#' custom gSGC parameters used for fitting, provided as a named list.
 #' Nomenclature follows Li et al., 2015, i.e. `list(A, A.error, D0, D0.error,
-#' c, c.error, Y0, Y0.error, range)`, where `range` is defines the interval
-#' where the function is considered as valid, e.g. `range = c(0,250)`.\cr
-#' If set, option `gSGC.type` will be ignored.
+#' c, c.error, Y0, Y0.error, range)`, where `range` defines the interval
+#' where the function is considered valid, e.g. `range = c(0,250)`. If set,
+#' option `gSGC.type` will be ignored.
 #'
 #' @param n.MC [integer] (*with default*):
 #' number of Monte Carlo simulation runs for error estimation, see details.
@@ -37,7 +38,8 @@
 #'
 #' @param ... parameters will be passed to the plot output
 #'
-#' @return Returns an S4 object of type [Luminescence::RLum.Results-class].
+#' @return
+#' Returns an S4 object of type [Luminescence::RLum.Results-class].
 #'
 #' **`@data`**\cr
 #' `$ De.value` ([data.frame]) \cr
@@ -50,7 +52,7 @@
 #' **`@info`**\cr
 #' `$ call`` ([call]) the original function call
 #'
-#' @section Function version: 0.1.3
+#' @section Function version: 0.1.5
 #'
 #' @author
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
@@ -60,12 +62,11 @@
 #' @references
 #' Li, B., Roberts, R.G., Jacobs, Z., Li, S.-H., 2015. Potential of establishing
 #' a 'global standardised growth curve' (gSGC) for optical dating of quartz from sediments.
-#' Quaternary Geochronology 27, 94-104. doi:10.1016/j.quageo.2015.02.011
+#' Quaternary Geochronology 27, 94-104. \doi{10.1016/j.quageo.2015.02.011}
 #'
 #' @keywords datagen
 #'
 #' @examples
-#'
 #' results <- calc_gSGC(data = data.frame(
 #' LnTn =  2.361, LnTn.error = 0.087,
 #' Lr1Tr1 = 2.744, Lr1Tr1.error = 0.091,
@@ -92,6 +93,7 @@ calc_gSGC<- function(
   .validate_not_empty(data)
   if (ncol(data) != 5)
     .throw_error("'data' is expected to have 5 columns")
+  .validate_numeric_columns(data)
   gSGC.type <- .validate_args(gSGC.type, c("0-250", "0-450"))
   .validate_class(gSGC.parameters, "list", null.ok = TRUE)
   .validate_positive_scalar(n.MC, int = TRUE)
@@ -118,6 +120,15 @@ calc_gSGC<- function(
 
     ##set general parameters
     if (!is.null(gSGC.parameters)) {
+      exp.names <- c("A", "D0", "c", "Y0")
+      exp.names <- c(exp.names, paste0(exp.names, ".error"), "range")
+      mis.names <- setdiff(exp.names, names(gSGC.parameters))
+      if (length(mis.names) > 0) {
+        .throw_error("Please provide named values for all model parameters ",
+                     "in 'gSGC.parameters'. Missing parameters: ",
+                     toString(mis.names))
+      }
+
       A <- gSGC.parameters$A
       A.error <- gSGC.parameters$A.error
       D0 <- gSGC.parameters$D0
@@ -127,6 +138,7 @@ calc_gSGC<- function(
       Y0 <- gSGC.parameters$Y0
       Y0.error <- gSGC.parameters$Y0.error
       range <- gSGC.parameters$range
+      .validate_class(range, "numeric", length = 2)
 
     }else{
       if (gSGC.type == "0-450") {
@@ -139,7 +151,7 @@ calc_gSGC<- function(
         Y0 <- 0.009159
         Y0.error <- 0.004795
 
-        range <- c(0.1,250)
+        range <- c(0.1, 450)
 
       }else if (gSGC.type == "0-250") {
         A <- 0.787
@@ -182,7 +194,7 @@ for(i in 1:nrow(data)){
   ##calculate mean value
   temp <- try(stats::uniroot(
       f,
-      interval = c(0.1,450),
+      interval = range,
       tol = 0.001,
       A = A,
       D0 = D0,
@@ -201,7 +213,7 @@ for(i in 1:nrow(data)){
   colnames(temp.MC.matrix) <- c("LnTn", "Lr1Tr1", "A", "D0", "c", "Y0", "De", "Eta")
 
   ## fill the first 6 columns of the matrix
-  temp.MC.matrix[, 1:6] <- matrix(rnorm(
+  temp.MC.matrix[, 1:6] <- matrix(stats::rnorm(
       n.MC * 6,
       mean = c(LnTn, Lr1Tr1, A, D0, c, Y0),
       sd = c(LnTn.error, Lr1Tr1.error, A.error, D0.error, c.error, Y0.error)
@@ -222,7 +234,7 @@ for(i in 1:nrow(data)){
       temp.MC.matrix[,7] <- vapply(X = 1:n.MC, FUN = function(x){
         stats::uniroot(
                 f,
-                interval = c(0.1,450),
+                interval = range,
                 tol = 0.001,
                 A = temp.MC.matrix[x,3],
                 D0 = temp.MC.matrix[x,4],
@@ -295,7 +307,7 @@ for(i in 1:nrow(data)){
 
       if(temp$root < 450 & temp$root > 0){
         points(temp$root,Eta*LnTn, col = plot.settings$col, pch = plot.settings$pch)
-        segments(De - De.error,Eta * LnTn,
+        graphics::segments(De - De.error, Eta * LnTn,
                  De + De.error,Eta * LnTn)
 
         hist <-
@@ -339,15 +351,14 @@ for(i in 1:nrow(data)){
     if (verbose) {
       cat("\n[calc_gSGC()]")
       cat("\n Corresponding De based on the gSGC\n")
-
-      cat(paste0("\n"," Ln/Tn:\t\t ",LnTn," \u00B1 ", LnTn.error,"\n"))
-      cat(paste0(""," Lr1/Tr1:\t ",Lr1Tr1," \u00B1 ", Lr1Tr1.error,"\n"))
-      cat(paste0(""," Dr1:\t\t ",Dr1,"\n"))
-      cat(paste0(""," f(D):\t\t ",A," * (1 - exp(-D /",D0,")) + c * D + ",Y0,"\n"))
-      cat(paste0(""," n.MC:\t\t ",n.MC,"\n"))
-      cat(paste0(" ------------------------------ \n"))
-      cat(paste0(" De:\t\t",round(De,digits = 2)," \u00B1 ",round(De.error,digits = 2),"\n"))
-      cat(paste0(" ------------------------------ \n"))
+      .cat_result("Ln/Tn:", LnTn, LnTn.error, 3)
+      .cat_result("Lr1/Tr1:", Lr1Tr1, Lr1Tr1.error, 3)
+      .cat_result("Dr1:", Dr1)
+      .cat_result("f(D):", paste0(A, " * (1 - exp(-D / ", D0, "))", " + c * D + ", Y0))
+      .cat_result("n.MC:", n.MC)
+      cat("\n ----------------------------------------------")
+      .cat_result("De:", De, De.error)
+      cat("\n ----------------------------------------------\n")
     }
 
 

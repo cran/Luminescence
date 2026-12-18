@@ -127,7 +127,6 @@
 #' sum for this values.
 #'
 #' @note
-#'
 #' **Beta version - This function has not been properly tested yet and**
 #' **should therefore not be used for publication purposes!**
 #'
@@ -159,7 +158,6 @@
 #' @keywords dplot models
 #'
 #' @examples
-#'
 #' ##load data
 #' data(ExampleData.CW_OSL_Curve, envir = environment())
 #'
@@ -192,8 +190,7 @@ fit_CWCurve<- function(
 
   ## deprecated argument
   if ("values" %in% ...names()) {
-    object <- list(...)$values
-    .deprecated(old = "values", new = "object", since = "1.2.0")
+    .deprecated(old = "values", new = "object", since = "1.2.0", throw.error = TRUE)
   }
 
   ## Integrity checks -------------------------------------------------------
@@ -505,7 +502,11 @@ fit_CWCurve<- function(
       writeLines(paste0("y ~ ", as.character(fit.formula(n.components))[3], "\n"))
 
       ##combine values and change rows names
-      fit.results<-cbind(I0,I0.error,lambda,lambda.error,cs, cs.rel)
+      fit.results <- cbind(I0 = round(I0, 2),
+                           I0.error = round(I0, 2),
+                           lambda = round(lambda, 4),
+                           lambda.error = round(lambda.error, 4),
+                           cs = signif(cs, 4), cs.rel)
       row.names(fit.results) <- paste0("c", 1:(length(parameters) / 2))
 
       ##print parameters

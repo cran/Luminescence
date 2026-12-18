@@ -21,7 +21,7 @@ sort_RLum(object, ...)
 \link[=Risoe.BINfileData-class]{Risoe.BINfileData} (\strong{required}):
 S4 object of class \code{RLum.Analysis} or \code{Risoe.BINfileData}.}
 
-\item{...}{further arguments passed to the specific class method}
+\item{...}{further arguments passed to the specific class method.}
 
 \item{slot}{\link{character} (\emph{optional}): slot name to use in sorting.}
 
@@ -39,13 +39,14 @@ the ordering sequence for each sorting element.}
 An object of the same type as the input object provided.
 }
 \description{
-The function provides a generalised access point for specific \link[=RLum-class]{RLum}
-and \link[=Risoe.BINfileData-class]{Risoe.BINfileData} objects. Depending on the input object,
-the corresponding function will be selected.
+The function sorts the records of \link[=RLum.Analysis-class]{RLum.Analysis} objects
+or the curves of \link[=Risoe.BINfileData-class]{Risoe.BINfileData} objects.
 }
 \section{Methods (by class)}{
 \itemize{
-\item \code{sort_RLum(list)}: Returns a list of sorted \link[=RLum-class]{RLum} objects.
+\item \code{sort_RLum(list)}: Returns a \link{list} with the \link[=RLum.Analysis-class]{RLum.Analysis} elements of the
+input sorted; elements that are not of class
+\link[=RLum.Analysis-class]{RLum.Analysis} are returned unchanged.
 
 \item \code{sort_RLum(RLum.Analysis)}: Sorting of \code{RLum.Data} objects contained in this \code{RLum.Analysis} object.
 At least one of \code{slot} and \code{info_element} must be provided. If both are
@@ -64,7 +65,6 @@ lead to the impression that the sorting did not work.
 }
 
 \examples{
-
 ## load example data
 data(ExampleData.XSYG, envir = environment())
 obj <- OSL.SARMeasurement$Sequence.Object[1:9]
@@ -85,7 +85,7 @@ Marco Colombo, Institute of Geography, Heidelberg University (Germany)
 , RLum Developer Team} 
 
 \section{How to cite}{
-Colombo, M., 2026. sort_RLum(): Sort data for RLum-class and Risoe.BINfileData-class objects. Function version 0.1.0. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Colombo, M., 2026. sort_RLum(): Sort data for RLum-class and Risoe.BINfileData-class objects. Function version 0.1.0. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \keyword{utilities}

@@ -12,12 +12,17 @@ test_that("input validation", {
                "'data' should be of class 'RLum.Results' or 'data.frame'")
   expect_error(calc_AverageDose("test"),
                "'data' should be of class 'RLum.Results' or 'data.frame'")
+  expect_error(calc_AverageDose(iris[, 4:5], 2),
+               "'data' should only contain numerical values")
   expect_error(calc_AverageDose(data),
                "'sigma_m' should be a single positive value")
   expect_error(calc_AverageDose(data, sigma_m = NULL),
                "'sigma_m' should be a single positive value")
   expect_error(calc_AverageDose(data, sigma_m = 0.1, Nb_BE = NULL),
                "'Nb_BE' should be a single positive integer value")
+  expect_error(calc_AverageDose(data.frame(a = 1:4, b = c(1, Inf, Inf, 1)),
+                                12, verbose = FALSE),
+               "Not all weights are positive, check your data")
   expect_message(expect_null(
       calc_AverageDose(data[, 1, drop = FALSE], sigma_m = 0.1)),
       "Error: 'data' contains < 2 columns")
@@ -31,7 +36,7 @@ test_that("input validation", {
   expect_warning(calc_AverageDose(rbind(data, NA), sigma_m = 0.1),
                  "NA values in 'data' detected")
   expect_message(expect_null(
-      calc_AverageDose(data.frame(NA, NA), sigma_m = 0.1)),
+      calc_AverageDose(data.frame(1:10, NA), sigma_m = 0.1)),
       "Error: After NA removal, nothing is left from the data set")
   expect_warning(expect_error(
       calc_AverageDose(data * c(1e-12, 1e12), sigma_m = 0.9),
@@ -73,7 +78,7 @@ test_that("check class and length of output", {
   ## iteration limit reached
   SW({
   set.seed(1)
-  expect_warning(calc_AverageDose(ExampleData.DeValues$CA1 * c(1e-2, 1e2),
+  expect_warning(calc_AverageDose(ExampleData.DeValues$CA1 * c(6e-3, 1e2),
                                   sigma_m = 0.9),
                  "No convergence reached by .mle() after 10000 iterations",
                  fixed = TRUE)

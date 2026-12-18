@@ -216,13 +216,11 @@ cross-checked.
 
 \section{Acknowledgements}{
 
-
 We thank Dr Ian Bailiff for the provision of an excel spreadsheet, which has
 been very helpful when writing this function.
 }
 
 \examples{
-
 # Load example data
 data("ExampleData.ScaleGammaDose", envir = environment())
 
@@ -238,7 +236,7 @@ get_RLum(results)
 } 
 
 \section{How to cite}{
-Riedesel, S., Autzen, M., Burow, C., 2026. scale_GammaDose(): Calculate the gamma dose deposited within a sample accounting for layer-to-layer variations in radioactivity. Function version 0.1.4. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Riedesel, S., Autzen, M., Burow, C., 2026. scale_GammaDose(): Calculate the gamma dose deposited within a sample accounting for layer-to-layer variations in radioactivity. Function version 0.1.4. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{
@@ -260,7 +258,7 @@ Archaeology and Archaeometry 13, 1-15.
 }
 \seealso{
 \link{ExampleData.ScaleGammaDose},
-\link{BaseDataSet.ConversionFactors}, \link{approx}, \link{barplot}
+\link{BaseDataSet.ConversionFactors}, \link[stats:approx]{stats::approx}, \link{barplot}
 }
 \author{
 Svenja Riedesel, Aberystwyth University (United Kingdom) \cr

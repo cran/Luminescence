@@ -1,9 +1,9 @@
 #' @title Fitting Thermal Quenching Data
 #'
-#' @description Applying a nls-fitting to thermal quenching data.
+#' @description
+#' Applying a nls-fitting to thermal quenching data.
 #'
 #' @details
-#'
 #' **Used equation**\cr
 #'
 #' The equation used for the fitting is
@@ -66,7 +66,6 @@
 #' `col_fit`, `col_points`, `lty`, `lwd`, `xlab`, `ylab`, `xlim`, `ylim`, `xaxt`
 #'
 #' @return
-#'
 #' The function returns numerical output and an (*optional*) plot.
 #'
 #' -----------------------------------\cr
@@ -108,14 +107,12 @@
 #' Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany) \cr
 #' Marco Colombo, Institute of Geography, Heidelberg University (Germany)
 #'
-#' @references
-#'
-#' Wintle, A.G., 1975. Thermal Quenching of Thermoluminescence in Quartz. Geophys. J. R. astr. Soc. 41, 107–113.
-#'
 #' @seealso [minpack.lm::nlsLM]
 #'
-#' @examples
+#' @references
+#' Wintle, A.G., 1975. Thermal Quenching of Thermoluminescence in Quartz. Geophys. J. R. astr. Soc. 41, 107–113.
 #'
+#' @examples
 #' ##create short example dataset
 #' data <- data.frame(
 #'   T = c(25, 40, 50, 60, 70, 80, 90, 100, 110),
@@ -169,10 +166,11 @@ fit_ThermalQuenching <- function(
 
   if (anyNA(data)) {
     .throw_warning("NA values in 'data' automatically removed")
-    data <- na.exclude(data)
+    data <- stats::na.exclude(data)
     if (nrow(data) == 0)
       .throw_error("After NA removal, nothing is left from the data set")
   }
+  .validate_numeric_columns(data)
   if (nrow(data) < 4) {
     .throw_error("Insufficient number of data points to fit the model")
   }
@@ -252,7 +250,7 @@ fit_ThermalQuenching <- function(
     ##Prepare MC runs for the fitting
     x_MC <- data[[1]]
     y_MC <- matrix(
-      data = data[[2]] + rnorm(n.MC * length(x_MC)) * data[[3]],
+      data = data[[2]] + stats::rnorm(n.MC * length(x_MC)) * data[[3]],
       nrow = length(x_MC),
       ncol = n.MC)
     y_MC[y_MC < 0] <- 0
@@ -350,7 +348,7 @@ fit_ThermalQuenching <- function(
 
     ##add axis with correct temperature
     if(!is.null(plot_settings$xaxt) && plot_settings$xaxt == "n"){
-      at <- pretty(round(axTicks(side = 1) - .const$C2K))
+      at <- pretty(round(graphics::axTicks(side = 1) - .const$C2K))
       axis(side = 1, at = at + .const$C2K, labels = at)
     }
 
@@ -372,7 +370,7 @@ fit_ThermalQuenching <- function(
            pch = plot_settings$pch,
            lwd = 2,
            col = plot_settings$col_points)
-    segments(x0 = data[[1]], x1 = data[[1]],
+    graphics::segments(x0 = data[[1]], x1 = data[[1]],
              y0 = data[[2]] + data[[3]],
              y1 = data[[2]] - data[[3]],
              col = plot_settings$col_points

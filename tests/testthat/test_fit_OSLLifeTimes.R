@@ -15,8 +15,12 @@ test_that("input validation", {
                "'object' cannot be an empty RLum.Analysis")
   expect_error(fit_OSLLifeTimes(matrix(NA, 0, 3)),
                "'object' cannot be an empty matrix")
+  expect_error(fit_OSLLifeTimes(set_RLum("RLum.Data.Curve")),
+               "'object' cannot be an empty RLum.Data.Curve")
   expect_error(fit_OSLLifeTimes(matrix()),
                "'object' should have at least two columns")
+  expect_error(fit_OSLLifeTimes(matrix(letters, 13, 2)),
+               "'object' should only contain numerical values")
   expect_error(fit_OSLLifeTimes(ExampleData.TR_OSL, tp = numeric()),
                "'tp' should be a single non-negative value")
   expect_error(fit_OSLLifeTimes(ExampleData.TR_OSL, n.components = -1),
@@ -34,18 +38,6 @@ test_that("input validation", {
                "'plot' should be a single logical value")
   expect_error(fit_OSLLifeTimes(ExampleData.TR_OSL, verbose = NA),
                "'verbose' should be a single logical value")
-
-  empty <- set_RLum(class = "RLum.Analysis")
-  expect_warning(expect_null(fit_OSLLifeTimes(list(empty))),
-                 "Nothing was merged as the object list was found to be empty")
-  expect_warning(expect_null(fit_OSLLifeTimes(list(empty), spurious_arg = 1:3)),
-                 "Nothing was merged as the object list was found to be empty")
-  empty <- set_RLum(class = "RLum.Data.Curve")
-  expect_error(fit_OSLLifeTimes(empty),
-               "recordType 'NA' not supported for input object")
-  expect_warning(expect_output(fit_OSLLifeTimes(list(empty)),
-                               "recordType 'NA' not supported for input object"),
-                 "Nothing was merged as the object list was found to be empty")
 
   expect_message(expect_null(fit_OSLLifeTimes(temp_mat[1:3, ])),
                  "For 1 components the dataset must have at least 5 signal points")
@@ -94,6 +86,49 @@ test_that("input validation", {
 test_that("check functionality", {
   testthat::skip_on_cran()
 
+  empty <- set_RLum(class = "RLum.Analysis")
+  expect_message(expect_null(fit_OSLLifeTimes(list(empty))),
+                 "Nothing was merged as the object list was found to be empty")
+  expect_message(expect_null(fit_OSLLifeTimes(list(empty), spurious_arg = 1:3)),
+                 "Nothing was merged as the object list was found to be empty")
+  expect_message(expect_output(fit_OSLLifeTimes(list(set_RLum("RLum.Data.Curve",
+                                                              data = as.matrix(iris[, 1:2])))),
+                               "recordType 'NA' not supported for input object"),
+                 "Nothing was merged as the object list was found to be empty")
+
+  ## RLum.Analysis
+  expect_s4_class(object = fit_OSLLifeTimes(
+    object = temp_analysis,
+    verbose = FALSE,
+    plot = FALSE,
+    method_control = list(DEoptim.itermax = 25),
+    n.components = 1), class = "RLum.Results")
+  expect_s4_class(fit_OSLLifeTimes(
+    object = list(temp_analysis),
+    verbose = FALSE,
+    plot = FALSE,
+    method_control = list(seed = 1, weights = FALSE,
+                          DEoptim.itermax = 25,
+                          nlsLM.upper = FALSE, nlsLM.lower = FALSE),
+    n.components = 1), class = "RLum.Results")
+
+  SW({
+  expect_message(fit_OSLLifeTimes(temp_mat[1:10, ]),
+                 "The fitting was not successful, consider trying again")
+  })
+
+  expect_warning(fit_OSLLifeTimes(
+    object = ExampleData.TR_OSL,
+    plot = FALSE,
+    verbose = FALSE,
+    method_control = list(seed = 100, DEoptim.itermax = 15),
+    n.components = 1),
+    "Fitting failed: singular gradient matrix at initial parameter estimates")
+})
+
+test_that("snapshot tests", {
+  testthat::skip_on_cran()
+
   snapshot.tolerance <- 1.5e-6
 
   ## Test different inputs
@@ -117,22 +152,6 @@ test_that("check functionality", {
     tolerance = snapshot.tolerance)
   })
 
-  ## RLum.Analysis
-  expect_s4_class(object = fit_OSLLifeTimes(
-    object = temp_analysis,
-    verbose = FALSE,
-    plot = FALSE,
-    method_control = list(DEoptim.itermax = 25),
-    n.components = 1), class = "RLum.Results")
-  expect_s4_class(fit_OSLLifeTimes(
-    object = list(temp_analysis),
-    verbose = FALSE,
-    plot = FALSE,
-    method_control = list(seed = 1, weights = FALSE,
-                          DEoptim.itermax = 25,
-                          nlsLM.upper = FALSE, nlsLM.lower = FALSE),
-    n.components = 1), class = "RLum.Results")
-
   ## simple data.frame
   SW({
   expect_snapshot_RLum(fit_OSLLifeTimes(
@@ -145,11 +164,6 @@ test_that("check functionality", {
     n.components = NULL),
     expect_snapshot_output = TRUE,
     tolerance = snapshot.tolerance)
-  })
-
-  SW({
-  expect_message(fit_OSLLifeTimes(temp_mat[1:10, ]),
-                 "The fitting was not successful, consider trying again")
   })
 
   ## more coverage
@@ -165,14 +179,6 @@ test_that("check functionality", {
       verbose = FALSE,
       plot = TRUE),
       tolerance = 1.5e-5)
-
-  expect_warning(fit_OSLLifeTimes(
-    object = ExampleData.TR_OSL,
-    plot = FALSE,
-    verbose = FALSE,
-    method_control = list(seed = 100, DEoptim.itermax = 15),
-    n.components = 1),
-    "Fitting failed: singular gradient matrix at initial parameter estimates")
 })
 
 test_that("graphical snapshot tests", {

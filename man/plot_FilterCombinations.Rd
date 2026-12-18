@@ -134,11 +134,10 @@ and using the function \link[graphics:legend]{graphics::legend} instead.
 }
 
 \examples{
-
 ## (For legal reasons no real filter data are provided)
 
 ## Create filter sets
-filter1 <- density(rnorm(100, mean = 450, sd = 20))
+filter1 <- stats::density(stats::rnorm(100, mean = 450, sd = 20))
 filter1 <- matrix(c(filter1$x, filter1$y/max(filter1$y)), ncol = 2)
 filter2 <- matrix(c(200:799,rep(c(0,0.8,0),each = 200)), ncol = 2)
 
@@ -164,11 +163,11 @@ plot_FilterCombinations(filters = list(filter1, filter2), interactive = TRUE)
 \link[=RLum.Results-class]{RLum.Results}, \link{approx}
 }
 \author{
-Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)
+Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Institute for Applied Geophysics (Germany)\cr
 , RLum Developer Team} 
 
 \section{How to cite}{
-Kreutzer, S., 2026. plot_FilterCombinations(): Plot filter combinations along with the (optional) net transmission window. Function version 0.3.3. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., 2026. plot_FilterCombinations(): Plot filter combinations along with the (optional) net transmission window. Function version 0.3.3. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \keyword{aplot}

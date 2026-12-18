@@ -52,7 +52,6 @@ with the \link{use_DRAC} function
 }
 
 \examples{
-
 # create a new DRAC input input
 input <- template_DRAC(preset = "DRAC-example_quartz")
 
@@ -60,7 +59,6 @@ input <- template_DRAC(preset = "DRAC-example_quartz")
 print(input)
 print(input$`Project ID`)
 print(input[[4]])
-
 
 ## Example: DRAC Quartz example
 # note that you only have to assign new values where they
@@ -99,15 +97,12 @@ output <- use_DRAC(input)
 } 
 
 \section{How to cite}{
-Burow, C., Kreutzer, S., 2026. template_DRAC(): Create a DRAC input data template (v1.2). Function version 0.1.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Burow, C., Kreutzer, S., 2026. template_DRAC(): Create a DRAC input data template (v1.2). Function version 0.1.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{
 Durcan, J.A., King, G.E., Duller, G.A.T., 2015. DRAC: Dose Rate and Age Calculator for trapped charge dating.
-Quaternary Geochronology 28, 54-61. doi:10.1016/j.quageo.2015.03.012
-}
-\seealso{
-\link{as.data.frame}, \link{list}
+Quaternary Geochronology 28, 54-61. \doi{10.1016/j.quageo.2015.03.012}
 }
 \author{
 Christoph Burow, University of Cologne (Germany)\cr

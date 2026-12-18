@@ -11,26 +11,33 @@ set_Risoe.BINfileData(
 )
 }
 \arguments{
-\item{METADATA}{x}
+\item{METADATA}{\link{data.frame} (\emph{with default}):
+metadata information for each curve.}
 
-\item{DATA}{x}
+\item{DATA}{\link{list} (\emph{with default}):
+numeric vectors with the count data, one per row of \code{METADATA}.}
 
-\item{.RESERVED}{x}
+\item{.RESERVED}{\link{list} (\emph{with default}):
+list of undocumented raw values for internal use only.}
 }
 \value{
 A \link[=Risoe.BINfileData-class]{Risoe.BINfileData} object.
 }
 \description{
-The function provides a generalised access point for specific
-\link[=Risoe.BINfileData-class]{Risoe.BINfileData} objects. Depending on the input object, the
-corresponding function will be selected.
-Allowed arguments can be found in the documentations of the corresponding
-\link[=Risoe.BINfileData-class]{Risoe.BINfileData} class.
+Constructs an empty \link[=Risoe.BINfileData-class]{Risoe.BINfileData} object, which can
+then be filled with the supplied metadata and data. Objects of this class are
+normally produced as output of \link{read_BIN2R} (with argument
+\code{fastForward = FALSE}); this constructor is intended for internal use only.
 }
 \section{Function version}{
- 0.1
+ 0.1.0
 }
 
+\examples{
+## create an empty Risoe.BINfileData object
+set_Risoe.BINfileData()
+
+}
 \seealso{
 \link[=Risoe.BINfileData-class]{Risoe.BINfileData}
 }
@@ -39,7 +46,7 @@ Sebastian Kreutzer, F2.1 Geophysical Parametrisation/Regionalisation, LIAG - Ins
 , RLum Developer Team} 
 
 \section{How to cite}{
-Kreutzer, S., 2026. set_Risoe.BINfileData(): General setter function for Risoe.BINfileData objects. Function version 0.1. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., 2026. set_Risoe.BINfileData(): General setter function for Risoe.BINfileData objects. Function version 0.1.0. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \keyword{utilities}

@@ -156,7 +156,6 @@ The default values is \code{TRUE} \cr
 }
 
 \examples{
-
 ##load example data
 data(ExampleData.TR_OSL, envir = environment())
 
@@ -174,7 +173,7 @@ object = ExampleData.TR_OSL)
 } 
 
 \section{How to cite}{
-Kreutzer, S., Schmidt, C., 2026. fit_OSLLifeTimes(): Fitting and Deconvolution of OSL Lifetime Components. Function version 0.1.7. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Kreutzer, S., Schmidt, C., 2026. fit_OSLLifeTimes(): Fitting and Deconvolution of OSL Lifetime Components. Function version 0.1.7. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{
@@ -182,7 +181,7 @@ Bluszcz, A., Adamiec, G., 2006. Application of differential evolution to fitting
 Radiation Measurements 41, 886-891. \doi{10.1016/j.radmeas.2006.05.016}\cr
 
 Durbin, J., Watson, G.S., 1950. Testing for Serial Correlation in Least Squares Regression: I.
-Biometrika 37, 409-21. doi:10.2307/2332391
+Biometrika 37, 409-21. \doi{10.2307/2332391}
 
 \strong{Further reading}
 

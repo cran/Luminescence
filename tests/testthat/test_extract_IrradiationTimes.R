@@ -19,6 +19,8 @@ test_that("input validation", {
   expect_error(extract_IrradiationTimes(xsyg, return_same_as_input = "error"),
                "return_same_as_input' should be a single logical value")
   SW({
+  expect_error(extract_IrradiationTimes(xsyg, file.BINX = 1:2),
+               "'file.BINX' should be of class 'character' or NULL")
   expect_error(extract_IrradiationTimes(xsyg, file.BINX = "fail"),
                "File '.*fail' does not exist") # windows CI needs the regexp
   expect_error(extract_IrradiationTimes(xsyg, file.BINX = tempdir()),
@@ -58,7 +60,7 @@ test_that("check functionality", {
 
   tmp_XSYG <- test_path("_data/xsyg-tests/XSYG_file_TL_CASE3.xsyg")
   tmp_BINX <- tempfile(fileext = ".binx")
-  write_R2BIN(read_BIN2R(binx, position = 2, verbose = FALSE),
+  write_R2BIN(read_BIN2R(binx, position = 2, fastForward = FALSE, verbose = FALSE),
               tmp_BINX, verbose = FALSE)
   expect_message(extract_IrradiationTimes(tmp_XSYG, file.BINX = tmp_BINX,
                                           txtProgressBar = FALSE),
@@ -114,4 +116,9 @@ test_that("regression tests", {
   expect_s4_class(extract_IrradiationTimes(xsyg, txtProgressBar = FALSE,
                                            return_same_as_input = TRUE),
                   "RLum.Analysis")
+
+  ## issue 1874
+  rlum <- read_XSYG2R(xsyg, verbose = FALSE)[[1]]
+  expect_s4_class(extract_IrradiationTimes(rlum, file.BINX = binx),
+                  "RLum.Results")
 })

@@ -54,11 +54,10 @@ values. See Dietze et al. (2016) and \link{plot_AbanicoPlot} for
 details.
 }
 \section{Function version}{
- 0.1.9
+ 0.1.10
 }
 
 \examples{
-
 ## load example data
 data(ExampleData.DeValues, envir = environment())
 
@@ -70,7 +69,7 @@ str(calc_Statistics(ExampleData.DeValues$BT998))
 
 \dontrun{
 ## now the same for 10000 normal distributed random numbers with equal errors
-x <- as.data.frame(cbind(rnorm(n = 10^5, mean = 0, sd = 1),
+x <- as.data.frame(cbind(stats::rnorm(10^5, mean = 0, sd = 1),
                          rep(0.001, 10^5)))
 
 ## note the congruent results for weighted and unweighted measures
@@ -80,7 +79,7 @@ str(calc_Statistics(x))
 } 
 
 \section{How to cite}{
-Dietze, M., 2026. calc_Statistics(): Function to calculate statistic measures. Function version 0.1.9. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.3.1. https://r-lum.github.io/Luminescence/
+Dietze, M., 2026. calc_Statistics(): Function to calculate statistic measures. Function version 0.1.10. In: Kreutzer, S., Burow, C., Dietze, M., Fuchs, M.C., Schmidt, C., Fischer, M., Friedrich, J., Mercier, N., Philippe, A., Riedesel, S., Autzen, M., Mittelstrass, D., Gray, H.J., Galharret, J., Colombo, M., Steinbuch, L., de Boer, A., Bluszcz, A., 2026. Luminescence: Comprehensive Luminescence Dating Data Analysis. R package version 1.4.0. https://r-lum.github.io/Luminescence/
 }
 
 \references{
